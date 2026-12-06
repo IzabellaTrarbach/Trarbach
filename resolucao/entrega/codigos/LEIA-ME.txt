@@ -16,6 +16,7 @@ PYTHON (rodar da pasta entrega/;  precisa numpy, scipy, matplotlib)
   python/simexp.py               simulador IDEAL da malha fechada
   python/plc_sim.py              simulador FIEL AO PLC (inclui o novo bloco DERIV_FILT: deriv='filt2', tf=...)
   python/analise_experimentos.py analise de Q11, Q12, Q13a, Q13b x simulacao ideal   -> resultados_experimentos.txt
+  python/analise_q31_q42.py      ensaios Q31 (3.1) e Q42 (4.2): ideal x PLC x DERIV_FILT -> resultados_q31_q42.txt
   python/analise_plc.py          picos do SO, simulacao fiel ao PLC, previsao original x corrigido -> resultados_plc.txt
   python/previsao_dmin.py        previsao com o DERIV_FILT para varios Tf              -> resultados_dmin.txt
   python/simula_bancada.py       compara QUALQUER ensaio pela linha de comando (python3 ... comparar ARQ.csv --kp .. --ti .. --td ..)
