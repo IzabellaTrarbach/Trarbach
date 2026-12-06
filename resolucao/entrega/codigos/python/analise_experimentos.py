@@ -13,24 +13,31 @@ import simexp
 from simexp import simula, amostra, mediana_movel, A, B, OFF
 from scipy.linalg import expm
 plt.rcParams.update({'font.size': 9, 'axes.grid': True, 'grid.alpha': .3, 'figure.dpi': 150})
+# Sintonia usada nos 4 ensaios (Dahlin): Kp, Ti [s], Td [s]
 P = (3.523, 90.99, 11.114)
+# Pasta das figuras e "log" do resumo; pr() escreve na tela e no arquivo resultados_experimentos.txt
 os.makedirs('figs_exp', exist_ok=True)
 LOG = io.StringIO()
 def pr(*a):
     s = ' '.join(str(x) for x in a); print(s); LOG.write(s + '\n')
+# Le os 4 CSVs (cada D[nome] tem SO, SP, VP, VP1, VP2 em 1 amostra/s)
 D = {n: load('dados/%s.csv' % n) for n in ('Q11', 'Q12', 'Q13a', 'Q13b')}
 
 # ---------------------------------------------------------------- 0) ganho estatico e validacao da planta
+# 0) GANHO ESTATICO: patamares em manual (SO aplicado, VP medida) -> reta VP = a*SO + b (K medido; b = offset)
 SOs = np.array([10.37, 10.37, 20.0, 50.0, 99.94]); VPs = np.array([3.81, 3.92, 7.70, 19.43, 39.39])
 a, b = np.polyfit(SOs, VPs, 1)
 pr("== 0) Ganho estatico (regime, manual): VP = %.4f*SO %+.3f  (teorico K3=0.3971)" % (a, b))
+# Circuito RC discretizado: x[k+1] = Phi x[k] + Gam u[k]  (passo 0,1 s)
 dt = 0.1; Phi = expm(A * dt); Gam = np.linalg.solve(A, Phi - np.eye(3)) @ B
+# Simula SO a planta alimentada com o SO MEDIDO e devolve a VP prevista (valida o modelo sem o controlador)
 def planta_com_SO_medido(d, a0, b0):
     x = np.array([d['VP2'][a0], d['VP1'][a0], d['VP'][a0] - OFF]); out = []
     for u in d['SO'][a0:b0]:
         for _ in range(int(1 / dt)): x = Phi @ x + Gam * u
         out.append(x[2] + OFF)
     return np.array(out)
+# Compara a VP prevista com a VP medida (RMS e erro maximo) nos 4 ensaios
 pr("== 0b) Planta (modelo teorico) excitada com o SO MEDIDO x VP medido")
 for n, a0, b0 in (('Q11', 1160, 2191), ('Q12', 20, 1075), ('Q13a', 20, 2100), ('Q13b', 20, 825)):
     d = D[n]; vp = planta_com_SO_medido(d, a0, b0); ex = d['VP'][a0 + 1:b0 + 1] if b0 < len(d['VP']) else d['VP'][a0 + 1:b0]
@@ -38,13 +45,16 @@ for n, a0, b0 in (('Q11', 1160, 2191), ('Q12', 20, 1075), ('Q13a', 20, 2100), ('
     pr("   %-5s RMS %.2f %%  erro max %.2f %%" % (n, np.sqrt(np.mean(e ** 2)), np.abs(e).max()))
 
 # ---------------------------------------------------------------- 1) Q11 (item 1.1)
+# 1) Q11 (item 1.1). i0 = segundo em que a malha foi fechada, step = segundo do degrau de SP
 d = D['Q11']; SO, SP, VP = d['SO'], d['SP'], d['VP']
 i0 = 1606; step = 1654; fim = len(SO)
 pr("== 1) Q11 / item 1.1: auto em t=%d s (SO manual = %.1f); SP %.1f -> %.1f em t=%d s" % (i0, SO[i0 - 1], SP[step - 1], SP[step], step))
 pr("   salto do SO no degrau do SP: %.1f -> %.1f  (+%.1f);  Kp*dSP = %.2f*%.2f = %.1f  => Kp efetivo = %.2f" % (
    SO[step - 1], SO[step], SO[step] - SO[step - 1], P[0], SP[step] - SP[step - 1], P[0] * (SP[step] - SP[step - 1]), (SO[step] - SO[step - 1]) / (SP[step] - SP[step - 1])))
+# Simulacao ideal da malha fechada a partir do fechamento (SO manual = 50 %)
 t, vp, sc = simula(SP[i0 - 1:fim], 50.0, VP[i0 - 1], *P); n_ = fim - (i0 - 1)
 vps = amostra(t, vp, n_); scs = amostra(t, sc, n_); ex = VP[i0 - 1:fim]; so_med = mediana_movel(SO[i0 - 1:fim], 21)
+# Metricas do degrau: sobressinal, tempo para 63,2 % (t63) e tempo de acomodacao (+-2 %)
 def metr(y, sp0, sp1, t_step):
     dd = sp1 - sp0; yn = (y - sp0) / dd; m = np.arange(len(y)) >= t_step
     t63 = next(i for i in range(t_step, len(y)) if yn[i] >= .632) - t_step
@@ -55,6 +65,7 @@ pr("   VP exp: sobressinal %.1f%% t63 %d s ts(2%%, VP suavizada 15 s) %d s | VP 
 pr("   VP exp bruta: max %.2f %% (sobressinal %.1f%%)" % (ex.max(), (ex.max() - 30) / 10.48 * 100))
 pr("   VP: RMS %.2f %%  erro max %.2f %% | SC (mediana movel 21 s) RMS %.2f %% | SC medio final exp %.1f sim %.1f" % (
    np.sqrt(np.mean((vps - ex) ** 2)), np.abs(vps - ex).max(), np.sqrt(np.mean((scs - so_med) ** 2)), SO[-300:].mean(), scs[-300:].mean()))
+# Figura Q11: VP e SC, experimento x simulacao
 fig, ax = plt.subplots(1, 2, figsize=(10, 3.4)); tt = np.arange(n_) + i0 - 1 - step
 ax[0].plot(tt, SP[i0 - 1:fim], 'k:', label='SP'); ax[0].plot(tt, ex, 'b', label='VP experimental'); ax[0].plot(tt, vps, 'r--', label='VP simulada (PID Dahlin 40 s)'); ax[0].set_title('Q11 (item 1.1): VP'); ax[0].legend(fontsize=7)
 ax[1].plot(tt, SO[i0 - 1:fim], color='#9ecae1', lw=.7, label='SO bruto (1 s)'); ax[1].plot(tt, so_med, 'b', label='SO mediana 21 s'); ax[1].plot(tt, scs, 'r--', label='SC simulado'); ax[1].set_title('Q11: sinal de controle'); ax[1].legend(fontsize=7)
@@ -62,6 +73,7 @@ for a_ in ax: a_.set_xlabel('t - t_degrau [s]')
 plt.tight_layout(); plt.savefig('figs_exp/q11.png'); plt.close()
 
 # ---------------------------------------------------------------- 2) ruido do SO (causa da "instabilidade")
+# 2) RUIDO DO SO: detecta amostras do SO que se afastam da mediana (picos) e verifica se coincidem com degraus de 1 LSB da VP
 def spikes(n, a0, b0, thr=8):
     d = D[n]; SO, VP = d['SO'][a0:b0], d['VP'][a0:b0]; base = mediana_movel(SO, 15); sp = np.abs(SO - base) > thr
     dv = np.abs(np.diff(VP, prepend=VP[0])) > 0.05; near = np.convolve(dv.astype(int), np.ones(3), 'same') > 0
@@ -72,6 +84,7 @@ for n, a0, b0 in (('Q11', 1900, 2191), ('Q13a', 100, 560), ('Q12', 620, 1075)):
 d = D['Q11']; SO, VP = d['SO'], d['VP']; base = mediana_movel(SO, 15)
 up = [i for i in range(1900, 2190) if VP[i] - VP[i - 1] > .05]; dn_ = [i for i in range(1900, 2190) if VP[i] - VP[i - 1] < -.05]
 pr("   Q11: VP subiu 1 LSB (n=%d): desvio medio do SO = %+.1f pontos | VP desceu 1 LSB (n=%d): %+.1f pontos" % (len(up), np.mean([SO[i] - base[i] for i in up]), len(dn_), np.mean([SO[i] - base[i] for i in dn_])))
+# Pico previsto por 1 LSB: Kd*LSB/(mu*Td) (com filtro) ou Kd*LSB/Ts (sem filtro)
 Kd = P[0] * P[2]; LSB = 0.0976
 pr("   Previsto com filtro mu=0.1: pico = Kd*LSB/(mu*Td) = %.1f pontos; sem filtro, derivada por diferenca com Ts=0.1 s: Kd*LSB/Ts = %.1f pontos" % (Kd * LSB / (0.1 * P[2]), Kd * LSB / 0.1))
 fig, ax = plt.subplots(2, 1, figsize=(8, 4.2), sharex=True); r = slice(2000, 2060)
@@ -80,6 +93,7 @@ ax[1].plot(np.arange(2000, 2060), SO[r], 'r.-', lw=.7); ax[1].set_ylabel('SO [%]
 plt.tight_layout(); plt.savefig('figs_exp/q11_ruido.png'); plt.close()
 
 # ---------------------------------------------------------------- 3) Q12 (item 1.2, sem VP-tracking)
+# 3) Q12 (item 1.2): transferencia manual -> automatica, SP sem acompanhar a VP
 d = D['Q12']; SO, SP, VP = d['SO'], d['SP'], d['VP']; st = 593
 pr("== 3) Q12 / item 1.2: manual SO=%.1f%% VP=%.2f%%; SP(operador)=%.1f%% (em manual o SP ficou em 0); auto em t=%d s" % (SO[st - 1], VP[st - 1], SP[st], st))
 t, vp, sc = simula(SP[st - 1:], 20.0, VP[st - 1], *P); m_ = len(SP) - (st - 1); vps = amostra(t, vp, m_); scs = amostra(t, sc, m_); ex = VP[st - 1:]; so_med = mediana_movel(SO[st - 1:], 15)
@@ -93,6 +107,7 @@ for a_ in ax: a_.set_xlabel('t - t_auto [s]')
 plt.tight_layout(); plt.savefig('figs_exp/q12.png'); plt.close()
 
 # ---------------------------------------------------------------- 4) Q13a / Q13b (item 1.3)
+# 4) Q13a (sem anti-windup) e Q13b (com): mede quanto tempo o SO fica saturado depois da queda do SP
 res = {}
 for n, aw, rot in (('Q13a', 'none', 'sem anti-windup'), ('Q13b', 'clamp', 'com anti-windup')):
     d = D[n]; SO, SP, VP = d['SO'], d['SP'], d['VP']
@@ -104,6 +119,7 @@ for n, aw, rot in (('Q13a', 'none', 'sem anti-windup'), ('Q13b', 'clamp', 'com a
     pr("== 4) %s (%s): SP 55 em t=%d, SP 20 em t=%d (inalcancavel por %d s); VP max %.2f%%" % (n, rot, up, dn, dn - up, VP[up:dn].max()))
     pr("   EXP: SO sai da saturacao %d s apos a queda do SP | VP comeca a cair (-0.5) em %d s | VP dentro de +-1 de 20%% em %d s | SO medio no patamar %.1f%%" % (sat_exit, vpfall, within, SO[up + 60:dn - 20].mean()))
     res[n] = dict(up=up, dn=dn, sat=sat_exit, fall=vpfall, within=within)
+# Simulacao dos dois casos (com e sem anti-windup) para comparar
 # simulacao: Q13a (partida em regime, SO=20), Q13b (partida em transitorio: usa os estados medidos)
 d = D['Q13a']; SO, SP, VP = d['SO'], d['SP'], d['VP']; st = 820
 sims = {}
@@ -130,6 +146,7 @@ for j, n in enumerate(('Q13a', 'Q13b')):
 ax[1].set_xlabel('t [s]'); plt.tight_layout(); plt.savefig('figs_exp/q13_completo.png'); plt.close()
 
 # ---------------------------------------------------------------- 5) PI x PID (simulacao na FT completa)
+# 5) PID x PI na FT completa: margens de fase/ganho, sobressinal e ruido por 1 LSB
 from scipy.signal import ss2tf
 n_, d_ = ss2tf(A, B.reshape(3, 1), np.eye(3)[2:3], [[0]]); Kg = 0.397146
 w = np.logspace(-3, 1, 40000); s = 1j * w; G = n_[0][-1] / np.polyval(d_, s); Gr = 0.3918 * np.exp(-25.92 * s) / (78.03 * s + 1)

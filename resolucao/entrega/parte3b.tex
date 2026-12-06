@@ -1,6 +1,6 @@
 %==================== PARTE B: RUÍDO NO SO, PROGRAMA DO PLC E CORREÇÃO ====================
 \section{O programa do PLC (\texttt{Prova2.st}): o que ele realmente faz}\label{secst}
-O programa é um PI\_D paralelo construído com blocos da biblioteca IEC 61131-3 e executado por uma tarefa de \textbf{20 ms} (\texttt{TASK task0(INTERVAL := T\#20ms)}). A listagem completa está no Apêndice~\ref{apcodigos}. Resumo, bloco a bloco:
+O programa é um PI\_D paralelo construído com blocos da biblioteca IEC 61131-3 e executado por uma tarefa de \textbf{20 ms} (\texttt{TASK task0(INTERVAL := T\#20ms)}). A listagem completa está em \texttt{openplc/Prova2.st}. Resumo, bloco a bloco:
 \begin{center}\small
 \begin{longtable}{p{3.4cm}p{11.2cm}}
 \toprule \textbf{Elemento} & \textbf{O que faz (e por quê importa)}\\\midrule\endhead
@@ -136,7 +136,7 @@ Erro RMS da VP [\%] & --- & 0,43 & 0,44 & --- & 9,2 ($1{,}62^*$) & 0,63\\\bottom
 \section{Comentário sobre a correção do bloco PID do OpenPLC}\label{progcorr}
 \textbf{Comentário.} O bloco PID do programa (\texttt{Prova2.st}) calcula a derivada com uma diferença finita de 4 pontos a cada 20 ms \emph{sem nenhum filtro}, e ainda a zera em manual. Isso é inadequado para uma VP lida por um ADC de 10 bits: cada degrau (ou alternância) de 1 LSB vira um pulso de até $0{,}4\,k_d\,\mathrm{LSB}/T_s$ pontos no SC. A correção proposta é a que a teoria do PID prática já prevê: um \textbf{filtro derivativo} ($N$ ou $\mu$ na forma $\frac{K_ds}{\mu T_ds+1}$ das seções 7 a 13), aqui implementado como passa-baixa de 1ª ordem sobre a VP antes do bloco \texttt{DERIVATIVE}, com a mesma constante $\mu T_d=1{,}11$ s usada em todos os projetos deste relatório; e deixar a derivada ``armada'' em manual para eliminar o pulso ao fechar a malha. \textbf{O que está feito:} o texto \texttt{Prova2\_corrigido.st} e o projeto OpenPLC corrigido, com a previsão por simulação. \textbf{O que falta (a cargo do aluno):} repetir os ensaios com o programa corrigido e comparar com o programa original (Seção~\ref{simplc}) --- as caixas amarelas abaixo.
 \subsection{O que mudou e o que se espera}
-Gerei o arquivo \texttt{Prova2\_corrigido.st}, que é o \texttt{Prova2.st} com \textbf{duas alterações} (diferença completa em \texttt{Prova2\_diff.txt}, Apêndice~\ref{apcodigos}):
+Gerei o arquivo \texttt{Prova2\_corrigido.st}, que é o \texttt{Prova2.st} com \textbf{duas alterações} (diferença completa em \texttt{openplc/Prova2\_diff.txt}, Apêndice~\ref{apcodigos}):
 \begin{enumerate}
 \item \textbf{Passa-baixa na VP antes da derivada:} \texttt{VP\_F := VP\_F + kf\_VP*(VP\_PERC - VP\_F)}, com \texttt{kf\_VP = 0.017699} $=T_s/(\tau_f+T_s)=0{,}02/(1{,}11+0{,}02)$, isto é, $\tau_f=1{,}11$ s ($=\mu T_d$ do projeto). A derivada passa a atuar sobre \texttt{VP\_F}. Em manual, \texttt{VP\_F} acompanha a VP.
 \item \textbf{Derivada sem o \texttt{SEL(MF, 0.0, ...)}:} fica ``armada'' também em manual, o que elimina o pulso de 3 scans ao fechar a malha.
@@ -166,6 +166,24 @@ Depois de analisar o \texttt{Prova2.st}, recebi a pasta completa do projeto (\te
 \begin{todo}Abrir o projeto corrigido no OpenPLC Editor (pasta \texttt{PI\_DtwoGL\_prll\_uno\_beta\_corrigido}), \emph{Build} (confirmar que não há erro), carregar no Arduino; repetir o item 1.1 (Dahlin, 20$\to$30\,\%) e conferir: SO sem picos (desvio-padrão $\lesssim1$ ponto), SO $\approx76\,\%$ em regime, sem pulso de 10\,\% ao fechar a malha, $t_{63}\approx70$ s. Resultado: \underline{\hspace{6cm}}\end{todo}
 
 %------------------------------------------------------------------
+\subsection{O bloco \texttt{DERIV\_FILT} (projeto \texttt{\_Dmin}) e a escolha de $T_f$}\label{dermin}
+Como o programa corrigido por mim (filtro na VP) travou a placa (timeout do Modbus, provavelmente por memória da Uno), o aluno passou a usar um projeto com um bloco de função próprio, \texttt{DERIV\_FILT}, que substitui o \texttt{DERIVATIVE} (arquivo \texttt{openplc/DERIV\_FILT.st} e projeto em \texttt{openplc/projetos/}). O bloco recebe $X_{IN}=-k_d\,VP\,M_{AC}$, a constante \texttt{Tf\_D} ($T_f$) e $T_s=0{,}02$ s, e calcula, a cada scan,
+\begin{equation}X_F\leftarrow X_F+\frac{T_s}{T_f+T_s}(X_{IN}-X_F),\qquad X_{OUT}\leftarrow\frac{T_f}{T_f+T_s}X_{OUT}+\frac{X_F-X_{F,ant}}{T_f+T_s},\end{equation}
+isto é, $D(s)=\dfrac{s}{(T_f s+1)^2}$ aplicado a $-k_d VP$ (\textbf{derivada filtrada de 2ª ordem}, em unidades de \%/s: o $\times25$ do programa original não existe mais). Em manual ($\mathtt{RUN}=\mathtt{MF}=0$) $X_F$ acompanha $X_{IN}$ e $X_{OUT}=0$, então não há pulso ao fechar a malha.
+\begin{just}\textbf{Por que $T_f=1{,}0$ s.} Um degrau de 1 LSB ($0{,}0976\,\%$) na entrada gera, em $D(s)$, um pico de $\dfrac{k_d\,\mathrm{LSB}}{eT_f}\approx0{,}368\,\dfrac{k_d\,\mathrm{LSB}}{T_f}$ pontos no SC (pico da resposta ao degrau $\frac{t}{T_f^2}e^{-t/T_f}$, em $t=T_f$). Com o bloco antigo o salto era de $19{,}1$ pontos por LSB (Seção~\ref{deriv4}). Com $T_f=1$ s: Dahlin $1{,}4$ pontos, IAE $2{,}6$ pontos. O custo na margem de fase é desprezível, pois $T_f\ll T_d$ (11 s) e $\ll t_0$ (26 s): Dahlin $78{,}4^\circ\to78{,}4^\circ$; IAE $64{,}4^\circ\to63{,}2^\circ$ (\texttt{octave/sintonias\_e\_margens.m}). \textbf{Regra:} comece com $T_f=1{,}0$ s; se o SO ainda estiver ruidoso (Z-N, $k_d=197$), suba para $1{,}5$ ou $2{,}0$ s; não passe de 3 s.\end{just}
+\textbf{Previsão por simulação} (\texttt{python/previsao\_dmin.py}, ruído do AD $\sigma=0{,}15$ LSB; desvio padrão do SO em regime, sobressinal e $t_{63}$):
+\begin{center}\small\begin{tabular}{llrrr}\toprule Item & Programa & $\sigma_{SO}$ & sobressinal & $t_{63}$ [s]\\\midrule
+1.1 Dahlin 20$\to$30 & original (4 pontos) & 19,9 & 0,5\,\% & 77\\
+ & \texttt{DERIV\_FILT} $T_f=1$ & 0,1 & 0,0\,\% & 70\\
+3.1 IAE 20$\to$25 & original & 21,2 & 1,1\,\% & 50\\
+ & \texttt{DERIV\_FILT} $T_f=1$ & 0,2 & 2,4\,\% & 45\\
+4.1 Z-N PID 20$\to$21 & original & 22,5 & 68,8\,\% & 23\\
+ & \texttt{DERIV\_FILT} $T_f=1$ & 0,1 & 62,4\,\% & 21\\
+4.2 I\_PD 20$\to$22 & original & 8,8 & 4,1\,\% & 56\\
+ & \texttt{DERIV\_FILT} $T_f=1$ & 0,0 & 0,4\,\% & 46\\\bottomrule\end{tabular}\end{center}
+O ruído do SO deve cair de ordem de $20$ pontos para menos de $0{,}5$; o sobressinal e o $t_{63}$ ficam muito próximos da simulação ideal das Partes A e C. \textbf{Para o relatório:} repita o Q11 com \texttt{Tf\_D = 1.0} e compare SO e VP com esta tabela.
+\begin{todo}Resultado real com o \texttt{DERIV\_FILT} ($T_f=\_\_\_$ s): $\sigma_{SO}=\_\_\_$; sobressinal $=\_\_\_$; $t_{63}=\_\_\_$ s; observações: \end{todo}
+
 \section{Conclusões dos experimentos da Questão 1}\label{conclq1}
 \begin{enumerate}
 \item \textbf{Modelo validado no dia do ensaio:} inclinação $0{,}3963$ (teórico $0{,}3971$), offset de $-0{,}26$ ponto, dinâmica reproduzida com RMS de 0,2--0,8\,\% com o SO medido como entrada.
