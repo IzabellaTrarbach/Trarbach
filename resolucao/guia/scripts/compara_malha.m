@@ -10,6 +10,7 @@ Kp = 3.523;  Ti = 90.99;  Td = 11.114;      % sintonia usada (Dahlin tau_c = 40 
 alfa = 1;                          % 1 = PI_D ; 0 = I_PD ; (alfa do programa = 1 - alfa do TCC)
 deriv = '4pt';                     % '4pt' = programa original ; 'filt2' = novo bloco DERIV_FILT
 tf = 1.0;                          % Tf_D do DERIV_FILT [s] (so vale com 'filt2')
+Rp = 0;  tRp = 0;                  % item 2.2: Rp em ohm (ex.: 133600) e segundo (apos 'inicio') em que foi ligado
 
 % ---------- 2) LE OS DADOS ----------
 d  = carrega_csv(arquivo);
@@ -23,7 +24,7 @@ p1 = struct('Kp', Kp, 'Ti', Ti, 'Td', Td);
 [t1, vp1, sc1] = simula_ideal(SP, so0, vp0, p1);
 % (b) fiel ao PLC: ruido do AD, derivada do programa
 p2 = struct('kp', Kp, 'ki', Kp/Ti, 'kd', Kp*Td, 'alfa', alfa, 'deriv', deriv, 'tf', tf, ...
-            'd_init_auto', strcmp(deriv, 'filt2'));
+            'd_init_auto', strcmp(deriv, 'filt2'), 'Rp', Rp, 'tRp', tRp);
 [t2, sc2, ~, vp2] = simula_plc(SP, so0, vp0, p2);
 
 % ---------- 4) ERRO ----------

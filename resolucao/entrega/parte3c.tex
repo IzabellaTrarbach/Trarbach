@@ -1,16 +1,30 @@
 %==================== PARTE C: QUESTÕES 3 E 4 (PREPARAÇÃO EXPERIMENTAL) ====================
-\section{Questões 3 e 4: experimentos (3.1 e 4.2 realizados; 4.1 a realizar)}\label{q34}
+\section{Questões 2, 3 e 4: experimentos (2.1, 2.2 e 4.1 a realizar; 3.1 a refazer; 4.2 realizado)}\label{q34}
 Esta parte segue o \textbf{mesmo padrão} dos itens da Questão 1 (Seções~\ref{expq11} a \ref{expq13}): objetivo e fundamentos, como digitar a sintonia no programa do PLC, procedimento, \textbf{previsão da simulação ideal} (planta completa, sem ruído do ADC, com os limites do SC do programa), planilha de resultados a preencher, roteiro de interpretação e riscos. Os ensaios dos itens 3.1, 4.1 e 4.2 \textbf{serão realizados depois}; as caixas amarelas e as tabelas ``Experimento'' ficam em branco para serem preenchidas. A teoria e os cálculos das sintonias estão nas Seções~\ref{it31} e \ref{it41}; o item 4.2 (I\_PD) é desenvolvido aqui.
 
 \subsection{Roteiro comum aos ensaios}\label{roteirocomum}
 \begin{enumerate}
-\item \textbf{Programa.} Usar o \texttt{Prova2\_corrigido.st} (projeto corrigido, Seção~\ref{progcorr}) \emph{ou}, se for repetir exatamente os ensaios da Questão 1, o \texttt{Prova2.st}. Com a derivada sem filtro do programa original, os ganhos $k_d$ destes itens ($71{,}6$ e $197{,}3$) geram pulsos de 140 e 385 pontos por LSB da VP (Seção~\ref{expruido}), e o SO fica saturado em 10 e 100\,\%; os resultados experimentais seriam distorcidos.
+\item \textbf{Programa.} Usar o projeto com o bloco \texttt{DERIV\_FILT} (\texttt{PI\_DtwoGL\_prll\_uno\_beta\_Dmin}, \texttt{Tf\_D := 1.0}; Seção~\ref{dermin}). O \texttt{Prova2.st} original só foi usado na Questão 1. Com a derivada sem filtro do programa original, os ganhos $k_d$ destes itens ($71{,}6$ e $197{,}3$) geram pulsos de 140 e 385 pontos por LSB da VP (Seção~\ref{expruido}), e o SO fica saturado em 10 e 100\,\%; os resultados experimentais seriam distorcidos.
 \item \textbf{Condição inicial (manual).} $SO_0=\dfrac{SP_0+0{,}262}{0{,}3963}$ (inversa do ajuste da Seção~\ref{expplanta}); esperar $\ge8$ min ($\ge7\tau_1$) até a VP estabilizar em $SP_0$. Em manual o programa faz $SP=VP$ (VP-tracking), então o SP já fica igual à VP no instante de fechar a malha.
 \item \textbf{Fechar a malha} (\texttt{MF := 1}) com $SP=VP$; aguardar 50 s; \textbf{aplicar o degrau de SP}; gravar até a VP assentar (400--700 s).
 \item \textbf{Registro:} ScadaBR a 1 s, pontos SO, SP, VP, VP1, VP2. Anotar a versão do programa, os valores digitados e os instantes das ações.
-\item \textbf{Comparação:} \texttt{python3 codigos/python/simula\_bancada.py comparar ARQUIVO.csv --inicio <t\_fechamento> --kp .. --ti .. --td .. --sat --aw clamp} (RMS e erro máximo de VP e de SC, com a mediana móvel do SO). A tabela ``Experimento'' de cada item usa as mesmas métricas da Questão 1: sobressinal, $t_{63,2}$, tempo de acomodação ($\pm2\,\%$ do degrau), pico e valor final do SC, RMS e erro máximo da VP.
+\item \textbf{Comparação:} \texttt{python3 codigos/python/compara\_ensaio.py ARQUIVO.csv --inicio <t\_fechamento> --so0 .. --kp .. --ki .. --kd .. --alfa .. --deriv filt2 --tf 1.0} (ou \texttt{codigos/octave/compara\_malha.m}) (RMS e erro máximo de VP e de SC, com a mediana móvel do SO). A tabela ``Experimento'' de cada item usa as mesmas métricas da Questão 1: sobressinal, $t_{63,2}$, tempo de acomodação ($\pm2\,\%$ do degrau), pico e valor final do SC, RMS e erro máximo da VP.
 \end{enumerate}
 \begin{just}\textbf{Por que estas escolhas.} A condição inicial longa evita que o transitório do circuito contamine o degrau (o polo dominante é $\tau_1=68{,}7$ s). O degrau é pequeno porque o SC tem limites $[10;100]\,\%$ e o salto proporcional $K_p\Delta SP$ é grande nestas sintonias. O $SC_0$ inclui o offset ($-0{,}262$) medido no dia dos ensaios.\end{just}
+
+%------------------------------------------------------------------
+\section{Questão 2: preparação dos ensaios (a realizar)}\label{q2exp}
+\textbf{Programa:} bloco \texttt{DERIV\_FILT} com \texttt{Tf\_D := 1.0}. \textbf{Parâmetros (PID 2GL, $\tau_c=20$ s, $\alpha_{TCC}=0{,}64$):} \texttt{kp := 5.057}, \texttt{ki := 0.05558}, \texttt{kd := 56.21}, \textbf{\texttt{alfa := 0.36}} ($=1-\alpha_{TCC}$; ver Seção~\ref{alfaplc}). O passo a passo completo está no \emph{Guia de teste da Questão 2}.
+\subsection{Item 2.1: degrau no SP}
+Condição inicial: $SO_0=(20+0{,}262)/0{,}3963=51{,}1\,\%$ ($VP=20\,\%$), esperar $\ge8$ min; fechar a malha com $SP=VP$; após 50 s, $SP:20\to30\,\%$; gravar $\approx700$ s. Previsão (planta completa, sem ruído):
+\begin{center}\small\begin{tabular}{lcccccc}\toprule \texttt{alfa} & salto de SC em $0^+$ & SC máx. & SC final & sobressinal & $t_{63}$ & acomodação ($\pm2\,\%$)\\\midrule
+0,36 (2GL) & $+18{,}2$ ($\to69{,}8$) & 78,6 & 76,0 & 0\,\% & 103 s & 347 s\\
+1,00 (PI\_D, comparação) & $+50$ (satura em 100) & 100 & 76,0 & 0\,\% & 58 s & 130 s\\\bottomrule\end{tabular}\end{center}
+\textbf{O que confirmar:} salto de SC $=K_p\cdot\mathtt{alfa}\cdot\Delta SP=5{,}057\cdot0{,}36\cdot10=18{,}2$ pontos; VP sem sobressinal e mais lenta que o PI\_D; SC sem saturar (com \texttt{alfa} $=1$ ele satura). Com o programa original, a simulação dá $t_{63}=132$ s e SC saturando por ruído, o que \emph{distorceria} este ensaio.
+\begin{todo}2.1: \texttt{alfa}$=\_\_\_$; salto de SC $=\_\_\_$; SC máx.\ $=\_\_\_$; sobressinal $=\_\_\_$; $t_{63}=\_\_\_$ s; RMS de VP $=\_\_\_$; RMS de SC $=\_\_\_$. Observações: \end{todo}
+\subsection{Item 2.2: distúrbio com $R_p=133{,}6$ k$\Omega$}
+Condição inicial: $SO_0=63{,}7\,\%$ ($VP=25\,\%$); fechar a malha, esperar $\approx10$ min até regime, \textbf{ligar $R_p$ (nó 3 ao terra) anotando o horário}; não mexer no SP; gravar $\approx500$ s. Previsão: queda de $2{,}6$ pontos em $\approx35$ s; VP a $\pm1$ ponto do SP em $\approx136$ s; SC de $63{,}7$ para $82{,}6\,\%$ (Seção~\ref{it22}).
+\begin{todo}2.2: $R_p$ medido $=\_\_\_$ k$\Omega$; queda máxima $=\_\_\_$ pontos em $\_\_\_$ s; recuperação ($\pm1$) em $\_\_\_$ s; SC final $=\_\_\_$; RMS de VP $=\_\_\_$; RMS de SC $=\_\_\_$.\end{todo}
 
 %------------------------------------------------------------------
 \section{Item 3.1 (Questão 3): integral do erro mínimo (seção 7-2.3)}\label{q31exp}
@@ -167,8 +181,8 @@ Simulação fiel ao PLC, derivada original & --- & --- & --- & 27,6 ($\sigma$ 31
 1.1 & \texttt{kp 3.523; ki 0.03872; kd 39.16; alfa 1} & $19{,}5\to30$ & $t_{63}=70$ s; 0\,\% & realizado (Q11) & \ref{expq11}\\
 1.2 & idem, sem VP-tracking & $SP\ne VP$ & salto $=K_p(SP-VP)$ & realizado (Q12) & \ref{expq12}\\
 1.3 & idem, sem/com \texttt{STOP\_INTGR} & $25\to55\to20$ & saída da sat.\ $\approx$ 330 s / 0 & realizado (Q13a, b) & \ref{expq13}\\
-2.1 & \texttt{kp 5.057; ki 0.05558; kd 56.21; alfa 0.36} & $20\to30$ & $t_{63}=104$ s; 0\,\% & \textbf{a realizar} & \ref{it21}\\
-2.2 & idem, com $R_p=133{,}6$ k$\Omega$ & distúrbio & queda 2,6 pt; 134 s & \textbf{a realizar} & ---\\
-3.1 & \texttt{kp 7.222; ki 0.06449; kd 71.63; alfa 1} & $20\to25$ (feito $7{,}7\to25$) & 2,6\,\%; $t_{63}=44$ s & realizado (Q31): ruído saturou o SO, VP final 22,6 & \ref{resq31}\\
+2.1 & \texttt{kp 5.057; ki 0.05558; kd 56.21; alfa 0.36} & $20\to30$ & $t_{63}=104$ s; 0\,\% & \textbf{a realizar} & \ref{q2exp}\\
+2.2 & idem, com $R_p=133{,}6$ k$\Omega$ & distúrbio & queda 2,6 pt; 136 s & \textbf{a realizar} & \ref{it22}\\
+3.1 & \texttt{kp 7.222; ki 0.06449; kd 71.63; alfa 1} & $20\to25$ (feito $7{,}7\to25$) & 2,6\,\%; $t_{63}=44$ s & realizado (Q31, preliminar; \textbf{refazer} com \texttt{DERIV\_FILT}): ruído saturou o SO, VP final 22,6 & \ref{resq31}\\
 4.1 & ganho final; depois \texttt{kp 28.65; ki 0.6659; kd 197.3} & $20\to21$ & 64\,\%; $t_{63}=21$ s & \textbf{a realizar} & \ref{q41exp}\\
 4.2 & idem 4.1, \texttt{alfa 0} & $20\to22$ (feito $7{,}7\to9{,}8$) & 1,2\,\%; $t_{63}=46$ s & realizado (Q42): $t_{63}=44$ s, sem salto de SC & \ref{resq42}\\\bottomrule\end{tabular}}\end{center}

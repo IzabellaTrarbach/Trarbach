@@ -178,7 +178,25 @@ Com a FT completa: $t_{63}=102{,}6$ s e pico do SC de 75,5\,\%.
 \subsection{Parâmetros finais para o OpenPLC (PI\_D2GL)}
 \begin{res}$K_p=5{,}057$;\quad $K_i=0{,}05558\ \mathrm{s^{-1}}$ ($T_i=90{,}99$ s);\quad $K_d=56{,}21$ ($T_d=11{,}11$ s);\quad $\alpha_{TCC}=0{,}64$ (filtro do SP com $\beta=1$ fixo, como no CLP Omron do TCC).\\
 \textbf{No programa \texttt{Prova2.st}:} \texttt{kp := 5.057}, \texttt{ki := 0.05558}, \texttt{kd := 56.21} e \textbf{\texttt{alfa := 0.36}}. O programa pondera o SP no termo proporcional com peso $b=\mathtt{alfa}$, que é equivalente ao filtro do TCC com $\mathtt{alfa}=1-\alpha_{TCC}$ (dedução na Seção~\ref{alfaplc}); $\mathtt{alfa}=1$ é o PI\_D comum.\end{res}
-\begin{todo}Passar a automático com $SP=VP$ e os parâmetros acima, com \texttt{alfa := 0.36} (\textbf{não 0,64}); aplicar degrau de SP 20 $\to$ 30\,\%; gravar SO, SP, VP. Confrontar VP e SC com a simulação (FOPDT e FT completa). Se possível repetir com \texttt{alfa := 1.0} (PI\_D regulatório comum) para mostrar o efeito de $\alpha$ (SC chegando a 114\,\%, isto é, saturando). Resultados: \underline{\hspace{6cm}}\end{todo}
+\begin{todo}\textbf{Roteiro, previsão e planilha: Seção~\ref{q2exp}.} Passar a automático com $SP=VP$, \texttt{alfa := 0.36} (\textbf{não 0,64}) e \texttt{Tf\_D := 1.0}; degrau de SP $20\to30\,\%$; gravar SO, SP, VP e confrontar VP e SC com a simulação. Se possível, repetir com \texttt{alfa := 1.0} para mostrar o efeito de $\alpha$ (SC saturando em 100\,\%).\end{todo}
+
+%------------------------------------------------------------------
+\section{Item 2.2: distúrbio com $R_p$ (abertura de $\approx50\,\%$ de uma válvula)}\label{it22}
+\subsection{O que é pedido}
+``Para provocar um distúrbio use uma $R_p$ que analogamente represente uma abertura aproximadamente de 50\,\% de uma das válvulas. Verifique o sucesso da sintonia confrontando simulação com o experimental.'' A sintonia avaliada é a do PID 2GL do item 2.1 (regulatória, $\tau_c=20$ s); como o SP fica constante, o $\alpha$ não atua e o que se testa é a rejeição de distúrbio.
+\subsection{Escolha de $R_p$}
+\begin{formula}Analogia hidráulica: cada resistor é uma válvula e sua condutância $G=1/R$ faz o papel do coeficiente de vazão $C_v$. Um resistor $R_p$ do nó 3 ao terra é uma válvula de escoamento adicional em paralelo com $C_3$.\end{formula}
+\begin{just}A válvula de saída é $R_4=66{,}8$ k$\Omega$ ($G_4=14{,}97\,\mu$S). Uma válvula com 50\,\% da capacidade de $R_4$ tem $G_p=0{,}5\,G_4=7{,}49\,\mu$S, isto é, $R_p=2R_4$.\end{just}
+\[R_p=\frac{1}{G_p}=2R_4=2\cdot66{,}8=133{,}6\ \mathrm{k\Omega}.\]
+\textbf{Efeito na planta.} A condutância $G_p$ soma-se ao termo $a_{33}$ do circuito: $a_{33}=-(G_3+G_4+G_p)/C_3$. O ganho estático cai de $K_3=0{,}3971$ para $K_3'=0{,}3052$ (razão $0{,}768$): para manter $VP=25\,\%$ o SC precisa subir de $(25+0{,}262)/0{,}3963=63{,}7\,\%$ para $63{,}7/0{,}768\approx83{,}0\,\%$ (abaixo do limite de 100\,\%, portanto o SC não satura).
+\subsection{Simulação}
+Operação em regime com $VP=SP=25\,\%$; em $t=50$ s liga-se $R_p$. Planta completa, derivada filtrada ($T_f=1$ s), sem ruído de leitura:
+\begin{center}\small\begin{tabular}{lcccc}\toprule Sintonia & queda máxima da VP & instante da queda máxima & VP em $\pm1$ ponto do SP & SC: início $\to$ fim\\\midrule
+PID 2GL ($\tau_c=20$ s) & 2,59 pontos & 35 s após $R_p$ & 136 s & $63{,}7\to82{,}6$ (pico 85,0)\\
+Dahlin $\tau_c=40$ s & 2,89 pontos & 44 s após $R_p$ & 192 s & $63{,}7\to82{,}6$ (pico 84,4)\\\bottomrule\end{tabular}\end{center}
+\begin{figure}[H]\centering\includegraphics[width=.95\textwidth]{figs/g22.png}\caption{Item 2.2 (simulação): VP e SC após ligar $R_p$ em $t=50$ s para três sintonias. A sintonia regulatória do 2GL rejeita o distúrbio mais depressa.}\end{figure}
+\begin{res}Previsão: ao ligar $R_p=133{,}6$ k$\Omega$ a VP cai $\approx2{,}6$ pontos em $\approx35$ s e volta a $\pm1$ ponto do SP em $\approx136$ s; o SC sobe de $63{,}7$ para $82{,}6\,\%$. A sintonia regulatória (2GL) é melhor que a de Dahlin ($2{,}9$ pontos e $192$ s), que foi feita para servo. Com o programa \emph{original} (derivada sem filtro) a simulação dá queda de $3{,}0$ pontos e recuperação em $206$ s, com o SC batendo em 100\,\% pelos picos; por isso o ensaio deve usar o \texttt{DERIV\_FILT}. Sem controle (malha aberta) a VP cairia $25\to19{,}2\,\%$ ($-5{,}8$ pontos, ganho $\times0{,}768$).\end{res}
+\begin{todo}\textbf{Roteiro, previsão e planilha: Seção~\ref{q2exp}.} Registrar SO, SP, VP; anotar o horário em que $R_p$ foi ligado; confrontar VP e SC com a simulação. Resultados: \underline{\hspace{6cm}}\end{todo}
 
 %------------------------------------------------------------------
 \section{Item 3.1: integral do erro mínimo (seção 7-2.3)}\label{it31}
