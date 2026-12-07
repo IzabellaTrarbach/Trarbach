@@ -1,0 +1,35 @@
+CODIGOS DE SIMULACAO E COMPARACAO (Prova 2 - Controle de Processos)
+====================================================================
+Duas pastas, com a MESMA logica:  python/  e  octave/  (os numeros conferem: ex. item 1.1, RMS da VP = 0,38 %).
+Os programas .st e os projetos do OpenPLC estao fora daqui, em  entrega/openplc/.
+Todos os scripts tem comentarios em cada bloco; comece por LEIA-ME -> compara_malha.m (Octave) ou compara_ensaio.py (Python).
+
+IDEIA GERAL (para explicar)
+  1. Le o CSV do ScadaBR (SO = sinal de controle, SP = setpoint, VP = saida medida).
+  2. Simula o circuito RC de 3a ordem (variaveis de estado) com o controlador PID.
+  3. Compara a VP simulada com a VP real (erro RMS) e desenha os graficos.
+  Dois simuladores:
+    IDEAL    -> sem ruido (simexp.py / simula_ideal.m)         = Parte A do relatorio
+    FIEL AO PLC -> ruido do AD, derivada do programa, STOP_INTGR (plc_sim.py / simula_plc.m) = Parte B
+
+PYTHON (rodar da pasta entrega/;  precisa numpy, scipy, matplotlib)
+  python/load_q.py               le o CSV e alinha as variaveis em 1 amostra/s
+  python/simexp.py               simulador IDEAL da malha fechada
+  python/plc_sim.py              simulador FIEL AO PLC (inclui o novo bloco DERIV_FILT: deriv='filt2', tf=...)
+  python/analise_experimentos.py analise de Q11, Q12, Q13a, Q13b x simulacao ideal   -> resultados_experimentos.txt
+  python/analise_q31_q42.py      ensaios Q31 (3.1) e Q42 (4.2): ideal x PLC x DERIV_FILT -> resultados_q31_q42.txt
+  python/compara_ensaio.py       FERRAMENTA DO DIA DA PROVA: compara qualquer ensaio (VP e SC) com a simulacao
+  python/analise_plc.py          picos do SO, simulacao fiel ao PLC, previsao original x corrigido -> resultados_plc.txt
+  python/previsao_q2.py          previsao dos itens 2.1 (alfa 0,36 x 1) e 2.2 (Rp = 133,6 kohm)    -> resultados_q2.txt
+  python/previsao_dmin.py        previsao com o DERIV_FILT para varios Tf              -> resultados_dmin.txt
+  python/simula_bancada.py       compara QUALQUER ensaio pela linha de comando (python3 ... comparar ARQ.csv --kp .. --ti .. --td ..)
+  python/ferramentas_openplc/    fbd_para_st.py (traduz o diagrama do OpenPLC em texto) e gerar_projeto_corrigido.py
+  python/teoria/calc*.py         calculos da teoria (FTs, Bode, margens, sintonias, itens 1.2 a 4.2)
+
+OCTAVE (abrir o Octave DENTRO da pasta octave/)
+  compara_malha.m        SCRIPT PRINCIPAL: edite o topo (arquivo, inicio, Kp, Ti, Td, alfa, deriv, tf) e rode "compara_malha"
+  carrega_csv.m          le o CSV do ScadaBR
+  planta_rc.m            circuito RC em variaveis de estado (A, B)
+  simula_ideal.m         simulador ideal
+  simula_plc.m           simulador fiel ao PLC
+  sintonias_e_margens.m  sintonias (Dahlin, Z-N), margens de fase/ganho e efeito do Tf do DERIV_FILT

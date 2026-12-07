@@ -29,7 +29,7 @@
 \begin{document}
 \begin{center}
 {\LARGE\bfseries Segunda Avaliação de Controle de Processos}\\[4pt]
-{\Large Resolução detalhada, com os cálculos por extenso e os resultados experimentais da Questão 1}\\[8pt]
+{\Large Resolução detalhada, com os cálculos por extenso e os resultados experimentais obtidos até o momento}\\[8pt]
 Aluno(a): Izabella Camops Trarbach\\
 Prof.\ Saul da S.\ Munareto --- Engenharia de Controle e Automação --- IFES Serra\\
 Circuito G; planta de controle: $\Vc3/\Vin$
@@ -42,8 +42,17 @@ Circuito G; planta de controle: $\Vc3/\Vin$
 Todas as grandezas estão em \% da escala (100\,\% $=5$ V do Arduino), e os tempos em segundos.
 Os números intermediários foram arredondados só na apresentação; todas as contas foram refeitas por computador sem arredondar e conferidas.
 Os resultados experimentais da Questão 1 (itens 1.1, 1.2 e 1.3) estão nas Seções~\ref{expdados} a \ref{conclq1}; os demais itens ainda têm caixas amarelas a preencher depois dos ensaios.
-Para a parte da identificação (Seções 3 a 6), as tabelas que dependem do arquivo antigo \texttt{Tiago\_Izabella\_260921.csv} (instantes de 28,3\,\% etc.\ e erros RMS) foram tiradas do relatório original; os ensaios da Questão 1 (Seções~\ref{expdados} a \ref{conclq1}) foram analisados diretamente dos CSVs \texttt{Q11}, \texttt{Q12}, \texttt{Q13a} e \texttt{Q13b}, cujo código está no Apêndice~\ref{apcodigos}.
+Para a parte da identificação (Seções 3 a 6), as tabelas que dependem do arquivo antigo \texttt{Tiago\_Izabella\_260921.csv} (instantes de 28,3\,\% etc.\ e erros RMS) foram tiradas do relatório original; os ensaios da Questão 1 (Seções~\ref{expdados} a \ref{conclq1}) foram analisados diretamente dos CSVs \texttt{Q11}, \texttt{Q12}, \texttt{Q13a} e \texttt{Q13b}, cujo código está na pasta \texttt{codigos/}.
 \end{tcolorbox}
+
+\begin{center}\small\textbf{Situação dos itens (neste documento)}\\[3pt]
+\begin{tabular}{llp{7.3cm}}\toprule Item & Teoria / simulação & Experimento\\\midrule
+1.1, 1.2, 1.3 & feita (Parte 2, itens 1.1; 1.2 e 1.3 na Parte A) & \textbf{realizado} (Q11, Q12, Q13a, Q13b) \emph{com o programa original, portanto com ruído no SO}; o ruído é explicado e quantificado na Parte B\\
+2.1 & feita (Seção~\ref{it21}) & a realizar (preparação: Seção~\ref{q2exp})\\
+2.2 & feita (Seção~\ref{it22}) & a realizar (preparação: Seção~\ref{q2exp})\\
+3.1 & feita (Seção~\ref{it31}) & ensaio preliminar (Q31) com o programa original, saturado pelo ruído; \textbf{será refeito} com o bloco \texttt{DERIV\_FILT} (Seção~\ref{resq31})\\
+4.1 & feita (Seção~\ref{it41}) & a realizar (teste de ganho final e PID de Z--N; Seção~\ref{q41exp})\\
+4.2 & feita (Seção~\ref{q42exp}) & realizado (Q42, com \texttt{DERIV\_FILT}); comparação com o PI\_D do 4.1 pendente\\\bottomrule\end{tabular}\end{center}
 
 \tableofcontents
 \newpage
@@ -52,5 +61,4 @@ Para a parte da identificação (Seções 3 a 6), as tabelas que dependem do arq
 \input{parte3}
 \input{parte3b}
 \input{parte3c}
-\input{parte4}
 \end{document}

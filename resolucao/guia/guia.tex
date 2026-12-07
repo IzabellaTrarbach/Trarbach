@@ -311,7 +311,7 @@ PID $\mu=1{,}0$ & $81{,}5^\circ$ & 10,9 & 0,1\,\% & 69 s & 185 s & 89,0\,\% & 7,
 \item \textbf{De onde vem o PI da Tabela 7-4.1:} a mesma dedução de Dahlin com Padé de ordem zero ($e^{-t_0s}\approx1-t_0s$) dá $C=\dfrac{\tau s+1}{K s(\tau_c+t_0)}$, isto é, $K_c=\dfrac{\tau}{K(\tau_c+t_0)}=\dfrac{78{,}03}{0{,}3918\cdot65{,}92}=3{,}02$ e $\tau_I=\tau=78{,}03$ s.
 \item \textbf{Por que a derivada faz pouca falta aqui:} $t_0/\tau=0{,}33$ (atraso pequeno) e a margem de fase já é grande; a derivada só compensa fase perto do cruzamento.
 \item \textbf{Como aplicar o PI no programa:} basta \texttt{kp := 3.021} e \texttt{kd := 0.0} (o \texttt{ki := 0.03872} é o mesmo do PID, pois $K_c/\tau_I=3{,}02/78{,}03$).
-\item \textbf{Alternativa que mantém o PID} (validada só em simulação): filtrar a VP antes da derivada, com $\tau_f=\mu T_d=1{,}11$ s. \textbf{Já está pronta como projeto do OpenPLC Editor} (pasta \texttt{entrega/plc\_corrigido/PI\_DtwoGL\_prll\_uno\_beta\_corrigido}, em diagrama de blocos) \textbf{e como texto} (\texttt{scripts/Prova2\_corrigido.st}); abra o projeto no editor, faça o \emph{Build} e confirme que não há erro. As alterações são: acrescentar \texttt{VP\_F : REAL := 0.0; kf\_VP : REAL := 0.017699;} ($=0{,}02/(1{,}11+0{,}02)$) e, antes do bloco \texttt{DERIVATIVE}:
+\item \textbf{Alternativa que mantém o PID} (validada só em simulação): filtrar a VP antes da derivada, com $\tau_f=\mu T_d=1{,}11$ s. \textbf{Já está pronta como projeto do OpenPLC Editor} (pasta \texttt{entrega/openplc/projetos/PI\_DtwoGL\_prll\_uno\_beta\_corrigido}, em diagrama de blocos) \textbf{e como texto} (\texttt{scripts/Prova2\_corrigido.st}); abra o projeto no editor, faça o \emph{Build} e confirme que não há erro. As alterações são: acrescentar \texttt{VP\_F : REAL := 0.0; kf\_VP : REAL := 0.017699;} ($=0{,}02/(1{,}11+0{,}02)$) e, antes do bloco \texttt{DERIVATIVE}:
 \begin{lstlisting}
 IF NOT MF THEN VP_F := VP_PERC; END_IF;
 VP_F := VP_F + kf_VP * (VP_PERC - VP_F);
@@ -572,7 +572,7 @@ VP cai $\approx$\textbf{2,6 pontos} (regulatório) e volta a $\pm1$ em $\approx$
 \begin{center}\small\begin{tabular}{lcc}\toprule Métrica & Ideal (FT completa) & Experimento\\\midrule sobressinal [\%] & 2,6 & \underline{\hspace{1.5cm}}\\ $t_{63,2}$ [s] & 44 & \underline{\hspace{1.5cm}}\\ acomodação ($\pm2\,\%$) [s] & 110 & \underline{\hspace{1.5cm}}\\ pico / final do SC [\%] & 87 / 62,9 & \underline{\hspace{1.5cm}}\\ salto do SC [pontos] & 36,1 & \underline{\hspace{1.5cm}}\\ RMS / máx.\ da VP [\%] & --- & \underline{\hspace{1.5cm}}\\\bottomrule\end{tabular}\end{center}
 \textbf{O que escrever:} (i) o salto de SC confirma o $K_p$ digitado; (ii) é mais rápida que o Dahlin ($t_{63}$ 44 contra 70 s), às custas de sobressinal e de um SC mais alto (87\,\%, perto do limite); (iii) FOPDT $\times$ completa: o sobressinal maior da FOPDT vem do atraso puro (menor margem de ganho); (iv) diferenças com a bancada: resposta $\sim10\,\%$ mais lenta e, com o programa original, $k_d=71{,}63$ gera pulsos de 140 pontos por LSB (Seção~\ref{licoes}).
 \begin{alerta}Com este ganho, degrau de 20 $\to$ 30\,\% saturaria o SC. Mantenha 20 $\to$ 25\,\%. A sintonia de \emph{distúrbio} (Tabela 7-2.2, $K_p=10{,}1$) aplicada ao SP daria 84\,\% de sobressinal: serve só para contraste.\end{alerta}
-\begin{real}\textbf{Q3.1 (preencher após o ensaio):} programa usado: \underline{\hspace{3cm}}; salto de SC: \underline{\hspace{1.5cm}}; sobressinal: \underline{\hspace{1.5cm}}; $t_{63}$: \underline{\hspace{1.5cm}}; RMS VP: \underline{\hspace{1.5cm}}; observações: \underline{\hspace{5cm}}\end{real}
+\begin{real}\textbf{Q3.1 (seu ensaio, realizado com o programa ORIGINAL):} fechou a malha em $SO=20$ ($VP=7{,}7$) e pôs $SP=25$ (degrau de 17,3 pontos, não de 5). Resultado: o SO ficou \textbf{87\,\% do tempo saturado em 10/99,9\,\%} e a VP parou em \textbf{22,6\,\%} (erro de 2,4 pontos), $t_{63}=85$ s (ideal: 58 s). Causa: derivada sem filtro com $K_d=71{,}63$ (35 pontos de SC por LSB) $+$ \texttt{STOP\_INTGR} congelando a integral. \textbf{O ensaio não avalia o IAE; refazer com o \texttt{DERIV\_FILT} ($T_f=1$ s)}: previsão VP final 24,97, $t_{63}=58$ s, $\sigma_{SO}=1{,}2$. Análise completa: Entrega, subseção ``Resultado do ensaio Q31''.\end{real}
 
 \subsection{Item 4.1 --- Ziegler--Nichols 1/4 (Tabela 7-1.1), \emph{a realizar}}
 \textbf{Ideia.} $K_{cu}$ e $T_u$ medidos na \emph{planta real}; PID real/série: $K_c'=K_{cu}/1{,}7$, $\tau_I'=T_u/2$, $\tau_D'=T_u/8$; ideal: $K_p=0{,}735K_{cu}$, $T_i=0{,}625T_u$, $T_d=0{,}1T_u$.
@@ -602,7 +602,7 @@ VP cai $\approx$\textbf{2,6 pontos} (regulatório) e volta a $\pm1$ em $\approx$
 \textbf{Planilha:}
 \begin{center}\small\begin{tabular}{lccc}\toprule Medida ($20\to22$) & PI\_D (4.1) & I\_PD previsto & I\_PD experimento\\\midrule sobressinal [\%] & 64--65 & 1,2 & \underline{\hspace{1.4cm}}\\ $t_{63,2}$ [s] & 21 & 46 & \underline{\hspace{1.4cm}}\\ salto do SC [pontos] & $K_p\Delta SP=57$ & 0 & \underline{\hspace{1.4cm}}\\ SC mín./máx.\ [\%] & 31,9 / 99,9 (satura) & 50,3 / 68,9 & \underline{\hspace{1.4cm}}\\\bottomrule\end{tabular}\end{center}
 \textbf{Explicação para o relatório (``explique o que acontece''):} (i) o I\_PD elimina o zero do PI: sem salto proporcional no SC e com muito menos sobressinal; (ii) fica mais lento ($t_{63}$ de 21 para 46 s), pois o SP não recebe ação proporcional ``antecipada''; (iii) o denominador é o mesmo: mesma estabilidade ($PM=22^\circ$, $GM=7{,}8$) e mesma rejeição de distúrbio; (iv) I\_PD é o caso $b=0$ do PID 2GL (\texttt{alfa}$=0$); PI\_D, $b=1$.
-\begin{real}\textbf{Q4.2 (preencher):} sobressinal: \underline{\hspace{1.5cm}}; $t_{63}$: \underline{\hspace{1.5cm}}; salto do SC: \underline{\hspace{1.5cm}}; observações: \underline{\hspace{5cm}}\end{real}
+\begin{real}\textbf{Q4.2 (seu ensaio, com \texttt{DERIV\_FILT}):} I\_PD ($\mathtt{alfa}=0$) com Z--N, degrau $7{,}7\to9{,}81$. Resultado: \textbf{sem salto de SC} no degrau (SO $24{,}9\to26{,}3$; um PI\_D daria $+60$), $t_{63}=44$ s (ideal 47 s), VP final $9{,}79$ para SP $9{,}81$, pico de SC $42{,}8\,\%$ (ideal $39{,}8$), SO final $25{,}5\,\%$ ($\sigma=1{,}4$). A VP segue a simulação ideal com RMS $0{,}09\,\%$. Limitação: degrau pequeno (21 LSB) e 4.1 ainda não feito, então a comparação com o PI\_D está pendente.\end{real}
 
 %--------------------------------------------------------------------
 \section{Pós-processamento e comparação com a simulação}\label{pos}
@@ -616,10 +616,10 @@ VP cai $\approx$\textbf{2,6 pontos} (regulatório) e volta a $\pm1$ em $\approx$
 Simula a \textbf{FT completa} em malha fechada com o PI\_D paralelo (derivada na VP, filtro $\mu$), com opções de $\alpha$ (2GL), I\_PD, saturação, anti-windup por \emph{clamping} e $R_p$.
 \begin{lstlisting}
 # Teste interno (deve imprimir pico de SC ~88 e sobressinal do Z-N ~62-65):
-python3 simula_bancada.py autoteste
+python3 codigos/python/simula_bancada.py autoteste
 
 # Item 1.1 (comparar com a bancada; --inicio corta amostras iniciais):
-python3 simula_bancada.py comparar MEUARQUIVO.csv --kp 3.523 --ti 90.99 --td 11.114
+python3 codigos/python/simula_bancada.py comparar MEUARQUIVO.csv --kp 3.523 --ti 90.99 --td 11.114
 
 # Item 2.1:   --kp 5.057 --ti 90.99 --td 11.114 --alpha 0.64
 # Item 2.2:   --kp 5.057 --ti 90.99 --td 11.114 --rp 133600 --rp-t 100   (rp-t = segundo do trecho em que ligou o Rp)
@@ -627,20 +627,20 @@ python3 simula_bancada.py comparar MEUARQUIVO.csv --kp 3.523 --ti 90.99 --td 11.
 # Item 4.1:   --kp 28.654 --ti 43.031 --td 6.885 --sat
 # Item 4.2:   --kp 28.654 --ti 43.031 --td 6.885 --modo I_PD --sat
 # Item 1.3:   --kp 3.523 --ti 90.99 --td 11.114 --sat --aw none (Q13a)  |  --aw clamp (Q13b)
-# Exemplo real: python3 simula_bancada.py comparar Q11.csv --inicio 1605 --kp 3.523 --ti 90.99 --td 11.114 --sat --aw clamp
+# Exemplo real: python3 codigos/python/simula_bancada.py comparar Q11.csv --inicio 1605 --kp 3.523 --ti 90.99 --td 11.114 --sat --aw clamp
 \end{lstlisting}
 A saída traz o \textbf{RMS e o erro máximo} de VP e de SC e salva \texttt{comparacao.png} (VP exp.\ $\times$ sim.\ e SC exp.\ $\times$ sim.). \textbf{Edite $R$ e $C$ no topo do arquivo} se os seus valores medidos forem outros.
 \begin{alerta}A leitura do CSV foi \textbf{testada com os seus arquivos reais} (Q11, Q12, Q13a, Q13b). Use \texttt{--sat} para aplicar os limites reais do SC (10 e 99,94\,\%; mudam com \texttt{--umin/--umax}) e \texttt{--aw clamp} ou \texttt{--aw none} para o anti-windup. O SC experimental é muito ruidoso: o script compara o SC simulado com a \textbf{mediana móvel} do SO (e mostra também o RMS do SO bruto). Em 1.2 (bumpless) a simulação com \texttt{--inicio} no instante da transferência reproduz o salto.\end{alerta}
-\subsection{Script MATLAB --- \texttt{compara\_malha.m} (estilo do professor)}
-Mesma lógica (planta completa, simulação discreta). \textbf{Não foi executado no MATLAB} (não disponível aqui); a lógica é a do Python acima. Teste primeiro com o caso 1.1 e confira se a simulação dá pico de SC $\approx88\,\%$.
-\begin{lstlisting}
-% Edite no topo: arquivo, inicio, R, C, Kp, Ti, Td, mu, alpha, modo, umin/umax, aw, Rp, tRp.
-% A leitura usa o formato REAL do ScadaBR (separa as variaveis pelo nome do ponto, grade de 1 s).
-T=readtable(arquivo,'Delimiter',',','Encoding','ISO-8859-1','VariableNamingRule','preserve','DecimalSeparator','.');
-nomes=strtrim(string(T{:,1})); tempo=datetime(string(T{:,2}),'InputFormat','yyyy/MM/dd HH:mm:ss'); valor=T{:,3};
-SO=serie(nomes,tempo,valor,'SO'); SP=serie(nomes,tempo,valor,'SP'); VP=serie(nomes,tempo,valor,'VP');
-% ... (ver scripts/compara_malha.m: simulacao discreta + graficos + RMS)
-\end{lstlisting}
+\subsection{Scripts em Octave (testados) --- pasta \texttt{codigos/octave}}
+O Octave é gratuito e roda os mesmos arquivos do MATLAB. Eles \textbf{foram executados} e dão o mesmo resultado do Python (item 1.1: RMS da VP $0{,}38\,\%$ na simulação ideal). Abra o Octave na pasta \texttt{octave/}, edite o topo de \texttt{compara\_malha.m} e rode com \texttt{compara\_malha}.
+\begin{center}\small\begin{tabular}{lp{10cm}}\toprule Arquivo & O que faz\\\midrule
+\texttt{carrega\_csv.m} & lê o CSV do ScadaBR e alinha SO, SP, VP, VP1, VP2 numa grade de 1 s\\
+\texttt{planta\_rc.m} & circuito RC de 3ª ordem em variáveis de estado ($A$, $B$)\\
+\texttt{simula\_ideal.m} & simulador ideal (PI\_D ou I\_PD, saturação, anti-windup)\\
+\texttt{simula\_plc.m} & simulador fiel ao PLC (AD de 10 bits com ruído, derivada de 4 pontos ou bloco \texttt{DERIV\_FILT})\\
+\texttt{compara\_malha.m} & \textbf{script principal}: compara um ensaio real com as duas simulações (RMS e gráficos)\\
+\texttt{sintonias\_e\_margens.m} & sintonias (Dahlin, Z-N), margens e efeito do $T_f$ do \texttt{DERIV\_FILT}\\\bottomrule\end{tabular}\end{center}
+No topo de \texttt{compara\_malha.m} você muda: \texttt{arquivo}, \texttt{inicio} (segundo em que fechou a malha), \texttt{Kp, Ti, Td}, \texttt{alfa}, \texttt{deriv} (\texttt{'4pt'} = programa original; \texttt{'filt2'} = novo bloco) e \texttt{tf}.
 \subsection{Diferenças entre o script do professor e o meu}
 \begin{itemize}
 \item O do professor usa \textbf{PID = P+I+D com derivada no erro} (\texttt{PID=P+I+D}); o OpenPLC é \textbf{PI\_D} (derivada na VP). Os scripts deste guia usam a forma do OpenPLC.

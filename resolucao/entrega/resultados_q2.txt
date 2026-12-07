@@ -1,0 +1,8 @@
+== 2.1: degrau de SP 20 -> 30 % (DERIV_FILT, Tf = 1 s, sem ruido de leitura)
+   alfa 0.36: salto do SC em 0+ -> 69.8 | SC max 78.6 | SC final 76.0 | sobressinal 0.0 % | t63 103 s | acomodacao 347 s
+   alfa 1.00: salto do SC em 0+ -> 100.0 | SC max 100.0 | SC final 76.0 | sobressinal 0.0 % | t63 58 s | acomodacao 130 s
+
+== 2.2: Rp = 133.6 kohm ligado em t = 50 s, malha fechada em VP = SP = 25 %
+   ganho estatico: 0.3971 -> 0.3052 (razao 0.768); SO necessario para VP = 25 %: 63.7 -> 83.0
+   PID 2GL          queda 2.59 pontos em 35 s | VP a +-1 do SP em 136 s | SC: 63.7 -> 82.6 (pico 85.0)
+   Dahlin tau_c=40  queda 2.89 pontos em 44 s | VP a +-1 do SP em 192 s | SC: 63.7 -> 82.6 (pico 84.4)

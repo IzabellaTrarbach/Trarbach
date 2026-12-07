@@ -1,16 +1,30 @@
 %==================== PARTE C: QUESTÕES 3 E 4 (PREPARAÇÃO EXPERIMENTAL) ====================
-\section{Questões 3 e 4: preparação experimental (a realizar)}\label{q34}
+\section{Questões 2, 3 e 4: experimentos (2.1, 2.2 e 4.1 a realizar; 3.1 a refazer; 4.2 realizado)}\label{q34}
 Esta parte segue o \textbf{mesmo padrão} dos itens da Questão 1 (Seções~\ref{expq11} a \ref{expq13}): objetivo e fundamentos, como digitar a sintonia no programa do PLC, procedimento, \textbf{previsão da simulação ideal} (planta completa, sem ruído do ADC, com os limites do SC do programa), planilha de resultados a preencher, roteiro de interpretação e riscos. Os ensaios dos itens 3.1, 4.1 e 4.2 \textbf{serão realizados depois}; as caixas amarelas e as tabelas ``Experimento'' ficam em branco para serem preenchidas. A teoria e os cálculos das sintonias estão nas Seções~\ref{it31} e \ref{it41}; o item 4.2 (I\_PD) é desenvolvido aqui.
 
 \subsection{Roteiro comum aos ensaios}\label{roteirocomum}
 \begin{enumerate}
-\item \textbf{Programa.} Usar o \texttt{Prova2\_corrigido.st} (projeto corrigido, Seção~\ref{progcorr}) \emph{ou}, se for repetir exatamente os ensaios da Questão 1, o \texttt{Prova2.st}. Com a derivada sem filtro do programa original, os ganhos $k_d$ destes itens ($71{,}6$ e $197{,}3$) geram pulsos de 140 e 385 pontos por LSB da VP (Seção~\ref{expruido}), e o SO fica saturado em 10 e 100\,\%; os resultados experimentais seriam distorcidos.
+\item \textbf{Programa.} Usar o projeto com o bloco \texttt{DERIV\_FILT} (\texttt{PI\_DtwoGL\_prll\_uno\_beta\_Dmin}, \texttt{Tf\_D := 1.0}; Seção~\ref{dermin}). O \texttt{Prova2.st} original só foi usado na Questão 1. Com a derivada sem filtro do programa original, os ganhos $k_d$ destes itens ($71{,}6$ e $197{,}3$) geram pulsos de 140 e 385 pontos por LSB da VP (Seção~\ref{expruido}), e o SO fica saturado em 10 e 100\,\%; os resultados experimentais seriam distorcidos.
 \item \textbf{Condição inicial (manual).} $SO_0=\dfrac{SP_0+0{,}262}{0{,}3963}$ (inversa do ajuste da Seção~\ref{expplanta}); esperar $\ge8$ min ($\ge7\tau_1$) até a VP estabilizar em $SP_0$. Em manual o programa faz $SP=VP$ (VP-tracking), então o SP já fica igual à VP no instante de fechar a malha.
 \item \textbf{Fechar a malha} (\texttt{MF := 1}) com $SP=VP$; aguardar 50 s; \textbf{aplicar o degrau de SP}; gravar até a VP assentar (400--700 s).
 \item \textbf{Registro:} ScadaBR a 1 s, pontos SO, SP, VP, VP1, VP2. Anotar a versão do programa, os valores digitados e os instantes das ações.
-\item \textbf{Comparação:} \texttt{python3 codigos/simula\_bancada.py comparar ARQUIVO.csv --inicio <t\_fechamento> --kp .. --ti .. --td .. --sat --aw clamp} (RMS e erro máximo de VP e de SC, com a mediana móvel do SO). A tabela ``Experimento'' de cada item usa as mesmas métricas da Questão 1: sobressinal, $t_{63,2}$, tempo de acomodação ($\pm2\,\%$ do degrau), pico e valor final do SC, RMS e erro máximo da VP.
+\item \textbf{Comparação:} \texttt{python3 codigos/python/compara\_ensaio.py ARQUIVO.csv --inicio <t\_fechamento> --so0 .. --kp .. --ki .. --kd .. --alfa .. --deriv filt2 --tf 1.0} (ou \texttt{codigos/octave/compara\_malha.m}) (RMS e erro máximo de VP e de SC, com a mediana móvel do SO). A tabela ``Experimento'' de cada item usa as mesmas métricas da Questão 1: sobressinal, $t_{63,2}$, tempo de acomodação ($\pm2\,\%$ do degrau), pico e valor final do SC, RMS e erro máximo da VP.
 \end{enumerate}
 \begin{just}\textbf{Por que estas escolhas.} A condição inicial longa evita que o transitório do circuito contamine o degrau (o polo dominante é $\tau_1=68{,}7$ s). O degrau é pequeno porque o SC tem limites $[10;100]\,\%$ e o salto proporcional $K_p\Delta SP$ é grande nestas sintonias. O $SC_0$ inclui o offset ($-0{,}262$) medido no dia dos ensaios.\end{just}
+
+%------------------------------------------------------------------
+\section{Questão 2: preparação dos ensaios (a realizar)}\label{q2exp}
+\textbf{Programa:} bloco \texttt{DERIV\_FILT} com \texttt{Tf\_D := 1.0}. \textbf{Parâmetros (PID 2GL, $\tau_c=20$ s, $\alpha_{TCC}=0{,}64$):} \texttt{kp := 5.057}, \texttt{ki := 0.05558}, \texttt{kd := 56.21}, \textbf{\texttt{alfa := 0.36}} ($=1-\alpha_{TCC}$; ver Seção~\ref{alfaplc}). O passo a passo completo está no \emph{Guia de teste da Questão 2}.
+\subsection{Item 2.1: degrau no SP}
+Condição inicial: $SO_0=(20+0{,}262)/0{,}3963=51{,}1\,\%$ ($VP=20\,\%$), esperar $\ge8$ min; fechar a malha com $SP=VP$; após 50 s, $SP:20\to30\,\%$; gravar $\approx700$ s. Previsão (planta completa, sem ruído):
+\begin{center}\small\begin{tabular}{lcccccc}\toprule \texttt{alfa} & salto de SC em $0^+$ & SC máx. & SC final & sobressinal & $t_{63}$ & acomodação ($\pm2\,\%$)\\\midrule
+0,36 (2GL) & $+18{,}2$ ($\to69{,}8$) & 78,6 & 76,0 & 0\,\% & 103 s & 347 s\\
+1,00 (PI\_D, comparação) & $+50$ (satura em 100) & 100 & 76,0 & 0\,\% & 58 s & 130 s\\\bottomrule\end{tabular}\end{center}
+\textbf{O que confirmar:} salto de SC $=K_p\cdot\mathtt{alfa}\cdot\Delta SP=5{,}057\cdot0{,}36\cdot10=18{,}2$ pontos; VP sem sobressinal e mais lenta que o PI\_D; SC sem saturar (com \texttt{alfa} $=1$ ele satura). Com o programa original, a simulação dá $t_{63}=132$ s e SC saturando por ruído, o que \emph{distorceria} este ensaio.
+\begin{todo}2.1: \texttt{alfa}$=\_\_\_$; salto de SC $=\_\_\_$; SC máx.\ $=\_\_\_$; sobressinal $=\_\_\_$; $t_{63}=\_\_\_$ s; RMS de VP $=\_\_\_$; RMS de SC $=\_\_\_$. Observações: \end{todo}
+\subsection{Item 2.2: distúrbio com $R_p=133{,}6$ k$\Omega$}
+Condição inicial: $SO_0=63{,}7\,\%$ ($VP=25\,\%$); fechar a malha, esperar $\approx10$ min até regime, \textbf{ligar $R_p$ (nó 3 ao terra) anotando o horário}; não mexer no SP; gravar $\approx500$ s. Previsão: queda de $2{,}6$ pontos em $\approx35$ s; VP a $\pm1$ ponto do SP em $\approx136$ s; SC de $63{,}7$ para $82{,}6\,\%$ (Seção~\ref{it22}).
+\begin{todo}2.2: $R_p$ medido $=\_\_\_$ k$\Omega$; queda máxima $=\_\_\_$ pontos em $\_\_\_$ s; recuperação ($\pm1$) em $\_\_\_$ s; SC final $=\_\_\_$; RMS de VP $=\_\_\_$; RMS de SC $=\_\_\_$.\end{todo}
 
 %------------------------------------------------------------------
 \section{Item 3.1 (Questão 3): integral do erro mínimo (seção 7-2.3)}\label{q31exp}
@@ -42,7 +56,20 @@ Margens da malha aberta com esta sintonia: FOPDT $GM=1{,}9$, $PM=64^\circ$; FT c
 \item \textbf{FOPDT $\times$ completa:} a diferença de sobressinal (8,1 contra 2,6\,\%) vem do atraso puro da FOPDT (menor margem de ganho). O experimento deve ficar \emph{perto da FT completa}.
 \item \textbf{Diferenças esperadas na bancada} (Questão 1): resposta $\sim10\,\%$ mais lenta que a simulação ideal (tolerâncias de $R$ e $C$; ruído do SO). Com o programa original, $k_d=71{,}63$ gera pulsos de $0{,}4\cdot71{,}63\cdot0{,}0976/0{,}02=140$ pontos por LSB (saturam em 10 e 100\,\%) e o SO médio se desloca; por isso a recomendação do programa corrigido.
 \end{itemize}
-\begin{todo}Executar o item 3.1 conforme o roteiro (Seção~\ref{roteirocomum}) e preencher a tabela. Anotar: versão do programa, \texttt{kp}, \texttt{ki}, \texttt{kd}, \texttt{alfa}, $SO_0$ e instantes. Comparar VP e SC (figuras VP exp.\ $\times$ ideal e SC exp.\ $\times$ ideal). Resultados: \underline{\hspace{6cm}}\end{todo}
+\subsection{Resultado do ensaio Q31 (realizado)}\label{resq31}
+\textbf{O que foi feito.} Em manual, $SO=20\,\%$ e $VP=7{,}7\,\%$ (o SP acompanhou a VP). A malha foi fechada em $t=527$ s e o SP foi para $25\,\%$ em $t=530$ s: um degrau de $17{,}3$ pontos (e não $20\to25$, de 5 pontos, como no plano). Sintonia IAE: $K_p=7{,}222$, $K_i=0{,}06449$, $K_d=71{,}63$, $\mathtt{alfa}=1$. O arquivo é \texttt{dados/Q31.csv}; o código, \texttt{codigos/python/analise\_q31\_q42.py}.
+\begin{figure}[H]\centering\includegraphics[width=.98\textwidth]{figs_exp/q31.png}\caption{Q31 (item 3.1). Em cima à esquerda: VP experimental, simulação ideal e simulação fiel ao PLC com derivada original. Embaixo à esquerda: SO experimental saturando entre 10 e 100\,\%. À direita: previsão com o bloco \texttt{DERIV\_FILT} ($T_f=1$ s).}\end{figure}
+\begin{center}\small\begin{tabular}{lrrrrr}\toprule & VP final [\%] & $t_{63}$ [s] & SO médio [\%] & $\sigma_{SO}$ & tempo saturado\\\midrule
+Experimento (Q31) & 22,56 & 85 & 58,4 & 42,3 & 87\,\%\\
+Simulação ideal (sem ruído) & 24,96 & 58 & --- & --- & ---\\
+Simulação fiel ao PLC, $\sigma_{AD}=1{,}2$ LSB & 22,63 & --- & 61,7 & 41,7 & 86\,\%\\
+Simulação fiel ao PLC, $\sigma_{AD}=0{,}15$ LSB (valor do Q11) & 24,84 & --- & 64,4 & 22,8 & 24\,\%\\
+Previsão com \texttt{DERIV\_FILT} $T_f=1$ s & 24,97 & 58 & 63,6 & 1,2 & 0\,\%\\\bottomrule\end{tabular}\end{center}
+\begin{res}O experimento \textbf{não reproduz a simulação ideal}: a VP estaciona em $22{,}6\,\%$ (erro de 2,4 pontos, nunca chega ao SP de 25\,\%) e o SO fica 87\,\% do tempo saturado em 10 ou 99,9\,\%. O programa usado foi o \textbf{original} (derivada de 4 pontos sem filtro). Por isso este ensaio \textbf{não serve para avaliar a sintonia IAE}; ele confirma o diagnóstico da Parte B e mostra que o problema piora com $K_d$ maior.\end{res}
+\begin{just}\textbf{Por que a VP não chega ao SP.} (1) Cada degrau de 1 LSB da VP vira, na derivada original, um pico de $K_d\cdot\mathrm{LSB}/(10T_s)=71{,}63\cdot0{,}0976/0{,}2=35$ pontos no SC (o dobro do Q11, pois $K_d$ é 1,8 vez maior) --- bem acima da faixa útil, então o SC bate nos limites 10 e 100\,\%. (2) O \texttt{STOP\_INTGR} \emph{congela o integrador} sempre que o SC satura, e isso ocorre em 87\,\% do tempo; a integral não consegue acumular a parcela que falta. (3) O SC médio fica em $58{,}4\,\%$, mas para manter $VP=25\,\%$ seriam necessários $SO=(25+0{,}262)/0{,}3963=63{,}7\,\%$ ($VP=0{,}3963\,SO-0{,}262$). Sem integral efetiva, o controle se reduz a um P com ruído retificado (a média do sinal cortado em 10/100\,\% é deslocada), e sobra erro permanente. \textbf{O erro não é da sintonia IAE.}\end{just}
+\textbf{Sobre a simulação fiel ao PLC.} Com $\sigma_{AD}=1{,}2$ LSB ela reproduz o experimento (VP final $22{,}63$ contra $22{,}56$; $\sigma_{SO}$ 41,7 contra 42,3; saturado 86 contra 87\,\%). Com o valor do Q11 ($0{,}15$ LSB) ela daria VP $=24{,}8$, ou seja, \emph{este ensaio teve ruído de leitura maior} que o Q11 (não identifiquei a causa: pode ser cabo, aterramento ou a própria operação com $VP$ mais baixa). $\sigma_{AD}$ é um parâmetro ajustado a este ensaio e deve ser lido como tal.
+\textbf{Ideal $\times$ ensaio.} Na simulação ideal o SC satura em 100\,\% no início (o salto $K_p\Delta SP=125$ pontos é cortado) e a VP chega a $24{,}96$, sem sobressinal, com $t_{63}=58$ s; o experimento levou 85 s. \textbf{Conclusão para o relatório:} o item 3.1 foi realizado, mas o resultado só é válido como demonstração do efeito do ruído; \textbf{repetir com o bloco \texttt{DERIV\_FILT} ($T_f=1$ s)} e, de preferência, com o degrau planejado de 5 pontos de VP ($20\to25$ com $SO_0=51{,}1$). A previsão para a repetição com o mesmo degrau de 17,3 pontos é VP final 24,97, $t_{63}=58$ s e $\sigma_{SO}=1{,}2$.
+\begin{todo}Repetir o item 3.1 com \texttt{DERIV\_FILT} e preencher: VP final $=\_\_\_$; $t_{63}=\_\_\_$ s; sobressinal $=\_\_\_$; $\sigma_{SO}=\_\_\_$.\end{todo}
 
 %------------------------------------------------------------------
 \section{Item 4.1 (Questão 4): Ziegler--Nichols, razão de decaimento 1/4 (Tabela 7-1.1)}\label{q41exp}
@@ -133,7 +160,19 @@ Para a sintonia de Dahlin (item 1.1) com I\_PD (degrau $20\to30$): sobressinal 0
 \item \textbf{Quando usar:} com ganho alto e atuador sensível a degraus de SP, ou para evitar saturação em mudanças de SP (a Tabela mostra o PI\_D saturando em $20\to22$, o I\_PD não).
 \item \textbf{Relação com o 2GL:} I\_PD é o caso $b=0$ ($\mathtt{alfa}=0$); PI\_D, $b=1$ ($\mathtt{alfa}=1$); os valores intermediários são o PID 2GL do item 2.1.
 \end{enumerate}
-\begin{todo}Executar o I\_PD com \texttt{alfa := 0.0} (mesmos \texttt{kp}, \texttt{ki}, \texttt{kd} do 4.1) e preencher a tabela. Conferir: salto de SC $\approx0$; sobressinal $\lesssim2\,\%$; $t_{63}\approx46$ s. Comparar com o ensaio PI\_D do 4.1. Resultados: \underline{\hspace{6cm}}\end{todo}
+\subsection{Resultado do ensaio Q42 (realizado)}\label{resq42}
+\textbf{O que foi feito.} Em manual, $SO=20\,\%$ e $VP=7{,}7\,\%$. Malha fechada em $t=276$ s com $\mathtt{alfa}=0$ (I\_PD) e a sintonia de Ziegler--Nichols do 4.1 ($K_p=28{,}654$, $K_i=0{,}6659$, $K_d=197{,}3$); em $t=281$ s o SP foi de $7{,}7$ para $9{,}81\,\%$ (degrau de $2{,}1$ pontos). O SO mostra que o programa tinha o \textbf{filtro de derivada} (\texttt{DERIV\_FILT}): com a derivada original, $K_d=197{,}3$ geraria pulsos de $\approx96$ pontos por LSB e $\sigma_{SO}\approx31$; o medido foi 1,4. Presumi $T_f=1$ s; \textbf{confirme o valor usado}. Arquivo: \texttt{dados/Q42.csv}.
+\begin{figure}[H]\centering\includegraphics[width=.98\textwidth]{figs_exp/q42.png}\caption{Q42 (item 4.2, I\_PD com Z--N). Esquerda: VP experimental, simulação ideal e simulação fiel ao PLC com \texttt{DERIV\_FILT}. Direita: SO experimental e SC simulados.}\end{figure}
+\begin{center}\small\begin{tabular}{lrrrrr}\toprule & sobressinal & $t_{63}$ [s] & pico do SC [\%] & SC final [\%] & VP RMS $\times$ exp.\\\midrule
+Experimento (Q42) & 7,0\,\%$^{*}$ & 44 & 42,8 & 25,5 ($\sigma$ 1,4) & ---\\
+Simulação ideal (I\_PD) & 1,3\,\% & 47 & 39,8 & 25,3 & 0,09\\
+Simulação fiel ao PLC + \texttt{DERIV\_FILT} & --- & --- & --- & 25,3 ($\sigma$ 0,4) & 0,07\\
+Simulação fiel ao PLC, derivada original & --- & --- & --- & 27,6 ($\sigma$ 31,3) & 0,28\\\bottomrule\end{tabular}\end{center}
+{\footnotesize $^{*}$ Pico bruto da VP: $9{,}96\,\%$, apenas $0{,}15$ ponto ($\approx1{,}5$ LSB do AD) acima do SP; num degrau de 2,1 pontos isso vira 7\,\%, mas está na ordem da quantização.}
+\begin{res}O I\_PD \textbf{reproduziu a previsão}: a VP seguiu a simulação ideal com erro RMS de $0{,}09\,\%$ ($0{,}07$ com o ruído do AD), $t_{63}=44$ s contra 47 s previstos, e terminou em $9{,}79\,\%$ para um SP de $9{,}81\,\%$. \textbf{Não houve salto de SC no degrau de SP}: o SO foi de $24{,}9$ para $26{,}3\,\%$ (+1,4 ponto), enquanto um PI\_D com o mesmo $K_p$ daria $K_p\Delta SP=28{,}654\cdot2{,}1=60$ pontos. O pico do SC (42,8\,\%) é o da ação integral (ideal 39,8\,\%); depois o SO oscila e se acomoda em $25{,}5\,\%$ (ideal $25{,}3\,\%$).\end{res}
+\begin{just}\textbf{Por que não há salto.} No I\_PD a lei é $u=\frac{K_i}{s}e-K_p\,y-K_d\dot y$: o SP só entra pela integral, que é contínua; o proporcional e o derivativo atuam apenas na VP (alfa $=0$ elimina o termo $K_p(1-\mathtt{alfa})\Delta SP$ que o FF2GL subtrairia). Por isso o SC cresce em rampa, e o custo é um $t_{63}$ maior que o do PI\_D de Z--N (21 s na simulação do 4.1). \textbf{Ruído.} Mesmo com o filtro, $K_d=197{,}3$ gera pico de $0{,}368\cdot197{,}3\cdot0{,}0976/T_f\approx7$ pontos por LSB; o SO medido tem $\sigma=1{,}4$ (a simulação com $\sigma_{AD}=0{,}15$ dá 0,4, então o ruído de leitura deste ensaio foi maior que o do Q11, como no Q31). Para reduzir, subir $T_f$ para 1,5--2 s.\end{just}
+\textbf{Limitações.} (1) O degrau foi pequeno (2,1 pontos de VP, a partir de $VP=7{,}7\,\%$ e não de 20\,\%), então o sobressinal e o tempo de acomodação são sensíveis ao ruído de leitura de $\pm1$ LSB; para a comparação definitiva com o PI\_D do 4.1, usar o mesmo ponto de operação nos dois (recomendo $20\to22$). (2) O item 4.1 (PI\_D de Z--N e teste de ganho final) ainda não foi realizado, então a comparação PI\_D $\times$ I\_PD experimental está pendente.
+\begin{todo}Quando o 4.1 estiver pronto: comparar salto de SC e $t_{63}$ do PI\_D com os do I\_PD (Q42).\end{todo}
 
 %------------------------------------------------------------------
 \section{Quadro dos ensaios}\label{quadro}
@@ -142,8 +181,8 @@ Para a sintonia de Dahlin (item 1.1) com I\_PD (degrau $20\to30$): sobressinal 0
 1.1 & \texttt{kp 3.523; ki 0.03872; kd 39.16; alfa 1} & $19{,}5\to30$ & $t_{63}=70$ s; 0\,\% & realizado (Q11) & \ref{expq11}\\
 1.2 & idem, sem VP-tracking & $SP\ne VP$ & salto $=K_p(SP-VP)$ & realizado (Q12) & \ref{expq12}\\
 1.3 & idem, sem/com \texttt{STOP\_INTGR} & $25\to55\to20$ & saída da sat.\ $\approx$ 330 s / 0 & realizado (Q13a, b) & \ref{expq13}\\
-2.1 & \texttt{kp 5.057; ki 0.05558; kd 56.21; alfa 0.36} & $20\to30$ & $t_{63}=104$ s; 0\,\% & \textbf{a realizar} & \ref{it21}\\
-2.2 & idem, com $R_p=133{,}6$ k$\Omega$ & distúrbio & queda 2,6 pt; 134 s & \textbf{a realizar} & ---\\
-3.1 & \texttt{kp 7.222; ki 0.06449; kd 71.63; alfa 1} & $20\to25$ & 2,6\,\%; $t_{63}=44$ s & \textbf{a realizar} & \ref{q31exp}\\
+2.1 & \texttt{kp 5.057; ki 0.05558; kd 56.21; alfa 0.36} & $20\to30$ & $t_{63}=104$ s; 0\,\% & \textbf{a realizar} & \ref{q2exp}\\
+2.2 & idem, com $R_p=133{,}6$ k$\Omega$ & distúrbio & queda 2,6 pt; 136 s & \textbf{a realizar} & \ref{it22}\\
+3.1 & \texttt{kp 7.222; ki 0.06449; kd 71.63; alfa 1} & $20\to25$ (feito $7{,}7\to25$) & 2,6\,\%; $t_{63}=44$ s & realizado (Q31, preliminar; \textbf{refazer} com \texttt{DERIV\_FILT}): ruído saturou o SO, VP final 22,6 & \ref{resq31}\\
 4.1 & ganho final; depois \texttt{kp 28.65; ki 0.6659; kd 197.3} & $20\to21$ & 64\,\%; $t_{63}=21$ s & \textbf{a realizar} & \ref{q41exp}\\
-4.2 & idem 4.1, \texttt{alfa 0} & $20\to22$ & 1,2\,\%; $t_{63}=46$ s & \textbf{a realizar} & \ref{q42exp}\\\bottomrule\end{tabular}}\end{center}
+4.2 & idem 4.1, \texttt{alfa 0} & $20\to22$ (feito $7{,}7\to9{,}8$) & 1,2\,\%; $t_{63}=46$ s & realizado (Q42): $t_{63}=44$ s, sem salto de SC & \ref{resq42}\\\bottomrule\end{tabular}}\end{center}
