@@ -4,6 +4,11 @@
    IDEAL (sem ruido): VP final 24.96 % | t63 58 s | sobressinal 0.0 %
    PLC original (sigma=0.15 LSB): VP final 24.84 | SO medio 64.4 | sd 22.8 | saturado 0.24 | VP RMS x exp 1.93
    PLC original (sigma=1.20 LSB): VP final 22.63 | SO medio 61.7 | sd 41.7 | saturado 0.86 | VP RMS x exp 0.50
+   varredura sigma=0.15 LSB: VP final 24.84 | SO medio 64.4 | sd 22.8 | saturado 0.24
+   varredura sigma=0.30 LSB: VP final 24.62 | SO medio 65.0 | sd 29.2 | saturado 0.41
+   varredura sigma=0.50 LSB: VP final 23.99 | SO medio 66.3 | sd 35.8 | saturado 0.65
+   varredura sigma=0.80 LSB: VP final 23.14 | SO medio 62.8 | sd 39.8 | saturado 0.78
+   varredura sigma=1.20 LSB: VP final 22.63 | SO medio 61.7 | sd 41.7 | saturado 0.86
    PREVISAO DERIV_FILT Tf=1 (sigma=1,2): VP final 24.97 | SO medio 63.6 | sd 1.19 | t63 58 s | sobressinal 0.0 %
 
 == Q42 (item 4.2, I_PD com Z-N): malha fechada em t=276 s (SO manual 20 %); SP 7.7 -> 9.81 % em t=281 s (degrau de 2.1 pontos)
