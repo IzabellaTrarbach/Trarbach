@@ -48,7 +48,6 @@ Degrau de SP de 10 para 12\,\% em $t=50$ s (pequeno porque o ganho alto faria o 
 \begin{figure}[H]\centering\includegraphics[width=.5\textwidth]{figs/i41_unst.png}\caption{O mesmo PID aplicado à FOPDT (instável) e à FT completa.}\end{figure}
 A sintonia de Z--N foi \emph{projetada} para uma planta real em que se mediu $K_{cu}$ e $T_u$; o modelo FOPDT, ao trocar 3 polos por 1 polo e atraso, tem margem de ganho menor, então a sintonia que é estável na planta completa torna a FOPDT instável. Os parâmetros de Z--N só são válidos com $K_{cu}$ e $T_u$ da planta real. A resposta tem sobressinal grande (62\,\% do degrau), característico da razão 1/4; o SC chega a tocar o limite inferior no primeiro retorno, o que na bancada produzirá saturação e leve diferença em relação à simulação linear.
 
-\emph{Dados do ensaio (a preencher):} \textbf{Roteiro completo, previsão e planilha: Seção~\ref{q41exp} (e I\_PD na Seção~\ref{q42exp}).} (i) Teste de ganho final: apenas $K_p$ ($K_i=K_d=0$), aumentar até oscilação sustentada, anotar $K_{cu}$ e $T_u$ (esperado: Figura do teste acima); (ii) recalcular os parâmetros com as fórmulas acima e implementar $K_p$, $K_i$, $K_d$, $\mu=0{,}1$; (iii) degrau de SP 10 $\to$ 12\,\%, gravar SO, SP, VP; (iv) confrontar VP e SC com a figura de simulação acima. Resultados: \underline{\hspace{6cm}}
 
 \section{Ensaio do item 4.1}\label{q41exp}
 \subsection{Objetivo e fundamentos}
@@ -99,7 +98,43 @@ Margens da malha aberta (FT completa) & $GM=7{,}8$; $PM=22^\circ$ & ---\\\bottom
 \item \textbf{Por que não simular com a FOPDT:} os polos de malha fechada ficam no semiplano direito ($+0{,}027\pm0{,}087j$): é instável.
 \item \textbf{Ruído:} $k_d=197{,}3$ é o caso mais crítico do programa original (pico de 385 pontos por LSB). Na simulação fiel ao PLC, o programa original daria sobressinal de 82\,\% em vez de 62--64\,\% (Seção~\ref{progcorr}). Use o programa corrigido.
 \end{itemize}
-\emph{Dados do ensaio (a preencher):} (1) Teste de ganho final: anotar $K_{cu}$ e $T_u$ medidos. (2) Recalcular $K_p$, $K_i$, $K_d$ e digitar. (3) Degrau $20\to21\,\%$; gravar. (4) Preencher a tabela e comparar VP e SC com a simulação. Resultados: \underline{\hspace{6cm}}
+
+
+\subsection{Resultado do ensaio Q41 (realizado)}\label{resq41}
+O PID de Ziegler--Nichols foi digitado com \texttt{kp} $=28{,}654$, \texttt{ki} $=0{,}6659$ ($T_i=43{,}03$ s), \texttt{kd} $=197{,}3$ ($T_d=6{,}885$ s) e \texttt{alfa} $=1$, no projeto com o bloco \texttt{DERIV\_FILT} (\texttt{Tf\_D := 1}). A VP é $\Vc3/\Vin$ (ganho $\approx0{,}40$). O registro tem dois degraus de SP, ambos com a malha fechada: de $3{,}9$ para $10\,\%$ em $t=60$ s e de $10$ para $11\,\%$ em $t=403$ s. O primeiro é grande e leva o sinal de controle à saturação em $100\,\%$ por cerca de $21$ s; o segundo, de $1$ ponto, é o degrau previsto na simulação do item. A \autoref{fig:scada_q41} mostra o registro do ScadaBR e a \autoref{fig:q41} o confronto com a simulação fiel ao PLC.
+
+\begin{figure}[H]
+\caption{Registro do ScadaBR do ensaio Q41 (item 4.1).}
+\label{fig:scada_q41}
+\centering
+\includegraphics[width=.95\textwidth]{figs_scada/Q41_cons.png}
+\legend{ScadaBR; registro completo no Apêndice~\ref{ap:scada}.}
+\end{figure}
+
+\begin{figure}[H]
+\caption{Q41 (item 4.1): VP e sinal de controle, ensaio e simulação fiel ao PLC com \texttt{DERIV\_FILT}.}
+\label{fig:q41}
+\centering
+\includegraphics[width=.98\textwidth]{figs_exp/q41.png}
+\legend{Elaborado pela autora (\texttt{codigos/python/analise\_q41.py}).}
+\end{figure}
+
+\begin{table}[H]
+\caption{Item 4.1: ensaio e simulação.}
+\label{tab:q41}
+\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccc}\toprule
+ & \multicolumn{2}{c}{Degrau $3{,}9\to10\,\%$} & \multicolumn{2}{c}{Degrau $10\to11\,\%$}\\
+ & Ensaio & Simulação & Ensaio & Simulação\\\midrule
+Sobressinal & 35\,\% & 34\,\% & 61\,\% & 58\,\%\\
+$t_{63}$ & 30 s & 29 s & 20 s & 21 s\\
+Razão de decaimento (2º/1º pico) & 0,12 & 0,13 & 0,21 & 0,24\\
+SO final / erro RMS da VP & \multicolumn{4}{c}{SO final $28{,}1$ (ensaio) e $28{,}1$ (simulação); erro RMS da VP $0{,}07\,\%$ (máx.\ $0{,}29$)}\\\bottomrule
+\end{tabular}}
+\legend{Elaborado pela autora.}
+\end{table}
+
+A simulação reproduz o ensaio com erro RMS de $0{,}07\,\%$ na VP e de $1{,}8\,\%$ no sinal de controle (contra a mediana do SO). No degrau de $10$ para $11\,\%$, que é o do item, o sobressinal foi de $61\,\%$ (previsto $58\,\%$, e $64\,\%$ na previsão com $20\to21\,\%$) e o $t_{63}$ de $20$ s (previsto $21$ s). A razão de decaimento entre o segundo e o primeiro pico foi $0{,}21$ no ensaio e $0{,}24$ na simulação, próxima da razão $1/4$ para a qual o método de Ziegler--Nichols é projetado. O sobressinal elevado é a característica conhecida desse método. No degrau grande o SO satura em $100\,\%$ e o anti reset windup (\texttt{STOP\_INTGR}) evita que o integrador acumule, de modo que o sobressinal ($35\,\%$) é menor que no degrau pequeno, e a simulação reproduz isso. O ruído do SO, que era o problema do programa original (Seção~\ref{expruido}), ficou com desvio padrão de apenas $0{,}3$ a $0{,}5$ ponto em regime, graças ao \texttt{DERIV\_FILT}.
 
 \section{Item 4.2: I\_PD com a sintonia do 4.1 (projeto e ensaio)}\label{q42exp}
 \subsection{Objetivo e teoria}
@@ -161,5 +196,6 @@ O I\_PD \textbf{reproduziu a previsão}: a VP seguiu a simulação ideal com err
 \textbf{Por que não há salto.} No I\_PD a lei é $u=\frac{K_i}{s}e-K_p\,y-K_d\dot y$: o SP só entra pela integral, que é contínua; o proporcional e o derivativo atuam apenas na VP (alfa $=0$ elimina o termo $K_p(1-\mathtt{alfa})\Delta SP$ que o FF2GL subtrairia). Por isso o SC cresce em rampa, e o custo é um $t_{63}$ maior que o do PI\_D de Z--N (21 s na simulação do 4.1). \textbf{Ruído.} Mesmo com o filtro, $K_d=197{,}3$ gera pico de $0{,}368\cdot197{,}3\cdot0{,}0976/T_f\approx7$ pontos por LSB; o SO medido tem $\sigma=1{,}4$ (a simulação com $\sigma_{AD}=0{,}15$ dá 0,4, então o ruído de leitura deste ensaio foi maior que o do Q11, como no Q31). Para reduzir, subir $T_f$ para 1,5--2 s.
 
 \textbf{Limitações.} (1) O degrau foi pequeno (2,1 pontos de VP, a partir de $VP=7{,}7\,\%$ e não de 20\,\%), então o sobressinal e o tempo de acomodação são sensíveis ao ruído de leitura de $\pm1$ LSB; para a comparação definitiva com o PI\_D do 4.1, usar o mesmo ponto de operação nos dois (recomendo $20\to22$). (2) O item 4.1 (PI\_D de Z--N e teste de ganho final) ainda não foi realizado, então a comparação PI\_D $\times$ I\_PD experimental está pendente.
-\emph{Dados do ensaio (a preencher):} Quando o 4.1 estiver pronto: comparar salto de SC e $t_{63}$ do PI\_D com os do I\_PD (Q42).
 
+\section{Comparação entre o PI\_D (item 4.1) e o I\_PD (item 4.2)}
+Com a mesma sintonia de Ziegler--Nichols, o PI\_D (Q41) e o I\_PD (Q42) diferem na entrada do proporcional e do derivativo. No PI\_D, um degrau de SP aparece inteiro no termo proporcional: no degrau grande do Q41 ($3{,}9\to10\,\%$) o sinal de controle foi à saturação em $100\,\%$, e no degrau de $1$ ponto o sobressinal foi de $61\,\%$ com $t_{63}=20$ s. No I\_PD (Q42) o proporcional e o derivativo atuam só sobre a VP, então não há salto no sinal de controle quando o SP muda: o sobressinal caiu para $2{,}5\,\%$ (degrau de $7{,}7\to9{,}8\,\%$) e o $t_{63}$ subiu para $44$ s. O preço é uma resposta mais lenta. Como o integrador é o único a atuar sobre o erro, a rejeição de perturbações é a mesma, e o I\_PD é preferível quando o SP muda em degraus e o sinal de controle precisa ser preservado. Os degraus dos dois ensaios têm tamanhos diferentes, de modo que a comparação é qualitativa; a previsão com o mesmo degrau está na Seção~\ref{q42exp}.
