@@ -26,10 +26,27 @@ PYTHON (rodar da pasta entrega/;  precisa numpy, scipy, matplotlib)
   python/ferramentas_openplc/    fbd_para_st.py (traduz o diagrama do OpenPLC em texto) e gerar_projeto_corrigido.py
   python/teoria/calc*.py         calculos da teoria (FTs, Bode, margens, sintonias, itens 1.2 a 4.2)
 
-OCTAVE (abrir o Octave DENTRO da pasta octave/)
-  compara_malha.m        SCRIPT PRINCIPAL: edite o topo (arquivo, inicio, Kp, Ti, Td, alfa, deriv, tf) e rode "compara_malha"
-  carrega_csv.m          le o CSV do ScadaBR
-  planta_rc.m            circuito RC em variaveis de estado (A, B)
-  simula_ideal.m         simulador ideal
-  simula_plc.m           simulador fiel ao PLC
-  sintonias_e_margens.m  sintonias (Dahlin, Z-N), margens de fase/ganho e efeito do Tf do DERIV_FILT
+OCTAVE (abrir o Octave DENTRO da pasta octave/;  funciona tambem no MATLAB)
+  CONFRONTOS ENSAIO x SIMULACAO (um script por item; sao os que se mostram ao professor):
+    confronto_q11.m   item 1.1  PID de Dahlin (tau_c = 40 s)
+    confronto_q12.m   item 1.2  transferencia manual -> automatico
+    confronto_q13.m   item 1.3  anti reset windup (Q13a e Q13b, com e sem anti-windup)
+    confronto_q21.m   item 2.1  PID 2GL                 (sem CSV: roda so a previsao)
+    confronto_q22.m   item 2.2  disturbio com Rp        (sem CSV: roda so a previsao; edite Rp e tRp)
+    confronto_q31.m   item 3.1  IAE (ensaio com ruido x previsao com DERIV_FILT)
+    confronto_q41.m   item 4.1  Ziegler-Nichols         (sem CSV: roda so a previsao)
+    confronto_q42.m   item 4.2  I_PD
+    confronto_todos.m roda Q11, Q12, Q13, Q31 e Q42 e grava resultados_octave.txt (uns 2 min)
+  PREVISOES E ANALISES:
+    previsao_q2.m      previsao dos itens 2.1 e 2.2 (Rp = 133,6 e 39 kohm)
+    previsao_dmin.m    previsao com o DERIV_FILT para varios Tf (1.1, 3.1, 4.1, 4.2)
+    analise_picos_so.m prova de que os picos do SO sao multiplos de Kd*LSB/(10*Ts) (derivada sem filtro)
+    sintonias_e_margens.m  sintonias (Dahlin, Z-N), margens de fase/ganho e efeito do Tf
+    compara_malha.m    comparador generico: edite o topo (arquivo, inicio, Kp, Ti, Td...) e rode
+  FUNCOES USADAS POR TODOS:
+    confronta.m        le o CSV, simula (ideal e fiel ao PLC), calcula RMS/sobressinal/t63/acomodacao e desenha
+    metricas_degrau.m  sobressinal, t63 e tempo de acomodacao de um degrau
+    carrega_csv.m      le o CSV do ScadaBR           planta_rc.m  circuito RC em variaveis de estado
+    simula_ideal.m     simulador ideal               simula_plc.m simulador fiel ao PLC (ruido do AD, DERIV_FILT, Rp)
+  Os numeros conferem com os do Python (ex.: Q11 RMS da VP 0,38 %; Q13b com anti-windup 1,62 %; Q42 0,09 %).
+  Figuras geradas em octave/figs_octave/.  Para um ensaio novo: copie o CSV para dados/ e ajuste 'ini' e a sintonia.
