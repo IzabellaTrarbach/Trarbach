@@ -1,0 +1,24 @@
+\chapter{O controlador e o método de simulação}
+\label{chap:ctrl}
+
+\section{PI\_D paralelo do OpenPLC}
+O controlador do OpenPLC é um PI\_D paralelo: a ação proporcional e a integral atuam sobre o erro e a derivada atua só sobre a VP (para não derivar os degraus de SP):
+\[
+SC(t)=K_p\,e(t)+K_i\int e\,dt-K_d\,\frac{d\,VP}{dt}+SO_{man},\qquad e=SP-VP,\quad K_i=\frac{K_p}{T_i},\quad K_d=K_pT_d .
+\]
+$SO_{man}$ é o valor do sinal de controle em manual no instante em que a malha é fechada (a integral parte de zero), o que evita um salto na transferência. As Tabelas 7-1.1 e 7-4.1 do livro dão o PID na forma real (série), $K_c'\big(1+\frac{1}{\tau_I's}\big)(1+\tau_D's)$. Igualando termo a termo com a forma ideal $K_p\big(1+\frac1{T_is}+T_ds\big)$:
+\[
+K_p=K_c'\Big(1+\frac{\tau_D'}{\tau_I'}\Big),\qquad T_i=\tau_I'+\tau_D',\qquad T_d=\frac{\tau_I'\,\tau_D'}{\tau_I'+\tau_D'} .
+\]
+As Tabelas 7-2.2 e 7-2.3 (item 3.1) já são dadas na forma ideal.
+
+\textbf{PID de dois graus de liberdade (2GL).} Em cada mudança de SP, o programa subtrai de $SC$ o termo $K_p(1-\mathtt{alfa})\Delta SP$, de modo que o proporcional passa a atuar sobre $\mathtt{alfa}\cdot SP$. Com $\mathtt{alfa}=1$ é o PI\_D comum e com $\mathtt{alfa}=0$ é o I\_PD (só a integral vê o SP). O filtro de SP do TCC, $C_f=\frac{(1-\alpha)T_is+1}{T_is+1}$, multiplicado pelo PI dá $K_p\big[(1-\alpha)+\frac1{T_is}\big]$, ou seja, o mesmo efeito com peso $1-\alpha$; portanto $\mathtt{alfa}_{PLC}=1-\alpha_{TCC}$.
+
+\textbf{Derivada.} Nas simulações de projeto a derivada tem o filtro $\frac{K_ds}{\mu T_ds+1}$ com $\mu=0{,}1$. No PLC, a derivada do primeiro programa era a diferença de 4 pontos sem filtro (bloco \texttt{DERIVATIVE}), que produziu o ruído no sinal de controle da Questão 1; nos demais itens foi usado o bloco \texttt{DERIV\_FILT}, com filtro $s/(T_fs+1)^2$ e $T_f=1$ s.
+
+\section{Simulações feitas}
+\begin{itemize}
+\item \textbf{Simulação de projeto} (\texttt{simula\_ideal.m}): malha fechada com a planta reduzida (FOPDT) e com a planta completa, passo de 0,05 s, derivada filtrada, SC limitado entre 0 e 100\,\% e anti reset windup. Mostra o que o projeto prevê, sem ruído.
+\item \textbf{Simulação do PLC} (\texttt{simula\_plc.m}), usada para o confronto com o ensaio: repete o que o programa faz a cada 20 ms (leitura do AD de 10 bits, PI\_D, \texttt{FF2GL}, \texttt{STOP\_INTGR}, \texttt{LIMIT(10,u,100)} e o bloco de derivada de cada ensaio) sobre o circuito completo de terceira ordem, com os mesmos SP, SO manual e VP inicial do ensaio. Para a variável medida usa-se a reta de regime obtida no dia, $VP=0{,}3963\,SO-0{,}262$ ($\Vc3$) e $VP=0{,}868\,SO-0{,}30$ ($\Vc1$); o ganho teórico de $\Vc3$ é 0,3971.
+\end{itemize}
+Em todos os confrontos comparo \textbf{a VP} (experimental $\times$ simulada) \textbf{e o sinal de controle} (SO experimental $\times$ SC simulado), como pede o enunciado. Como o SO do ScadaBR é amostrado a 1 s, o SC é comparado por mediana móvel de 15 s. O erro RMS é $\sqrt{\frac1N\sum_k(VP_{sim,k}-VP_{exp,k})^2}$, em \% da escala.

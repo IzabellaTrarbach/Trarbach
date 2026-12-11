@@ -1,0 +1,175 @@
+\chapter{Questão 1: síntese direta, VP-tracking e anti reset windup}
+\label{chap:q1}
+
+Planta controlada: $\Vc3/\Vin$, reduzida a $K=0{,}3918$, $\tau=78{,}03$ s e $t_0=25{,}92$ s (Capítulo~\ref{chap:planta}). Os três ensaios desta questão usaram o primeiro programa do PLC (derivada sem filtro), por isso o sinal de controle (SO) aparece ruidoso nos gráficos; a VP não é afetada de forma relevante.
+
+%==============================================================
+\section{Item 1.1: PID pela Tabela 7-4.1 (síntese direta)}\label{it11}
+\subsection{Teoria e contas}
+\textbf{Enunciado:} sintonizar o PID pela Tabela 7-4.1 e verificar o sucesso confrontando simulação e experimento.
+
+Na síntese direta (Dahlin) escolhe-se a resposta desejada de malha fechada, de primeira ordem e com o mesmo atraso da planta, $\dfrac{Y}{R}=\dfrac{e^{-t_0s}}{\tau_cs+1}$, e calcula-se o controlador que a produz, $C(s)=\dfrac1{G(s)}\dfrac{Y/R}{1-Y/R}$. Com $G=\dfrac{Ke^{-t_0s}}{\tau s+1}$:
+\[
+C(s)=\frac{\tau s+1}{K\,(\tau_cs+1-e^{-t_0s})} .
+\]
+Aproximando o atraso por Padé de primeira ordem, $e^{-t_0s}\approx\dfrac{1-t_0s/2}{1+t_0s/2}$, e desprezando um filtro de pequena constante $\tau_f=\frac{\tau_ct_0}{2(\tau_c+t_0)}$, obtém-se a linha de PID da Tabela 7-4.1 (forma real/série):
+\[
+K_c'=\frac{\tau}{K\,(t_0+\tau_c)},\qquad \tau_I'=\tau,\qquad \tau_D'=\frac{t_0}{2}.
+\]
+O único parâmetro de projeto é $\tau_c$. Testei $\tau_c=20,\,30,\,40$ e $60$ s com degrau de SP de 20 para 30\,\% (o máximo de $\Vc3$ é 39,7\,\%): com 20 e 30 s o SC da simulação passa de 100\,\% (na bancada saturaria) e com 60 s a resposta fica lenta. Adotei $\tau_c=40$ s, que dá pico de SC menor que 100\,\%, sobressinal menor que 1\,\% e é maior que o atraso $t_0=25{,}9$ s (malha robusta ao atraso).
+
+\textbf{Contas ($\tau_c=40$ s):}
+\begin{align*}
+K_c'&=\frac{78{,}03}{0{,}3918\,(25{,}92+40)}=\frac{78{,}03}{0{,}3918\cdot65{,}92}=\frac{78{,}03}{25{,}83}=3{,}021,\\
+\tau_I'&=78{,}03\ \text{s},\qquad \tau_D'=\frac{25{,}92}{2}=12{,}96\ \text{s}.
+\end{align*}
+Conversão para a forma ideal:
+\begin{align*}
+K_p&=3{,}021\Big(1+\frac{12{,}96}{78{,}03}\Big)=3{,}021\cdot1{,}1661=3{,}523,\\
+T_i&=78{,}03+12{,}96=90{,}99\ \text{s},\qquad T_d=\frac{78{,}03\cdot12{,}96}{90{,}99}=\frac{1011{,}2}{90{,}99}=11{,}11\ \text{s},\\
+K_i&=\frac{K_p}{T_i}=\frac{3{,}523}{90{,}99}=0{,}03872,\qquad K_d=K_pT_d=3{,}523\cdot11{,}11=39{,}15 .
+\end{align*}
+Conferência pela fórmula direta: $K_p=\dfrac{2\tau+t_0}{2K(\tau_c+t_0)}=\dfrac{181{,}98}{51{,}66}=3{,}523$.
+Programado no PLC: \texttt{kp = 3.523; ki = 0.03872; kd = 39.16; alfa = 1}.
+
+\subsection{Simulação}
+Degrau de SP de 20 para 30\,\% em $t=50$ s, partindo do regime ($SC_0=20/K$). O salto imediato do SC é $K_p\Delta SP=3{,}523\cdot10=35{,}2$ pontos (a derivada atua só na VP e não dá ``chute'').
+\begin{figure}[H]
+\caption{Item 1.1, simulação de projeto: VP e SC com a planta reduzida (vermelho tracejado) e com a completa (preto).}
+\label{fig:q11_sim}
+\centering
+\includegraphics[width=.98\textwidth]{figuras/q11_sim.png}
+\legend{elaborado pela autora (\texttt{q11.m})}
+\end{figure}
+\begin{center}\small
+\begin{tabular}{lccccc}\toprule & sobressinal & $t_{63,2}$ & acomodação ($\pm2\,\%$) & pico do SC & SC final\\\midrule
+Reduzida (FOPDT) & 0,7\,\% & 68 s & 169 s & 96,3\,\% & 76,6\,\%\\
+Completa & 0,0\,\% & 70 s & 172 s & 87,9\,\% & 75,5\,\%\\\bottomrule
+\end{tabular}\end{center}
+As duas plantas dão resposta parecida (formato e escala de tempo); o SC final é $SP_1/K$: $30/0{,}3918=76{,}6$ e $30/0{,}3971=75{,}5$.
+
+\subsection{Experimento (Q11)}
+\begin{figure}[H]
+\caption{Registro do ScadaBR do ensaio Q11 (SO, SP, VP, VP1 e VP2).}
+\label{fig:scada_q11}
+\centering
+\includegraphics[width=.95\textwidth]{scada/Q11_cons.png}
+\legend{ScadaBR}
+\end{figure}
+\textbf{O que foi feito.} Em manual, com $SO=50\,\%$ a VP estabilizou em $19{,}4\,\%$ (o SP acompanhou a VP: VP-tracking). Em $t=1606$ s a malha foi fechada com $SP\approx VP$ e o SO continuou em $\approx50\,\%$ (transferência sem salto). Cerca de 50 s depois, o SP foi de $19{,}5$ para $30{,}0\,\%$ ($\Delta SP=10{,}5$ pontos).
+\begin{figure}[H]
+\caption{Q11 (item 1.1): VP (esquerda) e sinal de controle (direita), ensaio $\times$ simulação do PLC.}
+\label{fig:q11_ensaio}
+\centering
+\includegraphics[width=.98\textwidth]{figuras/q11_ensaio.png}
+\legend{elaborado pela autora (\texttt{q11.m})}
+\end{figure}
+\begin{center}\small
+\begin{tabular}{lcc}\toprule & Ensaio & Simulação do PLC\\\midrule
+Salto do SC no degrau ($K_p\Delta SP=36{,}9$ previsto) & 37,8 pontos & ---\\
+Sobressinal & 1,5\,\% & 0,4\,\%\\
+$t_{63,2}$ & 79 s & 76 s\\
+Erro da VP: RMS (máximo) & \multicolumn{2}{c}{0,16\,\% (0,39\,\%)}\\
+Erro do SC (medianas): RMS & \multicolumn{2}{c}{1,9\,\%}\\\bottomrule
+\end{tabular}\end{center}
+
+\subsection{Conclusão do item 1.1}
+A sintonia de Dahlin ($\tau_c=40$ s) levou a VP de 19,5 a 30\,\% sem sobressinal relevante (1,5\,\%, no nível do ruído do AD) e sem erro em regime. A simulação do PLC reproduziu a VP com erro RMS de 0,16\,\% e o salto do SC bate com $K_p\Delta SP$ (37,8 medido contra 36,9 previsto). O ensaio foi cerca de 4\,\% mais lento ($t_{63}=79$ s contra 76 s e 70 s da simulação de projeto), o que é pequeno diante das tolerâncias de $R$ e $C$. \textbf{A sintonia foi bem-sucedida.}
+
+%==============================================================
+\section{Item 1.2: transferência manual$\to$automático sem VP-tracking}\label{it12}
+\subsection{Teoria}
+\textbf{Enunciado:} mostrar experimentalmente o problema do PID sem o mecanismo \emph{bumpless} VP-tracking (seção 5-3.3).
+
+Com o VP-tracking, o SP acompanha a VP enquanto o controlador está em manual; assim, ao passar para automático, $e=SP-VP=0$ e o SC não muda. Sem o tracking, se o SP estiver diferente da VP na transferência, o termo proporcional gera de imediato um salto
+\[
+\Delta SC=K_p\,(SP-VP),
+\]
+e a VP é puxada bruscamente (um ``chute'' que ninguém pediu ao processo). Com $K_p=3{,}523$ (mesma sintonia do 1.1) e um erro de transferência $SP-VP=8{,}29$ (veja abaixo), o salto previsto é $3{,}523\cdot8{,}29=29{,}2$ pontos.
+
+\subsection{Experimento (Q12) e simulação}
+\textbf{O que foi feito.} Em manual, $SO=20\,\%$ e a VP subiu até $7{,}71\,\%$, com o SP parado em $0\,\%$ (programa sem a linha de VP-tracking). Em $t=577$ s o operador digitou $SP=16{,}0\,\%$ e, em $t=593$ s, passou para automático. Na transferência: $SP-VP=16{,}00-7{,}71=8{,}29$.
+\begin{figure}[H]
+\caption{Registro do ScadaBR do ensaio Q12 (transferência manual para automático).}
+\label{fig:scada_q12}
+\centering
+\includegraphics[width=.95\textwidth]{scada/Q12_cons.png}
+\legend{ScadaBR}
+\end{figure}
+\begin{figure}[H]
+\caption{Q12 (item 1.2): VP e sinal de controle depois da transferência, ensaio $\times$ simulação do PLC (mesma sintonia, $SP=16$, $VP_0=7{,}71$, $SC_0=20$).}
+\label{fig:q12_ensaio}
+\centering
+\includegraphics[width=.98\textwidth]{figuras/q12_ensaio.png}
+\legend{elaborado pela autora (\texttt{q12.m})}
+\end{figure}
+\begin{center}\small
+\begin{tabular}{lcc}\toprule & Sem tracking (Q12) & Com tracking (Q11)\\\midrule
+$SP-VP$ na transferência & $+8{,}29$ & $-0{,}10$\\
+Salto previsto $K_p(SP-VP)$ & $+29{,}2$ & $\approx0$\\
+SO antes $\to$ depois (mediana) & $20{,}0\to50{,}2$ ($+30{,}2$) & $50{,}0\to49{,}6$\\
+Erro da VP: RMS (máximo) & 0,24\,\% (0,53\,\%) & ---\\\bottomrule
+\end{tabular}\end{center}
+A VP, que estava parada em $7{,}71\,\%$, sobe de imediato rumo a 16\,\% como se houvesse um degrau grande de SP, e a simulação reproduz a VP (RMS 0,24\,\%; pico de 16,30\,\% medido e 16,04\,\% simulado) e o nível do SC após a transferência (50,2\,\% medido e 50,9\,\% simulado).
+
+\subsection{Conclusão do item 1.2}
+O experimento reproduziu o problema: sem VP-tracking, a transferência com $SP\neq VP$ provocou um salto de $+30$ pontos no SC, igual ao previsto por $K_p(SP-VP)=29{,}2$. Com tracking (Q11) não houve salto. O VP-tracking é, portanto, necessário para a transferência manual$\to$automático sem solavanco.
+
+%==============================================================
+\section{Item 1.3: windup da integral sem anti reset windup}\label{it13}
+\subsection{Teoria}
+\textbf{Enunciado:} mostrar experimentalmente o problema do PID sem o mecanismo anti reset windup (seção 5-3.4).
+
+Quando o atuador satura, o erro não é zerado e a integral $I=K_i\int e\,dt$ continua crescendo muito além do que o atuador consegue entregar. Quando o SP volta a um valor alcançável, o erro muda de sinal, mas $I$ só desce à taxa $K_i|e|$: o SC fica preso na saturação até que $u=K_pe+I$ caia abaixo do limite. Durante esse tempo a VP está fora de controle. O anti reset windup interrompe a integração enquanto o SC está saturado (no programa, o sinal \texttt{STOP\_INTGR} zera a entrada do integrador).
+
+\textbf{Plano do ensaio.} Com SC máximo de 99,94\,\%, a VP máxima é $0{,}3963\cdot99{,}94-0{,}262=39{,}4\,\%$. Logo $SP=55\,\%$ é inalcançável e o SC fica saturado todo o tempo em que o SP está em 55\,\%. Depois o SP volta a 20\,\%. Dois ensaios: Q13a sem anti-windup (\texttt{STOP\_INTGR} desativado) e Q13b com anti-windup.
+
+\subsection{Experimentos (Q13a e Q13b) e simulação}
+\begin{figure}[H]
+\caption{Registro do ScadaBR do ensaio Q13a (sem anti reset windup).}
+\label{fig:scada_q13a}
+\centering
+\includegraphics[width=.95\textwidth]{scada/Q13a_cons.png}
+\legend{ScadaBR}
+\end{figure}
+\begin{figure}[H]
+\caption{Registro do ScadaBR do ensaio Q13b (com anti reset windup).}
+\label{fig:scada_q13b}
+\centering
+\includegraphics[width=.95\textwidth]{scada/Q13b_cons.png}
+\legend{ScadaBR}
+\end{figure}
+\begin{figure}[H]
+\caption{Q13a (item 1.3, sem anti-windup): VP e sinal de controle, ensaio $\times$ simulação do PLC sem anti-windup.}
+\label{fig:q13a_ensaio}
+\centering
+\includegraphics[width=.98\textwidth]{figuras/q13_a_ensaio.png}
+\legend{elaborado pela autora (\texttt{q13.m})}
+\end{figure}
+\begin{figure}[H]
+\caption{Q13b (item 1.3, com anti-windup): VP e sinal de controle, ensaio $\times$ simulação do PLC com anti-windup.}
+\label{fig:q13b_ensaio}
+\centering
+\includegraphics[width=.98\textwidth]{figuras/q13_b_ensaio.png}
+\legend{elaborado pela autora (\texttt{q13.m})}
+\end{figure}
+Tempos medidos a partir do instante em que o SP volta de 55 para 20\,\%:
+\begin{center}\small
+\begin{tabular}{lcccc}\toprule & \multicolumn{2}{c}{Q13a: sem anti-windup} & \multicolumn{2}{c}{Q13b: com anti-windup}\\
+ & Ensaio & Simulação & Ensaio & Simulação\\\midrule
+SC sai da saturação & 337 s & 325 s & 0 s & 0 s\\
+VP cai 0,5 ponto & 342 s & 351 s & 13 s & 13 s\\
+VP em $20\pm1\,\%$ & 700 s & 680 s & 123 s & 102 s\\
+Erro da VP: RMS (máximo) & \multicolumn{2}{c}{0,45\,\% (1,29\,\%)} & \multicolumn{2}{c}{0,70\,\% (1,65\,\%)}\\\bottomrule
+\end{tabular}\end{center}
+\textbf{Conta do windup (dados do Q13a).} Durante os 449 s com SP $=55\,\%$ a integral acumulou
+\[
+I=20+K_i\sum e\,\Delta t=20+0{,}03872\sum(SP-VP)=414\ \text{pontos},
+\]
+enquanto o necessário em regime com $SP=20$ seria $I\approx(20+0{,}26)/0{,}3971=51$. Logo após a queda do SP, $e=20-39{,}2=-19{,}2$ e $K_pe=3{,}523\cdot(-19{,}2)=-68$. O controlador só sai da saturação quando $u=K_pe+I<100$, isto é, $I<168$. A integral precisa descer $414-168=246$ pontos à taxa $K_i|e|=0{,}03872\cdot19{,}2=0{,}74$ ponto/s:
+\[
+t_{saida}\approx\frac{246}{0{,}74}=330\ \text{s}\qquad(\text{medido: }337\ \text{s}).
+\]
+
+\subsection{Conclusão do item 1.3}
+Sem anti-windup (Q13a), o SC ficou preso em 99,94\,\% por 337 s depois que o SP caiu para 20\,\% e a VP ficou parada em 39,3\,\% por mais 342 s, mesmo com erro de $-19$ pontos: só chegou a $20\pm1\,\%$ em 700 s. Com anti-windup (Q13b) o SC saiu da saturação na hora, a VP começou a cair em 13 s (é a dinâmica do circuito de 3ª ordem) e chegou a $20\pm1\,\%$ em 123 s, 5,7 vezes mais rápido. A estimativa pela conta (330 s) e a simulação (325 s) conferem com o dado (337 s).

@@ -1,0 +1,12 @@
+Scripts em Octave (rodar dentro desta pasta: octave NOME.m). Cada um le ../dados/*.csv e grava figuras em ../relatorio/figuras/.
+
+p0_modelo_completo.m   FTs completas Vc1,Vc2,Vc3 (Lista 2 / 1a avaliacao)
+p0_reducao_degrau.m    reducao por degrau (tipos C e S) e comparacao com o ensaio
+p0_bode_margens.m      Bode, margens de ganho/fase, Kcu por Routh: completo x reduzido
+q11.m  Dahlin          q12.m  VP-tracking        q13.m  anti-windup (Q13a e Q13b)
+q21.m  PID2GL          q22.m  perturbacao Rp
+q31.m  IAE             q41.m  Ziegler-Nichols    q42.m  I_PD
+executa_tudo.m         roda todos e grava resultados.txt
+
+Funcoes de apoio: carrega_csv, planta_rc, simula_plc (simula o PLC como programado),
+simula_ideal (simulacao de projeto), metricas_degrau, grafico_malha, picos_acima.

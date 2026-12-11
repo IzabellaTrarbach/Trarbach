@@ -1,7 +1,0 @@
-== Q41 (item 4.1, Ziegler-Nichols PID, VP = Vc3): degraus de SP em t=60 s (3.9 -> 10.0) e t=403 s (10.0 -> 11.0)
-   RMS VP sim x ensaio: 0.068 % (max 0.29) | RMS SC sim x SO(mediana): 1.83 %
-   ENSAIO 1o degrau 3.9->10.0: sobressinal 35 % | t63 30 s | razao de decaimento (2o/1o pico) 0.12 | 1o pico em 57 s
-   ENSAIO 2o degrau 10.0->11.0: sobressinal 61 % | t63 20 s | razao de decaimento (2o/1o pico) 0.21 | 1o pico em 42 s
-   SIMUL. 1o degrau 3.9->10.0: sobressinal 34 % | t63 29 s | razao de decaimento (2o/1o pico) 0.13 | 1o pico em 58 s
-   SIMUL. 2o degrau 10.0->11.0: sobressinal 58 % | t63 21 s | razao de decaimento (2o/1o pico) 0.24 | 1o pico em 43 s
-   SO: 1o degrau satura em 100 % por ~21 s (ensaio) | SO final ensaio 28.1 sim 28.1

@@ -1,0 +1,45 @@
+\documentclass[
+  12pt,
+  openright,
+  oneside,
+  a4paper,
+  chapter=TITLE,
+  section=TITLE,
+  english,
+  brazil
+]{iftex}
+
+% Macros do documento (mesmo esquema do TCC)
+\input{macros.tex}
+\usepackage{float}
+
+% Links em preto
+\makeatletter
+\@ifpackageloaded{hyperref}{\hypersetup{hidelinks}}{}
+\makeatother
+
+\begin{document}
+
+  % CAPA E FOLHA DE ROSTO
+  \capas
+  \imprimircapa
+  \imprimirfolhaderosto
+
+  % SUMÁRIO (sem listas de figuras e de tabelas)
+  \pretextual
+  \setcounter{tocdepth}{1}
+  \imprimirsumario
+
+  % ELEMENTOS TEXTUAIS
+  \textual
+  \graphicspath{{./}{figuras/}{scada/}}
+  \input{textuais/introducao}
+  \input{textuais/planta}
+  \input{textuais/controlador}
+  \input{textuais/questao1}
+  \input{textuais/questao2}
+  \input{textuais/questao3}
+  \input{textuais/questao4}
+  \input{textuais/conclusao}
+
+\end{document}

@@ -5,3 +5,8 @@ __pycache__/
 *.lof
 *.out
 *.brf
+*.idx
+*.ilg
+*.ind
+*.fls
+*.fdb_latexmk
