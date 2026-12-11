@@ -30,7 +30,21 @@ SOMIN, SOMAX = 9.99485, 99.940875  # limites do SO observados nos arquivos (LIMI
 
 
 def simula(
-    SP, so0, vp0, Kp, Ti, Td, mu=0.1, dt=0.05, sat=True, aw="clamp", modo="PI_D", off=OFF, x0=None, pre=None
+    SP,
+    so0,
+    vp0,
+    Kp,
+    Ti,
+    Td,
+    mu=0.1,
+    dt=0.05,
+    sat=True,
+    aw="clamp",
+    modo="PI_D",
+    off=OFF,
+    x0=None,
+    pre=None,
+    no=2,
 ):
     """SP : vetor do setpoint, 1 valor por segundo, a partir do instante em que a malha FECHA.
     so0: valor do SO (manual) imediatamente antes de fechar.   vp0: VP nesse instante.
@@ -46,7 +60,7 @@ def simula(
     Gam = np.linalg.solve(A, Phi - np.eye(3)) @ B
     # estado inicial: regime permanente para so0, ajustado para que VP(0) = vp0
     x = np.linalg.solve(-A, B) * so0
-    x = x * (vp0 - off) / x[2]
+    x = x * (vp0 - off) / x[no]
     if x0 is not None:
         x = np.array(x0, float)
     npre = 0 if pre is None else len(pre)
@@ -60,7 +74,7 @@ def simula(
     SC = np.zeros(n)
     for k in range(n):
         sp = SP[min(int(k * dt), len(SP) - 1)]  # SP vigente neste instante
-        y = x[2] + off  # VP = saida do circuito + offset
+        y = x[no] + off  # VP = saida do circuito + offset (no: 0 = Vc1, 1 = Vc2, 2 = Vc3)
         if k * dt < npre:  # trecho "antes" repetido do experimento (manual)
             u = pre[int(k * dt)]
             VP[k] = y

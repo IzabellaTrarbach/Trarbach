@@ -32,6 +32,8 @@ def plc(
     seed=1,
     x0=None,
     Rp_gp=0.0,
+    no=2,
+    off=OFF,
     gp_t=None,
     vpf_tau=0.0,
     d_init_auto=False,
@@ -41,6 +43,7 @@ def plc(
     """SP: setpoint do operador (1 valor por segundo).  so0: SO manual (bias).  vp0: VP em regime.
     kp, ki, kd: ganhos PARALELOS (Ki = Kp/Ti, Kd = Kp*Td).   alfa: peso do SP (1 = PI_D, 0 = I_PD).
     sigma_lsb: ruido do AD em degraus (0,15 reproduziu os ensaios).   stop_aw: STOP_INTGR ligado?
+    no: no do circuito que e medido como VP (0 = Vc1, 1 = Vc2, 2 = Vc3, padrao).  off: offset da reta VP = K*SO + off.
     Rp_gp / gp_t: condutancia da perturbacao Rp e instante em que e ligada (item 2.2).
     vpf_tau > 0: passa-baixa na VP antes da derivada (correcao 1).
     d_init_auto=True: derivada ja 'armada' em manual (sem o pulso ao fechar a malha).
@@ -57,7 +60,7 @@ def plc(
         Phi2 = expm(A2 * Ts)
         Gam2 = np.linalg.solve(A2, Phi2 - np.eye(3)) @ B
     x = np.linalg.solve(-A, B) * so0  # estado inicial: regime para so0
-    x = x * (vp0 - OFF) / x[2]
+    x = x * (vp0 - off) / x[no]
     if x0 is not None:
         x = np.array(x0, float)
     I = 0.0  # integral (INTEGRAL_SEM_CI); o bias entra por SO_PERC
@@ -76,7 +79,7 @@ def plc(
     vpr = np.zeros(n)
     for k in range(n):
         spk = SP[min(int(k * Ts), len(SP) - 1)]
-        y = x[2] + OFF  # VP real (analogica)
+        y = x[no] + off  # VP real (analogica); no = no medido (0 = Vc1, 1 = Vc2, 2 = Vc3)
         vp = round((y + sigma_lsb * LSB * rng.standard_normal()) / LSB) * LSB  # AD de 10 bits com ruido
         e = spk - vp  # erro
         if abs(e) < dead:  # zona morta do programa
@@ -103,7 +106,7 @@ def plc(
         u = kp * e + I + d + so0 - ff  # SOMA: P + I + D + bias - FF2GL
         stop = (u >= umax or u <= umin) if stop_aw else False  # STOP_INTGR: saturou -> congela o integrador
         uc = min(max(u, umin), umax)  # LIMIT(10, u, 100)
-        if gp_t is not None and k * Ts >= gp_t:  # liga a perturbacao Rp
+        if Rp_gp > 0 and gp_t is not None and k * Ts >= gp_t:  # liga a perturbacao Rp
             Phi, Gam = Phi2, Gam2
         x = Phi @ x + Gam * uc  # circuito avanca 20 ms
         sc[k] = uc

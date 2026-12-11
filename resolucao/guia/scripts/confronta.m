@@ -10,12 +10,13 @@
 %   so0 (SO manual antes de fechar) | kp, ti, td (sintonia) | modo ('PI_D' ou 'I_PD') | alfa do PLC (1 = PI_D)
 %   aw ('clamp' ou 'none') | deriv ('4pt' original ou 'filt2' = DERIV_FILT) | tf | sigma (ruido do AD, em LSB)
 %   nfix (amostras iniciais do SP que viram o valor inicial) | x0, pre, umax (casos especiais, Q13b)
+%   no (no medido como VP: 1 = Vc1, 3 = Vc3 padrao), off (offset da reta VP = K*SO + off)
 %   Rp, tRp (item 2.2) | sp0, sp1, tdeg, dur (so na previsao: degrau de SP e duracao) | grafico (false = sem figura)
 function r = confronta(c)
   def = struct('nome', 'ensaio', 'arquivo', '', 'ini', 1, 'vp0idx', [], 'fim', [], 'so0', 50, 'kp', 1, 'ti', 100, ...
                'td', 0, 'modo', 'PI_D', 'alfa', 1, 'aw', 'clamp', 'deriv', '4pt', 'tf', 1.0, 'sigma', 0.15, ...
                'nfix', 0, 'x0', [], 'pre', [], 'umax', 99.940875, 'Rp', 0, 'tRp', 0, ...
-               'sp0', 20, 'sp1', 30, 'tdeg', 50, 'dur', 700, 'grafico', true);
+               'sp0', 20, 'sp1', 30, 'tdeg', 50, 'dur', 700, 'grafico', true, 'no', 3, 'off', -0.262);
   campos = fieldnames(def);
   for i = 1:numel(campos), if ~isfield(c, campos{i}), c.(campos{i}) = def.(campos{i}); end, end
   tem_ensaio = ~isempty(c.arquivo) && exist(c.arquivo, 'file') == 2;
@@ -39,14 +40,14 @@ function r = confronta(c)
 
   % ---------- 2) simulacao ideal ----------
   pi_ = struct('Kp', c.kp, 'Ti', c.ti, 'Td', c.td, 'modo', c.modo, 'aw', c.aw, 'umax', c.umax, ...
-               'x0', c.x0, 'pre', c.pre);
+               'x0', c.x0, 'pre', c.pre, 'no', c.no, 'off', c.off);
   [t1, vp1, sc1] = simula_ideal(SP, c.so0, vp0, pi_);
   vp1 = interp1(t1, vp1, t, 'linear', 'extrap');  sc1 = interp1(t1, sc1, t, 'linear', 'extrap');
 
   % ---------- 3) simulacao fiel ao PLC ----------
   pp = struct('kp', c.kp, 'ki', c.kp / c.ti, 'kd', c.kp * c.td, 'alfa', c.alfa, 'sigma', c.sigma, ...
               'stop_aw', strcmp(c.aw, 'clamp'), 'deriv', c.deriv, 'tf', c.tf, ...
-              'd_init_auto', strcmp(c.deriv, 'filt2'), 'Rp', c.Rp, 'tRp', c.tRp);
+              'd_init_auto', strcmp(c.deriv, 'filt2'), 'Rp', c.Rp, 'tRp', c.tRp, 'no', c.no, 'off', c.off);
   [t2, sc2, ~, vp2] = simula_plc(SP, c.so0, vp0, pp);
   ix = floor(t / 0.02) + 1;                           % 1 amostra por segundo
   vp2 = vp2(ix);  sc2 = sc2(ix);

@@ -20,6 +20,8 @@ PYTHON (rodar da pasta entrega/;  precisa numpy, scipy, matplotlib)
   python/analise_q31_q42.py      ensaios Q31 (3.1) e Q42 (4.2): ideal x PLC x DERIV_FILT -> resultados_q31_q42.txt
   python/compara_ensaio.py       FERRAMENTA DO DIA DA PROVA: compara qualquer ensaio (VP e SC) com a simulacao
   python/analise_plc.py          picos do SO, simulacao fiel ao PLC, previsao original x corrigido -> resultados_plc.txt
+  python/analise_q21_q22.py      ensaios Q21 (2.1) e Q22 (2.2, Rp = 37,5 kohm), VP = Vc1               -> resultados_q21_q22.txt
+  python/analise_q31b.py         item 3.1 REFEITO (Q31_1) com DERIV_FILT, VP = Vc1                     -> resultados_q31b.txt
   python/previsao_q2.py          previsao dos itens 2.1 (alfa 0,36 x 1) e 2.2 (Rp = 133,6 kohm)    -> resultados_q2.txt
   python/previsao_dmin.py        previsao com o DERIV_FILT para varios Tf              -> resultados_dmin.txt
   python/simula_bancada.py       compara QUALQUER ensaio pela linha de comando (python3 ... comparar ARQ.csv --kp .. --ti .. --td ..)
@@ -31,9 +33,10 @@ OCTAVE (abrir o Octave DENTRO da pasta octave/;  funciona tambem no MATLAB)
     confronto_q11.m   item 1.1  PID de Dahlin (tau_c = 40 s)
     confronto_q12.m   item 1.2  transferencia manual -> automatico
     confronto_q13.m   item 1.3  anti reset windup (Q13a e Q13b, com e sem anti-windup)
-    confronto_q21.m   item 2.1  PID 2GL                 (sem CSV: roda so a previsao)
-    confronto_q22.m   item 2.2  disturbio com Rp        (sem CSV: roda so a previsao; edite Rp e tRp)
-    confronto_q31.m   item 3.1  IAE (ensaio com ruido x previsao com DERIV_FILT)
+    confronto_q21.m   item 2.1  PID 2GL, VP = Vc1 (c.no = 1)
+    confronto_q22.m   item 2.2  disturbio com Rp = 37,5 kohm em t = 257 s, VP = Vc1
+    confronto_q31.m   item 3.1  primeiro ensaio (programa original, com ruido) x previsao com DERIV_FILT
+    confronto_q31b.m  item 3.1  REFEITO (Q31_1) com DERIV_FILT, VP = Vc1
     confronto_q41.m   item 4.1  Ziegler-Nichols         (sem CSV: roda so a previsao)
     confronto_q42.m   item 4.2  I_PD
     confronto_todos.m roda Q11, Q12, Q13, Q31 e Q42 e grava resultados_octave.txt (uns 2 min)
@@ -50,3 +53,4 @@ OCTAVE (abrir o Octave DENTRO da pasta octave/;  funciona tambem no MATLAB)
     simula_ideal.m     simulador ideal               simula_plc.m simulador fiel ao PLC (ruido do AD, DERIV_FILT, Rp)
   Os numeros conferem com os do Python (ex.: Q11 RMS da VP 0,38 %; Q13b com anti-windup 1,62 %; Q42 0,09 %).
   Figuras geradas em octave/figs_octave/.  Para um ensaio novo: copie o CSV para dados/ e ajuste 'ini' e a sintonia.
+  NOS: os ensaios Q21, Q22 e Q31_1 mediram a VP no capacitor 1 (Vc1/Vin, ganho 0,87). Nos simuladores isso e o campo 'no' (1 = Vc1, 3 = Vc3) e 'off' (offset -0,30 para Vc1).

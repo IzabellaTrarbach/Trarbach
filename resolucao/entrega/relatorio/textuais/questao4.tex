@@ -145,7 +145,7 @@ A \autoref{fig:scada_q42} mostra o registro do ScadaBR do ensaio.
 \label{fig:scada_q42}
 \centering
 \includegraphics[width=.95\textwidth]{figs_scada/Q42_cons.png}
-\legend{Fonte: ScadaBR (registro do ensaio); o registro completo está no Apêndice~\ref{ap:scada}.}
+\legend{ScadaBR (registro do ensaio); o registro completo está no Apêndice~\ref{ap:scada}.}
 \end{figure}
 
 \textbf{O que foi feito.} Em manual, $SO=20\,\%$ e $VP=7{,}7\,\%$. Malha fechada em $t=276$ s com $\mathtt{alfa}=0$ (I\_PD) e a sintonia de Ziegler--Nichols do 4.1 ($K_p=28{,}654$, $K_i=0{,}6659$, $K_d=197{,}3$); em $t=281$ s o SP foi de $7{,}7$ para $9{,}81\,\%$ (degrau de $2{,}1$ pontos). O SO mostra que o programa tinha o \textbf{filtro de derivada} (\texttt{DERIV\_FILT}): com a derivada original, $K_d=197{,}3$ geraria pulsos de $\approx96$ pontos por LSB e $\sigma_{SO}\approx31$; o medido foi 1,4. Presumi $T_f=1$ s; \textbf{confirme o valor usado}. Arquivo: \texttt{dados/Q42.csv}.

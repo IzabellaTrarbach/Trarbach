@@ -45,7 +45,6 @@ Com a FT completa: $t_{63}=102{,}6$ s e pico do SC de 75,5\,\%.
 $K_p=5{,}057$;\quad $K_i=0{,}05558\ \mathrm{s^{-1}}$ ($T_i=90{,}99$ s);\quad $K_d=56{,}21$ ($T_d=11{,}11$ s);\quad $\alpha_{TCC}=0{,}64$ (filtro do SP com $\beta=1$ fixo, como no CLP Omron do TCC).\\
 \textbf{No programa \texttt{Prova2.st}:} \texttt{kp := 5.057}, \texttt{ki := 0.05558}, \texttt{kd := 56.21} e \textbf{\texttt{alfa := 0.36}}. O programa pondera o SP no termo proporcional com peso $b=\mathtt{alfa}$, que é equivalente ao filtro do TCC com $\mathtt{alfa}=1-\alpha_{TCC}$ (dedução na Seção~\ref{alfaplc}); $\mathtt{alfa}=1$ é o PI\_D comum.
 
-\emph{Dados do ensaio (a preencher):} \textbf{Roteiro, previsão e planilha: Seção~\ref{q2exp}.} Passar a automático com $SP=VP$, \texttt{alfa := 0.36} (\textbf{não 0,64}) e \texttt{Tf\_D := 1.0}; degrau de SP $20\to30\,\%$; gravar SO, SP, VP e confrontar VP e SC com a simulação. Se possível, repetir com \texttt{alfa := 1.0} para mostrar o efeito de $\alpha$ (SC saturando em 100\,\%).
 
 \section{Item 2.2: distúrbio com $R_p$ (abertura de $\approx50\,\%$ de uma válvula)}\label{it22}
 \subsection{O que é pedido}
@@ -65,9 +64,10 @@ Dahlin $\tau_c=40$ s & 2,89 pontos & 44 s após $R_p$ & 192 s & $63{,}7\to82{,}6
 \begin{figure}[H]\centering\includegraphics[width=.95\textwidth]{figs/g22.png}\caption{Item 2.2 (simulação): VP e SC após ligar $R_p$ em $t=50$ s para três sintonias. A sintonia regulatória do 2GL rejeita o distúrbio mais depressa.}\end{figure}
 Previsão: ao ligar $R_p=133{,}6$ k$\Omega$ a VP cai $\approx2{,}6$ pontos em $\approx35$ s e volta a $\pm1$ ponto do SP em $\approx136$ s; o SC sobe de $63{,}7$ para $82{,}6\,\%$. A sintonia regulatória (2GL) é melhor que a de Dahlin ($2{,}9$ pontos e $192$ s), que foi feita para servo. Com o programa \emph{original} (derivada sem filtro) a simulação dá queda de $3{,}0$ pontos e recuperação em $206$ s, com o SC batendo em 100\,\% pelos picos; por isso o ensaio deve usar o \texttt{DERIV\_FILT}. Sem controle (malha aberta) a VP cairia $25\to19{,}2\,\%$ ($-5{,}8$ pontos, ganho $\times0{,}768$).
 
-\emph{Dados do ensaio (a preencher):} \textbf{Roteiro, previsão e planilha: Seção~\ref{q2exp}.} Registrar SO, SP, VP; anotar o horário em que $R_p$ foi ligado; confrontar VP e SC com a simulação. Resultados: \underline{\hspace{6cm}}
 
-\section{Preparação dos ensaios da Questão 2}\label{q2exp}
+\section{Roteiro e previsão dos ensaios da Questão 2}\label{q2exp}
+Os ensaios realizados (Q21 e Q22) estão na Seção~\ref{resq2}; esta seção mantém o roteiro e a previsão para a VP em $\Vc3$.
+
 \textbf{Programa:} bloco \texttt{DERIV\_FILT} com \texttt{Tf\_D := 1.0}. \textbf{Parâmetros (PID 2GL, $\tau_c=20$ s, $\alpha_{TCC}=0{,}64$):} \texttt{kp := 5.057}, \texttt{ki := 0.05558}, \texttt{kd := 56.21}, \textbf{\texttt{alfa := 0.36}} ($=1-\alpha_{TCC}$; ver Seção~\ref{alfaplc}). O passo a passo completo está no \emph{Guia de teste da Questão 2}.
 \subsection{Item 2.1: degrau no SP}
 Condição inicial: $SO_0=(20+0{,}262)/0{,}3963=51{,}1\,\%$ ($VP=20\,\%$), esperar $\ge8$ min; fechar a malha com $SP=VP$; após 50 s, $SP:20\to30\,\%$; gravar $\approx700$ s. Previsão (planta completa, sem ruído):
@@ -75,9 +75,85 @@ Condição inicial: $SO_0=(20+0{,}262)/0{,}3963=51{,}1\,\%$ ($VP=20\,\%$), esper
 0,36 (2GL) & $+18{,}2$ ($\to69{,}8$) & 78,6 & 76,0 & 0\,\% & 103 s & 347 s\\
 1,00 (PI\_D, comparação) & $+50$ (satura em 100) & 100 & 76,0 & 0\,\% & 58 s & 130 s\\\bottomrule\end{tabular}\end{center}
 \textbf{O que confirmar:} salto de SC $=K_p\cdot\mathtt{alfa}\cdot\Delta SP=5{,}057\cdot0{,}36\cdot10=18{,}2$ pontos; VP sem sobressinal e mais lenta que o PI\_D; SC sem saturar (com \texttt{alfa} $=1$ ele satura). Com o programa original, a simulação dá $t_{63}=132$ s e SC saturando por ruído, o que \emph{distorceria} este ensaio.
-\emph{Dados do ensaio (a preencher):} 2.1: \texttt{alfa}$=\_\_\_$; salto de SC $=\_\_\_$; SC máx.\ $=\_\_\_$; sobressinal $=\_\_\_$; $t_{63}=\_\_\_$ s; RMS de VP $=\_\_\_$; RMS de SC $=\_\_\_$. Observações:
 
 \subsection{Item 2.2: distúrbio com $R_p=133{,}6$ k$\Omega$}
 Condição inicial: $SO_0=63{,}7\,\%$ ($VP=25\,\%$); fechar a malha, esperar $\approx10$ min até regime, \textbf{ligar $R_p$ (nó 3 ao terra) anotando o horário}; não mexer no SP; gravar $\approx500$ s. Previsão: queda de $2{,}6$ pontos em $\approx35$ s; VP a $\pm1$ ponto do SP em $\approx136$ s; SC de $63{,}7$ para $82{,}6\,\%$ (Seção~\ref{it22}).
-\emph{Dados do ensaio (a preencher):} 2.2: $R_p$ medido $=\_\_\_$ k$\Omega$; queda máxima $=\_\_\_$ pontos em $\_\_\_$ s; recuperação ($\pm1$) em $\_\_\_$ s; SC final $=\_\_\_$; RMS de VP $=\_\_\_$; RMS de SC $=\_\_\_$.
 
+\section{Ensaios dos itens 2.1 e 2.2 (Q21 e Q22)}\label{resq2}
+\subsection{Condições dos ensaios}
+Os dois ensaios usaram a sintonia do PID 2GL da Seção~\ref{it21}, digitada no programa com o bloco \texttt{DERIV\_FILT} (\texttt{Tf\_D := 1}): \texttt{kp} $=5{,}057$, \texttt{ki} $=0{,}0558$, \texttt{kd} $=56{,}21$ e \texttt{alfa} $=0{,}36$. Nestes ensaios a variável de processo lida pelo Arduino foi a tensão do capacitor 1, $\Vc1/\Vin$ (curva tipo C, ganho $K_1=0{,}869$ e $\tau\approx23{,}3$ s), e não $\Vc3$ como nas questões anteriores. O ganho estático medido nos patamares, $VP\approx0{,}868\,SO-0{,}30$, confirma essa ligação. Para simular, o circuito completo foi usado com a saída no nó 1. A sintonia foi calculada com a FOPDT de $\Vc3$ e aplicada a $\Vc1$ sem recalcular; a simulação fiel ao PLC mostra que ela é estável e adequada também nesse nó.
+
+\subsection{Item 2.1: degrau no SP}
+O SO foi mantido em manual em $51{,}1\,\%$ até a $VP$ chegar a $44{,}1\,\%$ (SP acompanhando a VP). A malha foi fechada e, em $t=1183$ s, o SP passou de $44{,}1$ para $54{,}1\,\%$. A \autoref{fig:scada_q21} mostra o registro do ScadaBR e a \autoref{fig:q21} compara o ensaio com a simulação.
+
+\begin{figure}[H]
+\caption{Registro do ScadaBR do ensaio Q21 (SO, SP, VP, VP1 e VP2).}
+\label{fig:scada_q21}
+\centering
+\includegraphics[width=.95\textwidth]{figs_scada/Q21_cons.png}
+\legend{ScadaBR; registro completo no Apêndice~\ref{ap:scada}.}
+\end{figure}
+
+\begin{figure}[H]
+\caption{Q21 (item 2.1): VP e sinal de controle, ensaio e simulação fiel ao PLC com \texttt{alfa}~$=0{,}36$, e simulação com \texttt{alfa}~$=1$ (PI\_D comum) para comparação.}
+\label{fig:q21}
+\centering
+\includegraphics[width=.98\textwidth]{figs_exp/q21.png}
+\legend{elaborado pela autora (\texttt{codigos/python/analise\_q21\_q22.py}).}
+\end{figure}
+
+\begin{table}[H]
+\caption{Item 2.1: ensaio e simulação.}
+\label{tab:q21}
+\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lccc}\toprule
+ & Ensaio & Simulação 2GL ($\alpha=0{,}36$) & Simulação PI\_D ($\alpha=1$)\\\midrule
+Sobressinal & 0\,\% & 0\,\% & 0\,\%\\
+$t_{63}$ & 75 s & 76 s & 17 s\\
+Acomodação ($\pm2\,\%$) & 360 s & 342 s & 120 s\\
+SO final & 62,3 & 62,5 & 62,6\\
+Pico de SC após o degrau & 58,9 (amostra de 1 s) & 69,3 & 100 (satura)\\
+Erro RMS da VP (simulação $\times$ ensaio) & --- & 0,04\,\% (máx.\ 0,21) & ---\\\bottomrule
+\end{tabular}}
+\legend{elaborado pela autora.}
+\end{table}
+
+A simulação reproduz a VP do ensaio com erro RMS de $0{,}04\,\%$ (máximo $0{,}21$ pontos), e o $t_{63}$ e o SO final coincidem. O efeito do $\alpha$ aparece claramente: com \texttt{alfa} $=0{,}36$ o SO não satura e a VP sobe sem sobressinal em $t_{63}\approx75$ s, enquanto com \texttt{alfa} $=1$ o sinal de controle saturaria em $100\,\%$ e a VP responderia em cerca de $17$ s. O pico de SC simulado ($69{,}3$) é maior que o medido ($58{,}9$) porque o ScadaBR amostra o SO a 1 s e o pico dura poucos ciclos do PLC; dois segundos depois ensaio e simulação coincidem ($\approx55$ a $56\,\%$).
+
+\subsection{Item 2.2: distúrbio com $R_p$}
+Com a malha fechada em $VP=SP=25{,}67\,\%$ (SO $=30{,}0\,\%$), um resistor de $R_p=37{,}5$ k$\Omega$ foi ligado em paralelo com $R_4$ (nó 3 ao terra) em $t\approx257$ s, instante em que VP1 começa a cair. As \autoref{fig:scada_q22} e \autoref{fig:q22} mostram o resultado.
+
+\begin{figure}[H]
+\caption{Registro do ScadaBR do ensaio Q22 (SO, SP, VP, VP1 e VP2).}
+\label{fig:scada_q22}
+\centering
+\includegraphics[width=.95\textwidth]{figs_scada/Q22_cons.png}
+\legend{ScadaBR; registro completo no Apêndice~\ref{ap:scada}.}
+\end{figure}
+
+\begin{figure}[H]
+\caption{Q22 (item 2.2): VP (ampliada) e sinal de controle, ensaio e simulação fiel ao PLC. A linha tracejada marca o instante em que o $R_p$ foi ligado.}
+\label{fig:q22}
+\centering
+\includegraphics[width=.98\textwidth]{figs_exp/q22.png}
+\legend{elaborado pela autora (\texttt{codigos/python/analise\_q21\_q22.py}).}
+\end{figure}
+
+\begin{table}[H]
+\caption{Item 2.2: ensaio e simulação com $R_p=37{,}5$ k$\Omega$.}
+\label{tab:q22}
+\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lcc}\toprule
+ & Ensaio & Simulação\\\midrule
+Queda máxima da VP (nó 1) & 0,20 ponto & 0,19 ponto\\
+SO antes $\to$ depois do $R_p$ & $30{,}0\to31{,}4$ & $30{,}0\to31{,}4$\\
+VP1 (nó 2) antes $\to$ depois & $17{,}40\to14{,}04$ & $17{,}71\to14{,}18$ (modelo, regime)\\
+Erro RMS da VP & --- & 0,08\,\%\\\bottomrule
+\end{tabular}}
+\legend{elaborado pela autora.}
+\end{table}
+
+A VP controlada ($\Vc1$) quase não sente o distúrbio, pois o $R_p$ está no nó 3, dois nós adiante: o PID absorveu a perturbação elevando o SO de $30{,}0$ para $31{,}4\,\%$ e a VP caiu só $0{,}2$ ponto e voltou ao SP. O efeito físico do $R_p$ aparece nos nós seguintes: VP1 (nó 2) caiu de $17{,}4$ para $14{,}0\,\%$, valor que o modelo prevê ($14{,}2$). A VP2 leu praticamente o mesmo valor de VP1, de modo que o nó 3 (previsto em $11{,}9\to6{,}0\,\%$) não foi medido. A simulação reproduz a queda da VP e o SO final ($31{,}4$), o que valida o modelo e a sintonia na rejeição de distúrbio. Para um distúrbio mais visível na VP, o $R_p$ deveria ser ligado no nó medido.
+
+\subsection{Conclusão dos itens 2.1 e 2.2}
+A sintonia 2GL funcionou nos dois ensaios: o degrau de SP foi seguido sem sobressinal e com SO sem saturação, e a perturbação do $R_p$ foi rejeitada pelo integrador. A simulação fiel ao PLC, com o circuito e o bloco \texttt{DERIV\_FILT}, reproduziu VP e SC com erro RMS de $0{,}04$ a $0{,}08\,\%$ na VP.

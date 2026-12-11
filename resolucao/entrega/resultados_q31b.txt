@@ -1,0 +1,6 @@
+== Q31_1 (item 3.1 refeito, VP = Vc1): SP 44.1 -> 50.1 em t=1005 s (degrau de 6.0 pontos)
+   ENSAIO           sobressinal 0.0 % | t63 15 s | acomodacao (2 %) 231 s
+   SIM DERIV_FILT   sobressinal 0.0 % | t63 15 s | acomodacao (2 %) 116 s
+   RMS VP sim x ensaio: 0.057 % (max 1.06) | RMS SC sim x SO(mediana): 1.71 %
+   SO apos o degrau (3 s): ensaio max 93.1 | sim max 95.0 | final ensaio 57.8 sim 58.0 | desvio do SO (ult. 200 s) ensaio 0.19 sim 0.14
+   com a derivada ORIGINAL (4 pontos) a simulacao daria desvio do SO 36.0 (saturando em 10 e 100 %): o DERIV_FILT resolveu o ruido

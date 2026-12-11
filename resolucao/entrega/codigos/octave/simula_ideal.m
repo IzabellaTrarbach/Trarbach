@@ -13,7 +13,9 @@ function [t, VP, SC] = simula_ideal(SP, so0, vp0, p)
   if ~isfield(p, 'umax'), p.umax = 99.940875; end
   if ~isfield(p, 'x0'),   p.x0 = [];          end
   if ~isfield(p, 'pre'),  p.pre = [];         end
-  off = -0.262;                           % offset: VP = K*SO + off
+  if ~isfield(p, 'no'),   p.no = 3;           end   % no medido como VP: 1 = Vc1, 2 = Vc2, 3 = Vc3
+  if ~isfield(p, 'off'),  p.off = -0.262;     end   % offset da reta VP = K*SO + off
+  off = p.off;                            % offset: VP = K*SO + off
   umin = 9.99485;  umax = p.umax;         % limites do SO observados (LIMIT 10..100)
   dt = 0.05;
   Ki = p.Kp / p.Ti;  Kd = p.Kp * p.Td;    % ganhos paralelos
@@ -22,7 +24,7 @@ function [t, VP, SC] = simula_ideal(SP, so0, vp0, p)
   Phi = expm(A * dt);                     % circuito discretizado: x[k+1] = Phi x[k] + Gam u[k]
   Gam = (A \ (Phi - eye(3))) * B;
   x = (-A \ B) * so0;                     % regime permanente para so0 ...
-  x = x * (vp0 - off) / x(3);             % ... ajustado para VP(0) = vp0
+  x = x * (vp0 - off) / x(p.no);             % ... ajustado para VP(0) = vp0
   if ~isempty(p.x0), x = p.x0(:); end     % estado inicial medido (opcional)
   I = so0;                                % parte integral inicial (bias): comeca sem "pulo"
   if ~isempty(p.pre), I = p.pre(end); end % se houve trecho manual, a integral comeca no ultimo SO manual
@@ -33,7 +35,7 @@ function [t, VP, SC] = simula_ideal(SP, so0, vp0, p)
   VP = zeros(n, 1);  SC = zeros(n, 1);  t = (0:n-1)' * dt;
   for k = 1:n
     sp = SP(min(floor(t(k)) + 1, numel(SP)));      % SP vigente
-    y = x(3) + off;                                % VP
+    y = x(p.no) + off;                                % VP
     if t(k) < npre                                 % trecho manual: aplica o SO medido, sem controlar
       VP(k) = y;  SC(k) = p.pre(floor(t(k)) + 1);  xf = y;
       x = Phi * x + Gam * SC(k);  continue

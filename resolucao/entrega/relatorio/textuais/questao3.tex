@@ -43,7 +43,6 @@ Dahlin $\tau_c=40$ s (item 1.1) & 0,7 / 0,0 & 67,9 / 69,6 & 170 / 173 & 73 / 69\
 Margens da malha aberta com a sintonia de ponto fixo: FOPDT $GM=1{,}9$, $PM=64^\circ$; FT completa $GM=32{,}0$, $PM=71^\circ$.
 A sintonia de ponto fixo é a mais rápida ($t_{63}=44$ s contra 68 s do Dahlin), à custa de sobressinal maior (8,1\,\% na FOPDT, 2,6\,\% na completa) e de $K_p$ mais alto --- esperado de um método que minimiza o erro integral sem penalizar o esforço de controle. A sintonia de distúrbio é ainda mais agressiva e, aplicada a um degrau de SP, produz sobressinal de 84\,\% na FOPDT: foi projetada para rejeitar distúrbios, não para seguir SP (a ideia do TCC: servo e regulatório exigem sintonias diferentes). A diferença de sobressinal entre FOPDT e completa vem do atraso puro da FOPDT, que reduz a margem de ganho (1,9 contra 32).
 
-\emph{Dados do ensaio (a preencher):} \textbf{Roteiro completo, previsão e planilha: Seção~\ref{q31exp}.} Mesmo procedimento do item 1.1 com $K_p=7{,}222$, $K_i=0{,}06449$, $K_d=71{,}63$, $\mu=0{,}1$ e degrau de SP 20 $\to$ 25\,\%. Confrontar VP e SC com a figura. Resultados: \underline{\hspace{6cm}}
 
 \section{Ensaio do item 3.1}\label{q31exp}
 \subsection{Objetivo e fundamentos}
@@ -74,14 +73,14 @@ Margens da malha aberta com esta sintonia: FOPDT $GM=1{,}9$, $PM=64^\circ$; FT c
 \item \textbf{FOPDT $\times$ completa:} a diferença de sobressinal (8,1 contra 2,6\,\%) vem do atraso puro da FOPDT (menor margem de ganho). O experimento deve ficar \emph{perto da FT completa}.
 \item \textbf{Diferenças esperadas na bancada} (Questão 1): resposta $\sim10\,\%$ mais lenta que a simulação ideal (tolerâncias de $R$ e $C$; ruído do SO). Com o programa original, $k_d=71{,}63$ gera pulsos de $0{,}4\cdot71{,}63\cdot0{,}0976/0{,}02=140$ pontos por LSB (saturam em 10 e 100\,\%) e o SO médio se desloca; por isso a recomendação do programa corrigido.
 \end{itemize}
-\subsection{Resultado do ensaio Q31 (realizado)}\label{resq31}
+\subsection{Primeiro ensaio (Q31): programa original, com ruído no SO}\label{resq31}
 A \autoref{fig:scada_q31} mostra o registro do ScadaBR do ensaio.
 \begin{figure}[H]
 \caption{Registro do ScadaBR (gráfico consolidado) do ensaio Q31: item 3.1, com ruído no SO.}
 \label{fig:scada_q31}
 \centering
 \includegraphics[width=.95\textwidth]{figs_scada/Q31_cons.png}
-\legend{Fonte: ScadaBR (registro do ensaio); o registro completo está no Apêndice~\ref{ap:scada}.}
+\legend{ScadaBR (registro do ensaio); o registro completo está no Apêndice~\ref{ap:scada}.}
 \end{figure}
 
 \textbf{O que foi feito.} Em manual, $SO=20\,\%$ e $VP=7{,}7\,\%$ (o SP acompanhou a VP). A malha foi fechada em $t=527$ s e o SP foi para $25\,\%$ em $t=530$ s: um degrau de $17{,}3$ pontos (e não $20\to25$, de 5 pontos, como no plano). Sintonia IAE: $K_p=7{,}222$, $K_i=0{,}06449$, $K_d=71{,}63$, $\mathtt{alfa}=1$. O arquivo é \texttt{dados/Q31.csv}; o código, \texttt{codigos/python/analise\_q31\_q42.py}.
@@ -98,5 +97,41 @@ O experimento \textbf{não reproduz a simulação ideal}: a VP estaciona em $22{
 
 \textbf{Sobre a simulação fiel ao PLC.} Com $\sigma_{AD}=1{,}2$ LSB ela reproduz o experimento (VP final $22{,}63$ contra $22{,}56$; $\sigma_{SO}$ 41,7 contra 42,3; saturado 86 contra 87\,\%). Com o valor do Q11 ($0{,}15$ LSB) ela daria VP $=24{,}8$, ou seja, \emph{este ensaio teve ruído de leitura maior} que o Q11 (não identifiquei a causa: pode ser cabo, aterramento ou a própria operação com $VP$ mais baixa). $\sigma_{AD}$ é um parâmetro ajustado a este ensaio e deve ser lido como tal.
 \textbf{Ideal $\times$ ensaio.} Na simulação ideal o SC satura em 100\,\% no início (o salto $K_p\Delta SP=125$ pontos é cortado) e a VP chega a $24{,}96$, sem sobressinal, com $t_{63}=58$ s; o experimento levou 85 s. \textbf{Conclusão para o relatório:} o item 3.1 foi realizado, mas o resultado só é válido como demonstração do efeito do ruído; \textbf{repetir com o bloco \texttt{DERIV\_FILT} ($T_f=1$ s)} e, de preferência, com o degrau planejado de 5 pontos de VP ($20\to25$ com $SO_0=51{,}1$). A previsão para a repetição com o mesmo degrau de 17,3 pontos é VP final 24,97, $t_{63}=58$ s e $\sigma_{SO}=1{,}2$.
-\emph{Dados do ensaio (a preencher):} Repetir o item 3.1 com \texttt{DERIV\_FILT} e preencher: VP final $=\_\_\_$; $t_{63}=\_\_\_$ s; sobressinal $=\_\_\_$; $\sigma_{SO}=\_\_\_$.
 
+\subsection{Ensaio refeito do item 3.1 (Q31\_1), com o bloco \texttt{DERIV\_FILT}}\label{resq31b}
+O ensaio foi repetido com o projeto que usa o bloco \texttt{DERIV\_FILT} (\texttt{Tf\_D := 1}) e a mesma sintonia do item 3.1: \texttt{kp} $=7{,}222$, \texttt{ki} $=0{,}06449$, \texttt{kd} $=71{,}63$ e \texttt{alfa} $=1$ (PI\_D). Como nos ensaios da Seção~\ref{resq2}, a variável de processo lida foi $\Vc1/\Vin$ (ganho $\approx0{,}87$). O SO foi mantido em manual em $51{,}0\,\%$ até a VP estabilizar em $44{,}1\,\%$; a malha foi fechada e, em $t=1005$ s, o SP foi de $44{,}1$ para $50{,}1\,\%$ (degrau de $6{,}0$ pontos). A \autoref{fig:scada_q31b} mostra o registro do ScadaBR e a \autoref{fig:q31b} o confronto com a simulação.
+
+\begin{figure}[H]
+\caption{Registro do ScadaBR do ensaio Q31\_1 (item 3.1 refeito com \texttt{DERIV\_FILT}).}
+\label{fig:scada_q31b}
+\centering
+\includegraphics[width=.95\textwidth]{figs_scada/Q31b_cons.png}
+\legend{ScadaBR; registro completo no Apêndice~\ref{ap:scada}.}
+\end{figure}
+
+\begin{figure}[H]
+\caption{Q31\_1 (item 3.1 refeito): VP e sinal de controle, ensaio e simulação fiel ao PLC com \texttt{DERIV\_FILT}.}
+\label{fig:q31b}
+\centering
+\includegraphics[width=.98\textwidth]{figs_exp/q31b.png}
+\legend{elaborado pela autora (\texttt{codigos/python/analise\_q31b.py}).}
+\end{figure}
+
+\begin{table}[H]
+\caption{Item 3.1 refeito: ensaio e simulação.}
+\label{tab:q31b}
+\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lcc}\toprule
+ & Ensaio & Simulação (\texttt{DERIV\_FILT})\\\midrule
+Sobressinal & 0\,\% & 0\,\%\\
+$t_{63}$ & 15 s & 15 s\\
+Acomodação ($\pm2\,\%$) & 231 s & 116 s\\
+Pico do SO no degrau & 93,1 & 95,0\\
+SO final & 57,8 & 58,0\\
+Desvio padrão do SO (últimos 200 s) & 0,19 & 0,14\\
+Erro RMS da VP (simulação $\times$ ensaio) & --- & 0,06\,\% (máx.\ 1,06)\\\bottomrule
+\end{tabular}}
+\legend{elaborado pela autora.}
+\end{table}
+
+Com o \texttt{DERIV\_FILT} o ruído do SO desapareceu: o desvio padrão em regime caiu de $42$ pontos (primeiro ensaio, programa original) para $0{,}19$, e o SO não satura mais. A simulação reproduz a VP com erro RMS de $0{,}06\,\%$, o $t_{63}$ de $15$ s e o pico do SO no degrau ($95{,}0$ contra $93{,}1$, que é o salto proporcional $K_p\Delta SP$ somado ao termo derivativo). Com a derivada original (4 pontos) a mesma simulação daria um desvio padrão do SO de cerca de $36$ pontos, confirmando que o bloco filtrado foi o que resolveu o problema do primeiro ensaio. A acomodação do ensaio é maior ($231$ contra $116$ s) porque a VP medida fica a pouco mais de $2\,\%$ do degrau abaixo do SP por mais tempo, diferença de poucos décimos de ponto e dentro da resolução do conversor ($0{,}1\,\%$).
