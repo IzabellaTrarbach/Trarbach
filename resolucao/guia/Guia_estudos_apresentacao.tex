@@ -1,0 +1,109 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath,amssymb,booktabs,enumitem,geometry}
+\geometry{left=2.5cm,right=2.5cm,top=2.3cm,bottom=2.3cm}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\newcommand{\Q}[1]{\paragraph{Pergunta provável.} #1}
+\title{Guia de estudos para a apresentação\\ \large Segunda Avaliação -- Controle de Processos (circuito G, $V_{c3}/V_{in}$)}
+\author{}\date{}
+\begin{document}\maketitle
+\tableofcontents
+
+\section{Visão geral}
+\textbf{Planta:} circuito RC de 3ª ordem, $R_1..R_4=22000;\,46800;\,32600;\,66800\ \Omega$, $C_1..C_3=947;\,947;\,955\ \mu$F. Entrada $V_{in}$ = saída analógica (PWM) do Arduino; saídas $V_{c1},V_{c2},V_{c3}$ lidas nas entradas analógicas. O OpenPLC roda o PI\_D paralelo (scan de 20 ms, AD de 10 bits) e o ScadaBR grava os dados por Modbus (1 amostra/s).
+
+\textbf{Onde está cada coisa:} relatório em \texttt{relatorio/Relatorio\_Segunda\_Avaliacao.pdf} (um capítulo por questão: contas, simulação, experimento, conclusão); scripts em \texttt{codigos/} (um por item); dados em \texttt{dados/}; programas do PLC em \texttt{openplc/}.
+
+\textbf{Roteiro de cada item:} (1) qual método e por quê; (2) conta por extenso; (3) simulação em Octave; (4) experimento (VP e SC); (5) comparação ensaio $\times$ simulação; (6) conclusão.
+
+\section{O que o professor pediu e o que foi feito}
+\begin{tabular}{@{}p{1.2cm}p{5.6cm}p{7.2cm}@{}}\toprule
+Item & Pedido & O que foi entregue\\\midrule
+Planta & Reduzir por degrau (tipos C e S) e comparar com a forma completa (Bode, margens, degrau) & FOPDT de $V_{c1},V_{c2},V_{c3}$; Bode e margens por Routh/bissecção; conclusão sobre prejuízo\\
+1.1 & PID por Dahlin (Tab. 7-4.1) & $\tau_c=40$ s; $k_p=3{,}523$, $k_i=0{,}03872$, $k_d=39{,}16$\\
+1.2 & Rastreamento de VP (\emph{VP-tracking}) & Na troca manual$\to$automático o PLC faz SP=VP e ajusta a integral para não haver salto\\
+1.3 & Anti-windup & Ensaio com saturação, com e sem STOP\_INTGR\\
+2.1 & PID2GL, $\alpha$ pelo TCC da Juliana Dalmaso & $\tau_c=20$ s; $k_p=5{,}057$, $k_i=0{,}0558$, $k_d=56{,}21$; $\alpha_{TCC}=0{,}64\Rightarrow\alpha_{PLC}=0{,}36$\\
+2.2 & Perturbação $R_p\approx$ 50\% da válvula & $R_p$ em paralelo com $R_4$; calculado 133,6 k$\Omega$, usado 37,5 k$\Omega$\\
+3.1 & IAE (seção 7-2.3) & ponto fixo: $k_p=7{,}222$, $k_i=0{,}06449$, $k_d=71{,}63$\\
+4.1 & Ziegler--Nichols (Tab. 7-1.1) & $k_{cu}=38{,}97$, $T_u=68{,}85$ s; $k_p=28{,}654$, $k_i=0{,}6659$, $k_d=197{,}3$\\
+4.2 & I\_PD & mesmos ganhos, $\alpha=0$ (derivada e proporcional só na VP)\\\bottomrule
+\end{tabular}
+
+\section{Planta: modelo completo, redução e margens}
+\subsection{Por que reduzir}
+O modelo completo (3ª ordem, 3 saídas) é exato, mas as tabelas de sintonia (Dahlin, IAE, Z--N) usam um modelo de 1ª ordem com atraso (FOPDT) $\;G(s)=Ke^{-\theta s}/(\tau s+1)$. Por isso se identifica $K$, $\tau$ e $\theta$ por ensaio ao degrau.
+
+\subsection{Teste ao degrau e métodos}
+Degrau de $-20\%$ na SO (70\%$\to$50\%). $K=\Delta y/\Delta u$.
+\begin{itemize}[nosep]
+\item \textbf{Smith / tipo C:} $\tau=1{,}5\,(t_{63,2}-t_{28,3})$ e $\theta=t_{63,2}-\tau$ (quando $\theta<0$ adota-se $\theta=0$ e $\tau=t_{63,2}$, como em $V_{c1}$).
+\item \textbf{Tipo S (Sundaresan):} usa os instantes de 35,3\% e 85,3\%: $\tau=\tfrac23(t_{85,3}-t_{35,3})$, $\theta=1{,}3t_{35,3}-0{,}29t_{85,3}$.
+\item \textbf{Tangente:} pior ajuste (RMS 3,6/3,5/6,7), por isso descartada.
+\end{itemize}
+Resultado adotado (Smith/C): $V_{c1}$: $K=0{,}867$, $\tau=23{,}3$ s, $\theta=0$; $V_{c2}$: $0{,}586$, $68{,}9$ s, $9{,}4$ s; $V_{c3}$: $0{,}392$, $78{,}0$ s, $25{,}9$ s.
+Erro RMS contra o experimento (completo/Smith): 0,73/2,87 ($V_{c1}$); 1,48/0,71 ($V_{c2}$); 1,75/1,12 ($V_{c3}$).
+
+\subsection{Margens (o ``prejuízo'' do professor)}
+\begin{itemize}[nosep]
+\item Margem de fase com a malha PI\_D: completo $\times$ reduzido muito próximos (diferença $\le 6^\circ$ para $K_c\le5$; chega a $\sim 20^\circ$ só em $K_c=10$ em $V_{c3}$).
+\item Margem de ganho: o FOPDT \emph{subestima} $K_{cu}$ ($V_{c3}$: 13,7 contra 38,97 do completo), isto é, é conservador (cerca de 65\% menor).
+\item Conclusão: a redução serve para sintonia de $K_p,T_i,T_d$ (Dahlin, IAE), mas para Z--N \textbf{usa-se o $K_{cu}$ da planta completa} (Routh), senão o ganho sai pequeno demais.
+\end{itemize}
+\Q{Por que o completo de $V_{c1}$ e $V_{c2}$ não tem $K_{cu}$ finito?} Porque a fase de $V_{c1}$ e $V_{c2}$ (zeros e menos polos que $V_{c3}$) não chega a $-180^\circ$; só $V_{c3}$ (3 polos, sem zeros) cruza $-180^\circ$ e permite achar $K_{cu}$ por Routh.
+
+\subsection{Lista 2: verificação}
+Foram recalculados todos os números da Lista 2 (alfas, betas, $\tau$s, $D(s)=11416{,}68s^3+1978{,}65s^2+95{,}0708s+1$, ganhos 0,86920/0,59096/0,39715, polos $-0{,}014560/-0{,}062505/-0{,}096248$ (constantes de tempo 68,68/16,00/10,39 s), zeros de $V_{c1}$, matriz de estados, tempos a 63\% e o caso $R_2=0$). \textbf{Tudo confere}, só diferenças de arredondamento. Na prova entra apenas o comparativo completo $\times$ reduzido.
+
+\section{Controlador do PLC}
+PI\_D \emph{paralelo}: $u=k_p\,(\beta\,SP-VP)\;+\;k_i\!\int (SP-VP)\,dt\;-\;k_d\,\dot{VP}$ (a derivada só na VP). Com $\alpha$ (2GL): $P=k_p(\,(1-\alpha)SP-VP)$, i.e. $\alpha_{PLC}=1-\alpha_{TCC}$ (o TCC define o peso do SP no proporcional de outro jeito). Série $\to$ ideal: $K_p=K_c(1+T_d/T_i)$ etc. para converter as tabelas.
+Limites da saída 10--100\%; AD com LSB de 0,098\%.
+
+\textbf{Ruído:} a derivada original (4 pontos, sem filtro) amplificava o ruído do AD (SO ruidosa na Q1). Foi acrescentado um filtro passa-baixa de 2ª ordem na derivada, $s/(T_f s+1)^2$ com $T_f=1$ s, usado nas Questões 2--4. O professor já conhece o problema; basta citar.
+
+\section{Questão 1}
+\subsection*{1.1 Dahlin}
+\textbf{Ideia:} escolher a malha fechada desejada $G_{mf}=e^{-\theta s}/(\tau_c s+1)$ e isolar o controlador. Para planta de 1ª ordem resulta PI; com 2ª ordem (Tab. 7-4.1) resulta PID. $\tau_c$ define a velocidade: $\tau_c=40$ s dá resposta sem sobressinal. Ensaio $\times$ simulação: RMS 0,16\% na VP, $t_{63}$ 79 s contra 76 s.
+\Q{Por que $\tau_c=40$? } Compromisso: menor que isso exigiria SO muito agressiva (saturação), maior deixa lenta; $\tau_c\approx$ metade a um $\tau$ da planta.
+\subsection*{1.2 VP-tracking}
+Em manual, o PLC faz SP=VP e o integrador é inicializado para que a SO ao comutar seja igual à da MAN (transferência sem salto). Ensaio Q12: salto de SO previsto $+29{,}2$ e medido $+30{,}2$ pontos, RMS da VP 0,24\%.
+\Q{Por que sem VP-tracking haveria salto?} Porque o integrador começaria com valor arbitrário e o SP diferente da VP gera degrau no P.
+\subsection*{1.3 Anti-windup}
+Saturando a SO, a integral continua crescendo (windup) e a SO demora a sair da saturação. Com o bloco STOP\_INTGR a integração é congelada enquanto saturado. Q13a (com saturação): sai da saturação em 337 s (ensaio) contra 325 s (sim); a integral acumulada pelo windup teria valor $\approx414$; Q13b (anti-windup acionado) volta em 123 s contra 102 s.
+
+\section{Questão 2}
+\subsection*{2.1 PID2GL}
+O 2GL (dois graus de liberdade) separa rejeição de perturbação de rastreamento de SP: o parâmetro $\alpha$ pondera o SP no proporcional. $\alpha_{TCC}$ foi obtido do TCC da Juliana Dalmaso varrendo $\alpha$ e minimizando o erro contra a malha desejada (mínimo em 0,64, RMS 0,31\%). Com $\alpha_{PLC}=0{,}36$: ensaio $\times$ sim RMS 0,04\%; sem $\alpha$ ($=1$) a SO saturaria.
+\subsection*{2.2 Perturbação $R_p$}
+$R_p$ em paralelo com $R_4$ para ``abrir válvula'' a 50\%: $G_p=1/R_4\to 1/R_4+1/R_p$. Calculado $R_p=133{,}6$ k$\Omega$ ($=2R_4$, ganho de $V_{c3}$ cai de 0,3971 para 0,3052). Na bancada foi usado 37,5 k$\Omega$ (valor medido), e a perturbação foi ligada em $t=257$ s. A variação na VP foi pequena (queda 0,20 contra 0,16 simulado), mas o professor aceitou. A SO subiu de 30,0 para 31,4. Em 2.1/2.2 e 3.1 a VP medida foi $V_{c1}$ (lida pela entrada A0).
+\Q{Por que o efeito é pequeno?} Porque $R_p$ em paralelo a $R_4$, que já é o maior resistor e está no final, afeta pouco o ganho; seria maior com $R_p$ menor.
+
+\section{Questão 3 -- IAE}
+Sintonia que minimiza $\int|e|\,dt$ para o FOPDT (seção 7-2.3, ponto fixo): $k_p=7{,}222$, $k_i=0{,}06449$, $k_d=71{,}63$ ($T_i=111{,}98$ s, $T_d=9{,}92$ s), com $\alpha=1$. Mais agressivo que Dahlin; no modelo completo o sobressinal é 2,8\% contra 8,7\% no FOPDT, pois a planta real tem mais atraso/filtragem. Ensaio: RMS 0,06\%; $t_{63}=15$ s; acomodação 157 s contra 117 s sim.
+
+\section{Questão 4}
+\subsection*{4.1 Ziegler--Nichols em malha fechada}
+Com a planta completa acha-se $K_{cu}$ (Routh: $K_{cu}=38{,}97$, $\omega_u=0{,}09125$ rad/s, $T_u=68{,}85$ s). Aplicando a Tabela 7-1.1 (PID) obtêm-se $k_p=28{,}654$ ($\approx0{,}735K_{cu}$), $T_i=43{,}03$ s ($\approx0{,}625T_u$) e $T_d=6{,}885$ s ($=0{,}1T_u$); conferir as razões na tabela do livro antes de apresentar. Razão de decaimento 1/4 esperada; medida 0,11/0,20 (ensaio) e 0,13/0,24 (sim); sobressinal grande (33--34\% e 59--61\%) é característico de Z--N.
+\subsection*{4.2 I\_PD}
+Mesmos ganhos, mas $\alpha=0$: P e D atuam só na VP, a integral sobre o erro. O degrau de SP não produz chute: salto de SO $+2{,}5$ contra $+57$ que o PI\_D daria; sobressinal cai de ~60\% para 2,5\% (sim: 63,5\%$\to$1,2\%), ao custo de resposta mais lenta (46 s contra 21 s).
+\Q{Por que I\_PD melhora o sobressinal?} O zero do SP (da ação P e D) é eliminado; resta só o integrador no caminho do SP.
+
+\section{Perguntas gerais e respostas curtas}
+\begin{itemize}
+\item \textbf{Por que ensaio e simulação diferem?} AD de 10 bits, ruído, tolerância dos componentes (R, C), PWM filtrado e planta não exatamente igual ao modelo; os erros RMS ficaram abaixo de $\sim$0,7\% (maior em Q13b).
+\item \textbf{O que é o SC (sinal de controle)?} A SO em \%; no gráfico é mostrada como mediana de 15 s para limpar o ruído.
+\item \textbf{Por que VP é $V_{c1}$ nas Q2--Q3?} Nesses ensaios a VP (entrada A0) foi lida em $V_{c1}$ e as simulações usam a mesma saída, então ensaio e simulação são comparáveis. Como o ganho dos controladores foi projetado para $V_{c3}$, a resposta de $V_{c1}$ é mais rápida que a de projeto.
+\item \textbf{Há prejuízo na redução?} Na fase pouco ($\le6^\circ$); no ganho, é conservadora. Não prejudica Dahlin/IAE; para Z--N usar o completo.
+\item \textbf{Como foi tratado o ruído?} Filtro $s/(T_fs+1)^2$, $T_f=1$ s na derivada.
+\item \textbf{Como rodar tudo?} \texttt{cd codigos; octave executa\_tudo.m} (gera \texttt{resultados.txt} e as figuras).
+\end{itemize}
+
+\section{Limitações a declarar (honestidade)}
+\begin{itemize}[nosep]
+\item O CSV bruto do degrau (1440 amostras) não estava disponível: \texttt{p0\_reducao\_degrau.m} usa os tempos tabelados do teste.
+\item $R_p$ usado (37,5 k$\Omega$) $\ne$ calculado (133,6 k$\Omega$).
+\item Q2/Q3 leem $V_{c1}$ como VP; o efeito de $R_p$ na VP foi pequeno.
+\end{itemize}
+\end{document}

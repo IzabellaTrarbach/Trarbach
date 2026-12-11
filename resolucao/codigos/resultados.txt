@@ -1,0 +1,161 @@
+################ p0_modelo_completo ################
+alfa1 0.68023  beta1 0.31977  tau1 14.1720 s
+alfa2 0.41058  beta2 0.58942  tau2 18.1967 s
+alfa3 0.67203              tau3 20.9224 s
+
+P(s): p3 = 5395.53  p2 = 935.113  p1 = 44.9305  p0 = 0.47260
+D(s) = 11416.68 s^3 + 1978.65 s^2 + 95.0708 s + 1
+
+Vc3/Vin = 0.39715 / D(s)
+Vc2/Vin = 0.59096 (20.9224 s + 1) / D(s)
+Vc1/Vin = 0.86920 (630.443 s^2 + 64.7785 s + 1) / D(s)
+
+Polos: [-0.09625 -0.0625 -0.01456]  ->  constantes de tempo 68.682, 15.999, 10.390 s
+Zeros de Vc1: [-0.08383 -0.01892] -> 11.929 e 52.849 s
+
+Ganhos pelo divisor resistivo: K1 = 0.86920  K2 = 0.59096  K3 = 0.39715
+Pela matriz de estados: K1 = 0.86920  K2 = 0.59096  K3 = 0.39715
+Autovalores de A: [-0.09625 -0.0625 -0.01456] (iguais aos polos)
+################ p0_reducao_degrau ################
+Ganhos: K1 = 0.8672  K2 = 0.5861  K3 = 0.3918   (teoricos 0,8692  0,5910  0,3971)
+
+--- Vc1/Vin ---
+  tipo C   : tau = 23.31 s   t0 = 0
+  Smith    : tau = 1,5 (23.31 - 7.16) = 24.22 s   t0 = 23.31 - 24.22 = -0.91 s
+  Sundares.: tau = 32.88 s   t0 = -4.83 s
+
+--- Vc2/Vin ---
+  tipo C   : tau = 78.26 s   t0 = 0
+  Smith    : tau = 1,5 (78.26 - 32.34) = 68.88 s   t0 = 78.26 - 68.88 = 9.38 s
+  Sundares.: tau = 72.15 s   t0 = 8.28 s
+
+--- Vc3/Vin ---
+  tipo C   : tau = 103.95 s   t0 = 0
+  Smith    : tau = 1,5 (103.95 - 51.93) = 78.03 s   t0 = 103.95 - 78.03 = 25.92 s
+  Sundares.: tau = 75.81 s   t0 = 28.34 s
+
+FTs reduzidas adotadas:
+  Vc1/Vin = 0.8672 exp(-0.00 s) / (23.31 s + 1)
+  Vc2/Vin = 0.5861 exp(-9.38 s) / (68.88 s + 1)
+  Vc3/Vin = 0.3918 exp(-25.92 s) / (78.03 s + 1)
+################ p0_bode_margens ################
+
+Ganho critico Kcu (fase = -180 graus) e margem de fase com controle proporcional Kc
+Vc1/Vin completa: Kcu =    Inf (w180 = NaN rad/s)  PM(Kc=3) = 118.7  PM(Kc=5) = 107.0  PM(Kc=10) = 98.4
+Vc1/Vin reduzida: Kcu =    Inf (w180 = NaN rad/s)  PM(Kc=3) = 112.6  PM(Kc=5) = 103.3  PM(Kc=10) = 96.6
+Vc2/Vin completa: Kcu =    Inf (w180 = NaN rad/s)  PM(Kc=3) = 116.4  PM(Kc=5) = 93.7  PM(Kc=10) = 68.5
+Vc2/Vin reduzida: Kcu =  20.78 (w180 = 0.1762 rad/s)  PM(Kc=3) = 113.4  PM(Kc=5) = 88.5  PM(Kc=10) = 54.8
+Vc3/Vin completa: Kcu =  38.98 (w180 = 0.0913 rad/s)  PM(Kc=3) = 134.9  PM(Kc=5) = 90.7  PM(Kc=10) = 52.1
+Vc3/Vin reduzida: Kcu =  13.75 (w180 = 0.0678 rad/s)  PM(Kc=3) = 136.5  PM(Kc=5) = 88.6  PM(Kc=10) = 32.7
+Vc1/Vin: erro RMS entre as respostas = 2.96 % do degrau, erro maximo 6.22 %
+Vc2/Vin: erro RMS entre as respostas = 1.67 % do degrau, erro maximo 5.57 %
+Vc3/Vin: erro RMS entre as respostas = 2.84 % do degrau, erro maximo 9.12 %
+
+Routh, Vc3 completa: Kcu = 38.97   wu = 0.09125 rad/s   Tu = 68.85 s
+################ q11 ################
+Kc' = 3.021  tauI' = 78.03  tauD' = 12.96
+Kp = 3.523  Ti = 90.99 s  Td = 11.11 s  ->  Ki = 0.03872  Kd = 39.15
+
+FOPDT   : sobressinal 0.7 % | t63 68 s | acomodacao 169 s | pico SC 96.3 % | SC final 76.6 %
+completa: sobressinal 0.0 % | t63 70 s | acomodacao 172 s | pico SC 87.9 % | SC final 75.5 %
+
+ENSAIO x SIMULACAO (degrau em t = 49 s):
+  salto do SC no degrau: previsto Kp*dSP = 36.9   medido 37.8
+  sobressinal: ensaio 1.5 % | simulacao 0.4 %      t63: ensaio 79 s | simulacao 76 s
+  erro da VP: RMS 0.16 %  maximo 0.39 %      erro do SC (medianas de 15 s): RMS 1.9 %
+################ q12 ################
+Na transferencia: SP = 16.00 %  VP = 7.71 %  SP - VP = 8.29
+Salto previsto do SC = Kp*(SP - VP) = 3.523 * 8.29 = 29.2 pontos  (SC logo depois = 49.2 %)
+Salto medido (mediana do SO de 3 a 20 s depois, menos o SO manual de 20 %) = 30.2 pontos
+Erro da VP: RMS 0.24 %  maximo 0.53 %    VP maxima: ensaio 16.30  simulacao 16.04
+SC (mediana 15 s) logo depois da transferencia: ensaio 50.2 %  simulacao 50.9 %
+
+
+Com tracking (Q11): SP - VP = -0.10 ; SO antes 50.0 % e depois 49.6 % (sem salto)
+################ q13 ################
+
+=== Q13a (sem anti-windup): SP -> 55 % em t = 3 s, SP -> 20 % em t = 452 s ===
+ENSAIO    : SC sai da saturacao 337 s apos a queda do SP | VP cai 0,5 ponto 342 s apos | VP em 20 +- 1 apos 700 s
+SIMULACAO : SC sai da saturacao 325 s apos a queda do SP | VP cai 0,5 ponto 351 s apos | VP em 20 +- 1 apos 680 s
+Erro da VP (simulacao x ensaio): RMS 0.45 %  maximo 1.29 %
+
+Windup: I = 20 + Ki*soma(e) = 414 pontos ; no instante da queda e = -19.2, Kp*e = -68
+Sai da saturacao quando I < 100 - Kp*e = 168 -> precisa descer 246 pontos a Ki*|e| = 0.74 ponto/s -> 330 s
+
+=== Q13b (com anti-windup): SP -> 55 % em t = 29 s, SP -> 20 % em t = 530 s ===
+ENSAIO    : SC sai da saturacao   0 s apos a queda do SP | VP cai 0,5 ponto  13 s apos | VP em 20 +- 1 apos 123 s
+SIMULACAO : SC sai da saturacao   0 s apos a queda do SP | VP cai 0,5 ponto  13 s apos | VP em 20 +- 1 apos 102 s
+Erro da VP (simulacao x ensaio): RMS 0.70 %  maximo 1.65 %
+################ q21 ################
+regulatoria (tc = 20.00): Kc' = 4.337  Kp = 5.057  Ti = 90.99  Td = 11.11  Ki = 0.05558  Kd = 56.21
+servo       (tc = 78.03): Kc' = 1.916  Kp = 2.234  Ti = 90.99  Td = 11.11  Ki = 0.02455  Kd = 24.83
+
+Melhor alfa (TCC) = 0.64  com erro RMS 0.31 % do degrau
+alfa = 0,40: 6.32 %   alfa = 0,70: 1.59 %   alfa = 0,99: 9.18 %
+No programa do PLC: alfa = 1 - 0.64 = 0.36
+
+servo      : sobressinal 0.0 % | t63 104 s | pico do SC 79.7 % | SC final 76.6 %
+regulatorio: sobressinal 0.0 % | t63 61 s | pico do SC 100.0 % | SC final 76.6 %
+2GL        : sobressinal 0.0 % | t63 105 s | pico do SC 83.6 % | SC final 76.6 %
+
+Simulacao PLC com alfa = 0.36: sobressinal 0.0 % | t63 76 s | acomodacao 342 s | pico SC 69.8 % | SC final 62.6 %
+Ensaio (alfa = 0.36): sobressinal 0.0 % | t63 75 s | acomodacao 355 s | pico SO 63.3 % | SO final 62.3 %
+Erro da VP: RMS 0.04 %  maximo 0.21 % | erro do SC (medianas): RMS 0.21 %
+Salto previsto do SC = Kp*alfa*dSP = 5.057*0.36*10.0 = 18.2 pontos
+
+Simulacao PLC com alfa = 1.00: sobressinal 0.0 % | t63 17 s | acomodacao 120 s | pico SC 100.0 % | SC final 62.6 %
+################ q22 ################
+G4 = 14.97 uS ; Gp = 0,5*G4 = 7.49 uS ; Rp = 1/Gp = 133.6 kohm
+Ganho de Vc3: sem Rp 0.3971 ; com Rp 0.3052 (razao 0.768)
+Simulacao 2GL: queda maxima da VP 2.59 pontos em 36 s ; volta a +-1 ponto do SP em 135 s ; SC 62.8 -> 81.9 %
+
+
+ENSAIO x SIMULACAO (Rp = 37.5 kohm em t = 257 s)
+  queda maxima da VP: ensaio 0.20 ponto | simulacao 0.16 ponto
+  SO antes -> depois: ensaio 30.0 -> 31.4 % | simulacao 30.0 -> 31.4 %
+  VP1 (no 2): ensaio 17.37 -> 14.05 %
+  erro da VP: RMS 0.08 % | erro do SC (medianas): RMS 0.20 %
+  modelo em regime: no 2 17.7 -> 14.2 % | no 3 11.9 -> 6.0 %
+################ q31 ################
+r = t0/tau = 0.3322 ; ln r = -1.1021
+Ponto fixo (7-2.3): r^-0,869 = 2.6057 ; Kp = 7.2226 ; Ti = 111.98 s ; Td = 9.92 s
+                    Ki = 0.06450 ; Kd = 71.63
+Disturbio (7-2.2) : Kp = 10.11 ; Ti = 38.93 s ; Td = 10.74 s ; Ki = 0.2596 ; Kd = 108.6
+
+IAE FOPDT    : sobressinal 8.7 % | t63 44 s | acomodacao 118 s | pico SC 95.5 % | SC final 63.8 %
+IAE completa  : sobressinal 2.8 % | t63 45 s | acomodacao 111 s | pico SC 87.3 % | SC final 62.9 %
+Dahlin compl. : sobressinal 0.0 % | t63 70 s | acomodacao 172 s | pico SC 69.1 % | SC final 62.9 %
+
+ENSAIO x SIMULACAO (degrau 44.1 -> 50.1 em t = 45 s)
+  sobressinal: ensaio 0.0 % | simulacao 0.0 %   t63: 15 | 15 s   acomodacao: 157 | 117 s
+  pico do SO: ensaio 93.1 | simulacao 95.1   SO final: 57.8 | 58.0   desvio do SO no fim: 0.19 | 0.13
+  salto previsto Kp*dSP = 7.222*6.0 = 43.3 pontos
+  erro da VP: RMS 0.06 %  maximo 1.07 % | erro do SC (medianas): RMS 0.30 %
+################ q41 ################
+Routh: a2*a1 = a3*(1 + Kcu*K3)  ->  Kcu = (1978.65*95.0708/11416.68 - 1)/0.39715 = 38.97
+       wu = sqrt(a1/a3) = 0.09125 rad/s  ->  Tu = 2*pi/wu = 68.85 s
+Kc' = 22.92  tauI' = 34.43  tauD' = 8.607
+Kp = 28.654  Ti = 43.03 s  Td = 6.885 s  ->  Ki = 0.6659  Kd = 197.3
+
+Planta completa: sobressinal 63.5 % | t63 21 s | acomodacao 240 s | pico SC 85.5 %
+Razao de decaimento = 0.327 / 1.271 = 0.26 (projeto: 1/4)
+FOPDT com o mesmo PID: VP diverge (malha instavel) (Kcu da FOPDT = 13,8 < Kp = 28.7)
+
+
+ENSAIO x SIMULACAO
+  degrau 3.9 -> 10: ensaio     sobressinal  33 % | t63 30 s | razao de decaimento 0.11
+  degrau 3.9 -> 10: simulacao  sobressinal  34 % | t63 29 s | razao de decaimento 0.13
+  degrau 10.0 -> 11: ensaio     sobressinal  61 % | t63 20 s | razao de decaimento 0.20
+  degrau 10.0 -> 11: simulacao  sobressinal  59 % | t63 21 s | razao de decaimento 0.24
+  erro da VP: RMS 0.07 %  maximo 0.28 % | erro do SC (medianas): RMS 1.38 % | SO final: ensaio 28.1 simulacao 28.2
+################ q42 ################
+
+PI_D: sobressinal 63.5 % | t63 21 s | acomodacao 240 s | SC logo apos o degrau 82.6 % (antes 25.2 %) | SC max 85.5 %
+I_PD: sobressinal 1.2 % | t63 46 s | acomodacao 182 s | SC logo apos o degrau 25.3 % (antes 25.2 %) | SC max 43.0 %
+Salto de SC previsto no PI_D = Kp*dSP = 28.654*2 = 57.3 pontos ; no I_PD = 0
+
+ENSAIO x SIMULACAO (degrau 7.8 -> 9.81 em t = 5 s)
+  sobressinal: ensaio 2.5 % (pico bruto 9.96) | simulacao 0.1 %   t63: 44 | 42 s
+  salto do SO nos 3 s apos o degrau: ensaio +2.5 | simulacao +2.3 pontos  (um PI_D daria +57 pontos)
+  SO final: ensaio 25.3 | simulacao 25.2 ; desvio do SO no fim: 1.42 | 0.10
+  erro da VP: RMS 0.07 %  maximo 0.34 % | erro do SC (medianas): RMS 1.29 %

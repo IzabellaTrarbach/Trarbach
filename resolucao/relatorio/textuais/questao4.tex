@@ -1,0 +1,129 @@
+\chapter{Questão 4: Ziegler--Nichols e I\_PD}
+\label{chap:q4}
+
+%==============================================================
+\section{Item 4.1: PID de Ziegler--Nichols (Tabela 7-1.1)}\label{it41}
+\subsection{Teoria e contas}
+\textbf{Enunciado:} sintonizar o PID pelo método da Tabela 7-1.1 e verificar o sucesso confrontando simulação e experimento.
+
+A Tabela 7-1.1 usa o \textbf{ganho final} $K_{cu}$ e o \textbf{período final} $T_u$, obtidos com controle só proporcional: aumenta-se $K_c$ até a VP oscilar com amplitude constante. Para o PID (forma real/série), com razão de decaimento 1/4:
+\[
+K_c'=\frac{K_{cu}}{1{,}7},\qquad\tau_I'=\frac{T_u}{2},\qquad\tau_D'=\frac{T_u}{8}.
+\]
+\textbf{$K_{cu}$ e $T_u$.} Pelo que foi visto no Capítulo~\ref{chap:planta}, devem ser os da planta completa (a reduzida dá $K_{cu}=13{,}7$, errado). Pelo critério de Routh em $\Vc3$ completa (conta na Seção 2.6): $K_{cu}=38{,}97$, $\omega_u=0{,}09125$ rad/s, $T_u=68{,}85$ s. Na bancada o teste de ganho final fica limitado pela saturação do SC, por isso usei os valores teóricos, confirmados pela simulação (oscilação sustentada com $K_c=K_{cu}$).
+
+\textbf{Contas:}
+\begin{align*}
+K_c'&=\frac{38{,}97}{1{,}7}=22{,}92,\quad\tau_I'=\frac{68{,}85}{2}=34{,}43\ \text{s},\quad\tau_D'=\frac{68{,}85}{8}=8{,}607\ \text{s},\\
+K_p&=22{,}92\Big(1+\frac{8{,}607}{34{,}43}\Big)=22{,}92\cdot1{,}25=28{,}65,\\
+T_i&=34{,}43+8{,}607=43{,}03\ \text{s},\qquad T_d=\frac{34{,}43\cdot8{,}607}{43{,}03}=6{,}885\ \text{s},\\
+K_i&=\frac{28{,}65}{43{,}03}=0{,}6659,\qquad K_d=28{,}65\cdot6{,}885=197{,}3 .
+\end{align*}
+(Como $\tau_D'/\tau_I'=1/4$ sempre, vale $K_p=0{,}735K_{cu}$, $T_i=\frac58T_u$ e $T_d=\frac1{10}T_u$.) Programado no PLC: \texttt{kp = 28.654; ki = 0.6659; kd = 197.3; alfa = 1}.
+
+\subsection{Simulação}
+Degrau de SP de 10 para 12\,\% em $t=50$ s (pequeno, porque o ganho alto saturaria o SC em degraus maiores).
+\begin{figure}[H]
+\caption{Item 4.1, simulação. Esquerda: VP com a planta completa (preto) e com a reduzida (vermelho tracejado, instável). Direita: SC com a planta completa.}
+\label{fig:q41_sim}
+\centering
+\includegraphics[width=.98\textwidth]{figuras/q41_sim.png}
+\legend{elaborado pela autora (\texttt{q41.m})}
+\end{figure}
+Com a planta completa: sobressinal de $63{,}5\,\%$, $t_{63}=21$ s, acomodação de 240 s e pico de SC de 85,5\,\%. A \textbf{razão de decaimento} (segundo excesso sobre o primeiro) é $0{,}327/1{,}271=0{,}26\approx1/4$, que é o critério de projeto do método. Com a planta \emph{reduzida} o mesmo PID é instável (a VP oscila e só é limitada pela saturação do SC), porque $K_p=28{,}7$ é maior que o $K_{cu}$ da reduzida (13,7). Isso confirma que o Ziegler--Nichols precisa do $K_{cu}$ da planta real.
+
+\subsection{Experimento (Q41)}
+\textbf{O que foi feito.} A VP lida foi $\Vc3$. A malha foi fechada em $VP\approx3{,}9\,\%$ e o registro tem dois degraus de SP: $3{,}9\to10\,\%$ em $t=60$ s (grande: o SC satura em 100\,\% por cerca de 21 s) e $10\to11\,\%$ em $t=403$ s (o degrau pequeno, equivalente ao da simulação).
+\begin{figure}[H]
+\caption{Registro do ScadaBR do ensaio Q41.}
+\label{fig:scada_q41}
+\centering
+\includegraphics[width=.95\textwidth]{scada/Q41_cons.png}
+\legend{ScadaBR}
+\end{figure}
+\begin{figure}[H]
+\caption{Q41 (item 4.1): VP e sinal de controle, ensaio $\times$ simulação do PLC.}
+\label{fig:q41_ensaio}
+\centering
+\includegraphics[width=.98\textwidth]{figuras/q41_ensaio.png}
+\legend{elaborado pela autora (\texttt{q41.m})}
+\end{figure}
+\begin{center}\small
+\begin{tabular}{lcccc}\toprule & \multicolumn{2}{c}{Degrau $3{,}9\to10\,\%$} & \multicolumn{2}{c}{Degrau $10\to11\,\%$}\\
+ & Ensaio & Simulação & Ensaio & Simulação\\\midrule
+Sobressinal & 33\,\% & 34\,\% & 61\,\% & 59\,\%\\
+$t_{63,2}$ & 30 s & 29 s & 20 s & 21 s\\
+Razão de decaimento & 0,11 & 0,13 & 0,20 & 0,24\\\bottomrule
+\end{tabular}\end{center}
+Erro da VP: RMS 0,07\,\% (máximo 0,28\,\%); erro do SC (medianas): RMS 1,4\,\%; SO final 28,1\,\% (ensaio) e 28,2\,\% (simulação).
+
+\subsection{Conclusão do item 4.1}
+O PID de Ziegler--Nichols produziu o comportamento previsto: sobressinal alto (61\,\%), característico do método, e razão de decaimento próxima de 1/4 (0,20 no ensaio, 0,24 na simulação e 0,26 na previsão de projeto). A simulação reproduziu a VP com erro RMS de 0,07\,\% e o SC com 1,4\,\%. No degrau grande o SC satura e o anti reset windup evita o acúmulo da integral, por isso o sobressinal (33\,\%) é menor que no degrau pequeno, e a simulação reproduz isso. \textbf{A sintonia foi bem-sucedida.}
+
+%==============================================================
+\section{Item 4.2: I\_PD com a sintonia do item 4.1}\label{it42}
+\subsection{Teoria}
+\textbf{Enunciado:} aproveitar a sintonia do PID para realizar um I\_PD e explicar o que acontece.
+
+No I\_PD só o integrador atua sobre o erro; o proporcional e o derivativo atuam sobre a VP:
+\[
+U=\frac{K_i}{s}\,(R-Y)-\big(K_p+D(s)\big)Y .
+\]
+Isolando $Y=GU$, $\ \dfrac{Y}{R}=\dfrac{\frac{K_i}{s}G}{1+(PI+D)G}$, com $PI=K_p+K_i/s$. Comparando com o PI\_D, $\dfrac{Y}{R}=\dfrac{PI\,G}{1+(PI+D)G}$:
+\begin{itemize}
+\item o \textbf{denominador é o mesmo}: mesmos polos, mesma estabilidade e mesma resposta a distúrbio;
+\item o \textbf{numerador muda} de $(K_ps+K_i)/s$ para $K_i/s$: o zero do PI desaparece. É esse zero que causa o salto proporcional $K_p\Delta SP$ e boa parte do sobressinal;
+\item o salto do SC no degrau de SP passa a ser \textbf{zero} (o SC só cresce pela integral).
+\end{itemize}
+No programa, o I\_PD é obtido com $\mathtt{alfa}=0$: a \texttt{FF2GL} subtrai $K_p\Delta SP$ do SC e cancela o proporcional sobre o SP. Parâmetros: \texttt{kp = 28.654; ki = 0.6659; kd = 197.3; alfa = 0}.
+
+\subsection{Simulação}
+Degrau de 10 para 12\,\% em $t=50$ s, planta completa, comparando PI\_D ($b=1$) e I\_PD ($b=0$).
+\begin{figure}[H]
+\caption{Item 4.2, simulação: PI\_D (preto) e I\_PD (vermelho) com a sintonia de Ziegler--Nichols.}
+\label{fig:q42_sim}
+\centering
+\includegraphics[width=.98\textwidth]{figuras/q42_sim.png}
+\legend{elaborado pela autora (\texttt{q42.m})}
+\end{figure}
+\begin{center}\small
+\begin{tabular}{lccccc}\toprule & sobressinal & $t_{63,2}$ & acomodação & salto do SC & SC máximo\\\midrule
+PI\_D & 63,5\,\% & 21 s & 240 s & $+57{,}3$ ($K_p\Delta SP$) & 85,5\,\%\\
+I\_PD & 1,2\,\% & 46 s & 182 s & 0 & 43,0\,\%\\\bottomrule
+\end{tabular}\end{center}
+
+\subsection{Experimento (Q42)}
+\textbf{O que foi feito.} Malha fechada com $\mathtt{alfa}=0$ em $VP\approx7{,}8\,\%$; em seguida o SP foi para $9{,}81\,\%$ (degrau de 2,0 pontos).
+\begin{figure}[H]
+\caption{Registro do ScadaBR do ensaio Q42.}
+\label{fig:scada_q42}
+\centering
+\includegraphics[width=.95\textwidth]{scada/Q42_cons.png}
+\legend{ScadaBR}
+\end{figure}
+\begin{figure}[H]
+\caption{Q42 (item 4.2, I\_PD): VP e sinal de controle, ensaio $\times$ simulação do PLC.}
+\label{fig:q42_ensaio}
+\centering
+\includegraphics[width=.98\textwidth]{figuras/q42_ensaio.png}
+\legend{elaborado pela autora (\texttt{q42.m})}
+\end{figure}
+\begin{center}\small
+\begin{tabular}{lcc}\toprule & Ensaio & Simulação do PLC\\\midrule
+Sobressinal (pico bruto $9{,}96\,\%$) & 2,5\,\% & 0,1\,\%\\
+$t_{63,2}$ & 44 s & 42 s\\
+Salto do SO nos 3 s após o degrau (um PI\_D daria $+57$) & $+2{,}5$ pontos & $+2{,}3$ pontos\\
+SO final & 25,3\,\% & 25,2\,\%\\
+Erro da VP: RMS (máximo) & \multicolumn{2}{c}{0,07\,\% (0,34\,\%)}\\
+Erro do SC (medianas): RMS & \multicolumn{2}{c}{1,3\,\%}\\\bottomrule
+\end{tabular}\end{center}
+O sobressinal de 2,5\,\% do ensaio corresponde a 0,15 ponto ($\approx1{,}5$ LSB do AD) acima do SP, ou seja, está na ordem da quantização.
+
+\subsection{Conclusão do item 4.2 (o que acontece)}
+\begin{enumerate}
+\item \textbf{Não há salto no SC:} no I\_PD o SP entra só pela integral, que é contínua; o SC cresce em rampa (+2,5 pontos nos 3 s seguintes, contra os 57 pontos que o PI\_D daria com o mesmo $K_p$).
+\item \textbf{Praticamente não há sobressinal} (2,5\,\% no ensaio, no nível do ruído do AD, contra 61\,\% do PI\_D no item 4.1): o zero do PI, causa do sobressinal, foi eliminado.
+\item \textbf{A resposta fica mais lenta:} $t_{63}=44$ s contra 20--21 s do PI\_D; é o preço da suavidade.
+\item \textbf{Mesma estabilidade e mesma rejeição de distúrbio} (mesmo denominador). O I\_PD é preferível quando o atuador não aceita degraus ou quando o SP muda em degraus; é o caso $\mathtt{alfa}=0$ do PID 2GL do item 2.1.
+\end{enumerate}
+Os degraus dos itens 4.1 e 4.2 têm tamanhos e pontos de operação diferentes, por isso a comparação experimental entre eles é qualitativa; com o mesmo degrau, a simulação (tabela acima) mostra a diferença de 63,5\,\% para 1,2\,\% de sobressinal.

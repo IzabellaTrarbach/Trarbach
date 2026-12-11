@@ -1,0 +1,47 @@
+% q11.m - ITEM 1.1: PID por sintese direta (Tabela 7-4.1, Dahlin) para Vc3/Vin, tau_c = 40 s.
+clear; clc;
+K = 0.3918;  tau = 78.03;  t0 = 25.92;                  % FOPDT de Vc3 (p0_reducao_degrau.m)
+tc = 40;                                                % constante de tempo desejada de malha fechada
+
+% ---------- 1) SINTONIA (contas por extenso) ----------
+Kc_s  = tau / (K * (t0 + tc));                          % forma real/serie (Tabela 7-4.1)
+tauI_s = tau;   tauD_s = t0 / 2;
+kp = Kc_s * (1 + tauD_s / tauI_s);                      % conversao para a forma ideal
+Ti = tauI_s + tauD_s;   Td = tauI_s * tauD_s / (tauI_s + tauD_s);
+ki = kp / Ti;   kd = kp * Td;
+printf('Kc'' = %.3f  tauI'' = %.2f  tauD'' = %.2f\n', Kc_s, tauI_s, tauD_s);
+printf('Kp = %.3f  Ti = %.2f s  Td = %.2f s  ->  Ki = %.5f  Kd = %.2f\n', kp, Ti, Td, ki, kd);
+
+% ---------- 2) SIMULACAO: degrau de SP 20 -> 30 % em t = 50 s ----------
+SP = [20 * ones(50, 1); 30 * ones(450, 1)];
+c = struct('kp', kp, 'ki', ki, 'kd', kd);
+[t, vpA, scA] = simula_ideal('fopdt', SP, c);
+[~, vpB, scB] = simula_ideal('completa', SP, c);
+figure('visible', 'off', 'Position', [50 50 1100 380]);
+subplot(1, 2, 1); plot(t, vpA, 'r--', t, vpB, 'k', [0 500], [30 30], 'k:'); grid on; xlabel('t [s]'); ylabel('VP [%]'); title('Item 1.1 - VP simulada');
+legend('FOPDT', 'planta completa', 'Location', 'southeast');
+subplot(1, 2, 2); plot(t, scA, 'r--', t, scB, 'k'); grid on; xlabel('t [s]'); ylabel('SC [%]'); title('Sinal de controle simulado');
+print('../relatorio/figuras/q11_sim.png', '-dpng', '-r110'); close;
+for m = 1:2
+  if m == 1, y = vpA; u = scA; rot = 'FOPDT   '; else, y = vpB; u = scB; rot = 'completa'; end
+  [ov, t63, ts] = metricas_degrau(y(1:20:end), 20, 30, 51);
+  printf('%s: sobressinal %.1f %% | t63 %d s | acomodacao %d s | pico SC %.1f %% | SC final %.1f %%\n', rot, ov, t63, ts, max(u), u(end));
+end
+
+% ---------- 3) EXPERIMENTO (Q11.csv) x SIMULACAO FIEL AO PLC ----------
+d = carrega_csv('../dados/Q11.csv');
+i0 = 1606;                                              % amostra em que a malha foi fechada (SO manual = 50 %)
+SO = d.SO(i0:end);  SPe = d.SP(i0:end);  VP = d.VP(i0:end);
+p = struct('kp', kp, 'ki', ki, 'kd', kd, 'alfa', 1, 'deriv', '4pt');   % programa original: derivada sem filtro
+[ts_, sc, ~, vp] = simula_plc(SPe, 50, VP(1), p);
+ix = floor((0:numel(SPe)-1)' / 0.02) + 1;               % reamostra de 20 ms para 1 s
+vp = vp(ix);  sc = sc(ix);  t = (0:numel(SPe)-1)';
+k = find(abs(diff(SPe)) > 0.5, 1) + 1;                  % instante do degrau de SP
+[ov_e, t63_e] = metricas_degrau(movmedian(VP, 9), SPe(1), SPe(end), k);
+[ov_s, t63_s] = metricas_degrau(vp, SPe(1), SPe(end), k);
+printf('\nENSAIO x SIMULACAO (degrau em t = %d s):\n', k - 1);
+printf('  salto do SC no degrau: previsto Kp*dSP = %.1f   medido %.1f\n', kp * (SPe(end) - SPe(1)), median(SO(k+1:k+3)) - median(SO(k-6:k-1)));
+printf('  sobressinal: ensaio %.1f %% | simulacao %.1f %%      t63: ensaio %d s | simulacao %d s\n', ov_e, ov_s, t63_e, t63_s);
+printf('  erro da VP: RMS %.2f %%  maximo %.2f %%      erro do SC (medianas de 15 s): RMS %.1f %%\n', ...
+       sqrt(mean((vp - VP).^2)), max(abs(vp - VP)), sqrt(mean((movmedian(sc, 15) - movmedian(SO, 15)).^2)));
+grafico_malha(t, SPe, VP, vp, SO, sc, 'Item 1.1 - ensaio Q11', 'q11_ensaio');
