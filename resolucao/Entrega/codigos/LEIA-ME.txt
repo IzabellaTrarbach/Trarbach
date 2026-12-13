@@ -1,4 +1,4 @@
-Scripts em Octave (rodar dentro desta pasta: octave NOME.m). Cada um le ../dados/*.csv e grava figuras em ../relatorio/figuras/.
+Scripts em Octave (rodar dentro desta pasta: octave NOME.m). Cada um le ../dados/*.csv e grava figuras em ../figuras/.
 
 p0_modelo_completo.m   FTs completas Vc1,Vc2,Vc3 (Lista 2 / 1a avaliacao)
 p0_reducao_degrau.m    reducao por degrau (tipos C e S) e comparacao com o ensaio

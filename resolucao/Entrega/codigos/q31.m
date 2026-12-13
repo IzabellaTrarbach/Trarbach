@@ -21,7 +21,7 @@ figure('visible', 'off', 'Position', [50 50 1100 380]);
 subplot(1, 2, 1); plot(t, vpA, 'r--', t, vpB, 'k', t, vpD, 'g:'); grid on; xlabel('t [s]'); ylabel('VP [%]'); title('Item 3.1 - VP simulada');
 legend('IAE, FOPDT', 'IAE, completa', 'Dahlin (item 1.1)', 'Location', 'southeast');
 subplot(1, 2, 2); plot(t, scA, 'r--', t, scB, 'k', t, scD, 'g:'); grid on; xlabel('t [s]'); ylabel('SC [%]'); title('Sinal de controle simulado');
-print('../relatorio/figuras/q31_sim.png', '-dpng', '-r110'); close;
+print('../figuras/q31_sim.png', '-dpng', '-r110'); close;
 for m = 1:3
   if m == 1, y = vpA; u = scA; rot = 'IAE FOPDT    '; elseif m == 2, y = vpB; u = scB; rot = 'IAE completa  '; else, y = vpD; u = scD; rot = 'Dahlin compl. '; end
   [ov, t63, ts] = metricas_degrau(y(1:20:end), 20, 25, 51);

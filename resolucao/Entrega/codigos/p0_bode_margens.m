@@ -21,8 +21,8 @@ for j = 1:3
   hold on;  semilogx([w(1) w(end)], [-180 -180], 'b:');  ylim([-540 10]);  xlabel('w [rad/s]');
   if j == 1, ylabel('fase [graus]'); legend('completa', 'reduzida', 'Location', 'southwest'); end
 end
-if ~exist('../relatorio/figuras', 'dir'), mkdir('../relatorio/figuras'); end
-print('../relatorio/figuras/bode.png', '-dpng', '-r110');  close;
+if ~exist('../figuras', 'dir'), mkdir('../figuras'); end
+print('../figuras/bode.png', '-dpng', '-r110');  close;
 % ---- 2) Margens: K < 1, entao a planta sozinha nunca corta 0 dB. Fecho a malha com ganho Kc e comparo ----
 printf('Ganho critico Kcu (fase = -180 graus) e margem de fase com controle proporcional Kc\n');
 for j = 1:3
@@ -53,7 +53,7 @@ for j = 1:3
   if j == 1, legend('completa', 'reduzida', 'pontos do ensaio', 'Location', 'southeast'); end
   printf('%s: erro RMS entre as respostas = %.2f %% do degrau, erro maximo %.2f %%\n', nome{j}, 100*sqrt(mean((yc-yr).^2)), 100*max(abs(yc-yr)));
 end
-print('../relatorio/figuras/degrau_ft.png', '-dpng', '-r110');  close;
+print('../figuras/degrau_ft.png', '-dpng', '-r110');  close;
 % ---- 4) Ganho critico exato da FT completa de Vc3 pelo criterio de Routh ----
 % a3 s^3 + a2 s^2 + a1 s + (1 + Kc K3): a linha s^1 se anula quando a2*a1 = a3*(1 + Kcu*K3)
 Kcu = (D(2)*D(3)/D(1) - 1) / 0.39715;  wu = sqrt(D(3)/D(1));

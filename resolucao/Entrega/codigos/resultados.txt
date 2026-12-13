@@ -105,17 +105,14 @@ Salto previsto do SC = Kp*alfa*dSP = 5.057*0.36*10.0 = 18.2 pontos
 
 Simulacao PLC com alfa = 1.00: sobressinal 0.0 % | t63 17 s | acomodacao 120 s | pico SC 100.0 % | SC final 62.6 %
 ################ q22 ################
-G4 = 14.97 uS ; Gp = 0,5*G4 = 7.49 uS ; Rp = 1/Gp = 133.6 kohm
-Ganho de Vc3: sem Rp 0.3971 ; com Rp 0.3052 (razao 0.768)
-Simulacao 2GL: queda maxima da VP 2.59 pontos em 36 s ; volta a +-1 ponto do SP em 135 s ; SC 62.8 -> 81.9 %
-
+modelo em regime: no 2 17.7 -> 14.2 % | no 3 11.9 -> 6.0 %
 
 ENSAIO x SIMULACAO (Rp = 37.5 kohm em t = 257 s)
   queda maxima da VP: ensaio 0.20 ponto | simulacao 0.16 ponto
   SO antes -> depois: ensaio 30.0 -> 31.4 % | simulacao 30.0 -> 31.4 %
   VP1 (no 2): ensaio 17.37 -> 14.05 %
   erro da VP: RMS 0.08 % | erro do SC (medianas): RMS 0.20 %
-  modelo em regime: no 2 17.7 -> 14.2 % | no 3 11.9 -> 6.0 %
+
 ################ q31 ################
 r = t0/tau = 0.3322 ; ln r = -1.1021
 Ponto fixo (7-2.3): r^-0,869 = 2.6057 ; Kp = 7.2226 ; Ti = 111.98 s ; Td = 9.92 s

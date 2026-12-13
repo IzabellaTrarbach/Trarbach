@@ -38,7 +38,7 @@ Degrau de SP de 20 para 30\,\% em $t=50$ s, partindo do regime ($SC_0=20/K$). O 
 \caption{Item 1.1, simulação de projeto: VP e SC com a planta reduzida (vermelho tracejado) e com a completa (preto).}
 \label{fig:q11_sim}
 \centering
-\includegraphics[width=.98\textwidth]{figuras/q11_sim.png}
+\includegraphics[width=.98\textwidth]{q11_sim.png}
 \legend{elaborado pela autora (\texttt{q11.m})}
 \end{figure}
 \begin{center}\small
@@ -53,7 +53,7 @@ As duas plantas dão resposta parecida (formato e escala de tempo); o SC final �
 \caption{Registro do ScadaBR do ensaio Q11 (SO, SP, VP, VP1 e VP2).}
 \label{fig:scada_q11}
 \centering
-\includegraphics[width=.95\textwidth]{scada/Q11_cons.png}
+\includegraphics[width=.95\textwidth]{Q11_cons.png}
 \legend{ScadaBR}
 \end{figure}
 \textbf{O que foi feito.} Em manual, com $SO=50\,\%$ a VP estabilizou em $19{,}4\,\%$ (o SP acompanhou a VP: VP-tracking). Em $t=1606$ s a malha foi fechada com $SP\approx VP$ e o SO continuou em $\approx50\,\%$ (transferência sem salto). Cerca de 50 s depois, o SP foi de $19{,}5$ para $30{,}0\,\%$ ($\Delta SP=10{,}5$ pontos).
@@ -61,7 +61,7 @@ As duas plantas dão resposta parecida (formato e escala de tempo); o SC final �
 \caption{Q11 (item 1.1): VP (esquerda) e sinal de controle (direita), ensaio $\times$ simulação do PLC.}
 \label{fig:q11_ensaio}
 \centering
-\includegraphics[width=.98\textwidth]{figuras/q11_ensaio.png}
+\includegraphics[width=.98\textwidth]{q11_ensaio.png}
 \legend{elaborado pela autora (\texttt{q11.m})}
 \end{figure}
 \begin{center}\small
@@ -93,14 +93,14 @@ e a VP é puxada bruscamente (um ``chute'' que ninguém pediu ao processo). Com 
 \caption{Registro do ScadaBR do ensaio Q12 (transferência manual para automático).}
 \label{fig:scada_q12}
 \centering
-\includegraphics[width=.95\textwidth]{scada/Q12_cons.png}
+\includegraphics[width=.95\textwidth]{Q12_cons.png}
 \legend{ScadaBR}
 \end{figure}
 \begin{figure}[H]
 \caption{Q12 (item 1.2): VP e sinal de controle depois da transferência, ensaio $\times$ simulação do PLC (mesma sintonia, $SP=16$, $VP_0=7{,}71$, $SC_0=20$).}
 \label{fig:q12_ensaio}
 \centering
-\includegraphics[width=.98\textwidth]{figuras/q12_ensaio.png}
+\includegraphics[width=.98\textwidth]{q12_ensaio.png}
 \legend{elaborado pela autora (\texttt{q12.m})}
 \end{figure}
 \begin{center}\small
@@ -129,28 +129,28 @@ Quando o atuador satura, o erro não é zerado e a integral $I=K_i\int e\,dt$ co
 \caption{Registro do ScadaBR do ensaio Q13a (sem anti reset windup).}
 \label{fig:scada_q13a}
 \centering
-\includegraphics[width=.95\textwidth]{scada/Q13a_cons.png}
+\includegraphics[width=.95\textwidth]{Q13a_cons.png}
 \legend{ScadaBR}
 \end{figure}
 \begin{figure}[H]
 \caption{Registro do ScadaBR do ensaio Q13b (com anti reset windup).}
 \label{fig:scada_q13b}
 \centering
-\includegraphics[width=.95\textwidth]{scada/Q13b_cons.png}
+\includegraphics[width=.95\textwidth]{Q13b_cons.png}
 \legend{ScadaBR}
 \end{figure}
 \begin{figure}[H]
 \caption{Q13a (item 1.3, sem anti-windup): VP e sinal de controle, ensaio $\times$ simulação do PLC sem anti-windup.}
 \label{fig:q13a_ensaio}
 \centering
-\includegraphics[width=.98\textwidth]{figuras/q13_a_ensaio.png}
+\includegraphics[width=.98\textwidth]{q13_a_ensaio.png}
 \legend{elaborado pela autora (\texttt{q13.m})}
 \end{figure}
 \begin{figure}[H]
 \caption{Q13b (item 1.3, com anti-windup): VP e sinal de controle, ensaio $\times$ simulação do PLC com anti-windup.}
 \label{fig:q13b_ensaio}
 \centering
-\includegraphics[width=.98\textwidth]{figuras/q13_b_ensaio.png}
+\includegraphics[width=.98\textwidth]{q13_b_ensaio.png}
 \legend{elaborado pela autora (\texttt{q13.m})}
 \end{figure}
 Tempos medidos a partir do instante em que o SP volta de 55 para 20\,\%:

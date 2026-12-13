@@ -9,7 +9,7 @@ SP = [10 * ones(50, 1); 12 * ones(450, 1)];
 figure('visible', 'off', 'Position', [50 50 1100 380]);
 subplot(1, 2, 1); plot(t, vpP, 'k', t, vpI, 'r'); grid on; xlabel('t [s]'); ylabel('VP [%]'); title('Item 4.2 - VP simulada'); legend('PI\_D', 'I\_PD', 'Location', 'southeast');
 subplot(1, 2, 2); plot(t, scP, 'k', t, scI, 'r'); grid on; xlabel('t [s]'); ylabel('SC [%]'); title('Sinal de controle simulado');
-print('../relatorio/figuras/q42_sim.png', '-dpng', '-r110'); close;
+print('../figuras/q42_sim.png', '-dpng', '-r110'); close;
 for m = 1:2
   if m == 1, y = vpP; u = scP; rot = 'PI_D'; else, y = vpI; u = scI; rot = 'I_PD'; end
   [ov, t63, ts] = metricas_degrau(y(1:20:end), 10, 12, 51);

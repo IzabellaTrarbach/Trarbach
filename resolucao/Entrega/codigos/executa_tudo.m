@@ -6,4 +6,4 @@ for i = 1:numel(scripts)
   system(['echo "################ ' scripts{i} ' ################" >> resultados.txt']);
   system(['octave --no-gui -q ' scripts{i} '.m 2>&1 | grep -v "gnuplot\|toolkit\|iconv\|pipe\|interpreter\|reflected\|window\|notified\|limitations\|recommended\|maintained" >> resultados.txt']);
 end
-disp('Pronto: numeros em resultados.txt e figuras em ../relatorio/figuras');
+disp('Pronto: numeros em resultados.txt e figuras em ../figuras');
