@@ -1,6 +1,6 @@
 % q11.m - ITEM 1.1: PID por sintese direta (Tabela 7-4.1, Dahlin) para Vc3/Vin, tau_c = 40 s.
 clear; clc;
-K = 0.3918;  tau = 78.03;  t0 = 25.92;                  % FOPDT de Vc3 (p0_reducao_degrau.m)
+R = load('reduzidas.txt');  K = R(1, 3);  tau = R(2, 3);  t0 = R(3, 3);   % FOPDT de Vc3 (p0_reducao_degrau.m)
 tc = 40;                                                % constante de tempo desejada de malha fechada
 
 % ---------- 1) SINTONIA (contas por extenso) ----------
@@ -28,20 +28,20 @@ for m = 1:2
   printf('%s: sobressinal %.1f %% | t63 %d s | acomodacao %d s | pico SC %.1f %% | SC final %.1f %%\n', rot, ov, t63, ts, max(u), u(end));
 end
 
-% ---------- 3) EXPERIMENTO (Q11.csv) x SIMULACAO FIEL AO PLC ----------
+% ---------- 3) EXPERIMENTO (Q11.csv) x SIMULACAO IDEAL ----------
 d = carrega_csv('../dados/Q11.csv');
 i0 = 1606;                                              % amostra em que a malha foi fechada (SO manual = 50 %)
 SO = d.SO(i0:end);  SPe = d.SP(i0:end);  VP = d.VP(i0:end);
-p = struct('kp', kp, 'ki', ki, 'kd', kd, 'alfa', 1, 'deriv', '4pt');   % programa original: derivada sem filtro
-[ts_, sc, ~, vp] = simula_plc(SPe, 50, VP(1), p);
-ix = floor((0:numel(SPe)-1)' / 0.02) + 1;               % reamostra de 20 ms para 1 s
+% simulacao ideal da planta completa, com o SO manual de 50 % e a VP inicial do experimento
+[~, vp, sc] = simula_ideal('completa', SPe, struct('kp', kp, 'ki', ki, 'kd', kd, 'so0', d.SO(i0-1), 'vp0', VP(1), 'umin', 10));
+ix = (1:20:20*numel(SPe))';               % reamostra de 20 ms para 1 s
 vp = vp(ix);  sc = sc(ix);  t = (0:numel(SPe)-1)';
 k = find(abs(diff(SPe)) > 0.5, 1) + 1;                  % instante do degrau de SP
 [ov_e, t63_e] = metricas_degrau(movmedian(VP, 9), SPe(1), SPe(end), k);
 [ov_s, t63_s] = metricas_degrau(vp, SPe(1), SPe(end), k);
-printf('\nENSAIO x SIMULACAO (degrau em t = %d s):\n', k - 1);
+printf('\nEXPERIMENTO x SIMULACAO (degrau em t = %d s):\n', k - 1);
 printf('  salto do SC no degrau: previsto Kp*dSP = %.1f   medido %.1f\n', kp * (SPe(end) - SPe(1)), median(SO(k+1:k+3)) - median(SO(k-6:k-1)));
-printf('  sobressinal: ensaio %.1f %% | simulacao %.1f %%      t63: ensaio %d s | simulacao %d s\n', ov_e, ov_s, t63_e, t63_s);
+printf('  sobressinal: experimento %.1f %% | simulacao %.1f %%      t63: experimento %d s | simulacao %d s\n', ov_e, ov_s, t63_e, t63_s);
 printf('  erro da VP: RMS %.2f %%  maximo %.2f %%      erro do SC (medianas de 15 s): RMS %.1f %%\n', ...
        sqrt(mean((vp - VP).^2)), max(abs(vp - VP)), sqrt(mean((movmedian(sc, 15) - movmedian(SO, 15)).^2)));
-grafico_malha(t, SPe, VP, vp, SO, sc, 'Item 1.1 - ensaio Q11', 'q11_ensaio');
+grafico_malha(t, SPe, VP, vp, SO, sc, 'Item 1.1 - experimento Q11', 'q11_experimento');

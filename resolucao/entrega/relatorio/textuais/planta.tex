@@ -2,15 +2,7 @@
 \label{chap:planta}
 
 \section{Enunciado e valores medidos}
-A Figura~\ref{fig:enunciado} reproduz o trecho do enunciado que define a planta e pede a redução por teste ao degrau e a comparação com as funções de transferência da primeira avaliação.
-
-\begin{figure}[H]
-\caption{Circuito e texto do enunciado referentes à planta.}
-\label{fig:enunciado}
-\centering
-\includegraphics[width=.85\textwidth]{enunciado.png}
-\legend{enunciado da Segunda Avaliação}
-\end{figure}
+O enunciado pede reduzir as funções de transferência da primeira avaliação por um teste ao degrau (curvas dos tipos C e S) e comparar as formas completa e reduzida (Bode, margens de ganho e de fase e respostas ao degrau), usando os dados experimentais.
 
 Com o multímetro foram medidos os componentes do circuito G:
 \begin{center}\small
@@ -39,7 +31,7 @@ Os polos são reais, $s=-0{,}014560$; $-0{,}062505$ e $-0{,}096248$ s$^{-1}$, is
 \textbf{Conferência.} Refiz o cálculo no script \texttt{p0\_modelo\_completo.m} (a partir de $R$ e $C$) e por um segundo caminho, as matrizes de estado do circuito: os ganhos estáticos ($K_1=0{,}8692$; $K_2=0{,}5910$; $K_3=0{,}3971$, também iguais aos do divisor resistivo $R_4/\sum R$ etc.) e os polos (autovalores de $A$) coincidem com os acima. Esta é a planta ``completa'' usada nas comparações deste capítulo e nas simulações dos itens.
 
 \section{Teste ao degrau experimental}
-\subsection{O ensaio}
+\subsection{O experimento}
 O ScadaBR gravou uma amostra por segundo de $SO=\Vin$ e das três tensões. A entrada ficou em 30\,\% nos primeiros 41 s, em 70\,\% até $t=577$ s e depois em 50\,\%. Para identificar as funções reduzidas usei apenas o degrau de 70\,\% para 50\,\%, que parte de um regime permanente de 535 s ($>7\tau_a=481$ s) e termina em outro patamar longo:
 \[
 \Delta U=50{,}000-70{,}001=-20{,}000\,\%\quad(\approx-1\ \text{V}),\qquad t_{degrau}=576{,}5\ \text{s}.
@@ -105,18 +97,18 @@ Para comparar, o método de Sundaresan--Krishnaswamy (pontos de 35,3 e 85,3\,\%,
 \frac{\Vc2}{\Vin}\approx\frac{0{,}586\,e^{-9{,}38\,s}}{68{,}88\,s+1},\qquad
 \frac{\Vc3}{\Vin}\approx\frac{0{,}392\,e^{-25{,}92\,s}}{78{,}03\,s+1}.
 \]
-\textbf{Conferência.} A regra prática do livro (constante de tempo $\approx$ maior constante de tempo da planta; atraso $\approx$ soma das menores) dá, com os valores da Seção anterior, $\tau\approx68{,}7$ s e $t_0\approx16{,}0+10{,}4=26{,}4$ s, próximo do que o ensaio deu para $\Vc3$ ($78{,}0$ e $25{,}9$ s). A $\Vc3$, com $K=0{,}392$, $\tau=78{,}03$ s e $t_0=25{,}92$ s, é a planta usada na sintonia dos controladores das questões seguintes.
+\textbf{Conferência.} A regra prática do livro (constante de tempo $\approx$ maior constante de tempo da planta; atraso $\approx$ soma das menores) dá, com os valores da Seção anterior, $\tau\approx68{,}7$ s e $t_0\approx16{,}0+10{,}4=26{,}4$ s, próximo do que o experimento deu para $\Vc3$ ($78{,}0$ e $25{,}9$ s). A $\Vc3$, com $K=0{,}392$, $\tau=78{,}03$ s e $t_0=25{,}92$ s, é a planta usada na sintonia dos controladores das questões seguintes.
 
 \section{Comparação das respostas ao degrau}
-A Figura~\ref{fig:degrau_ft} compara as respostas ao degrau (normalizadas) da função completa e da reduzida; os pontos azuis são os instantes medidos no ensaio (28,3; 35,3; 63,2 e 85,3\,\%).
+A Figura~\ref{fig:degrau_ft} compara as respostas ao degrau (normalizadas) da função completa e da reduzida; os pontos azuis são os instantes medidos no experimento (28,3; 35,3; 63,2 e 85,3\,\%).
 \begin{figure}[H]
-\caption{Resposta ao degrau: função completa (preto), reduzida (vermelho tracejado) e pontos do ensaio (azul).}
+\caption{Resposta ao degrau: função completa (preto), reduzida (vermelho tracejado) e pontos do experimento (azul).}
 \label{fig:degrau_ft}
 \centering
 \includegraphics[width=\textwidth]{degrau_ft.png}
 \legend{elaborado pela autora (\texttt{p0\_bode\_margens.m})}
 \end{figure}
-O erro entre a curva medida e cada modelo, calculado com todas as amostras do ensaio, $\varepsilon_{rms}=100\sqrt{\frac1N\sum_k(y_{mod,n}-y_{exp,n})^2}$ (em \% do degrau; entre parênteses, o erro máximo), é:
+O erro entre a curva medida e cada modelo, calculado com todas as amostras do experimento, $\varepsilon_{rms}=100\sqrt{\frac1N\sum_k(y_{mod,n}-y_{exp,n})^2}$ (em \% do degrau; entre parênteses, o erro máximo), é:
 \begin{center}\small
 \begin{tabular}{lccc}\toprule & $\Vc1$ & $\Vc2$ & $\Vc3$\\\midrule
 Função completa & 0,73 (3,5) & 1,48 (3,2) & 1,75 (3,6)\\
@@ -127,7 +119,7 @@ Reduzida, tangente (Ziegler--Nichols) & 3,67 (9,4) & 3,55 (7,5) & 6,71 (12,6)\\\
 \end{center}
 Interpretação:
 \begin{itemize}
-\item A função completa acompanha o ensaio com erro de 0,7\% a 1,8\%: valida o modelo físico e as medidas de $R$ e $C$.
+\item A função completa acompanha o experimento com erro de 0,7\% a 1,8\%: valida o modelo físico e as medidas de $R$ e $C$.
 \item A reduzida erra um pouco mais para $\Vc1$ (2,9\,\%), porque $\Vc1$ tem 3 polos e 2 zeros e não é naturalmente de primeira ordem: a curva reduzida fica próxima da real até cerca de 20 s e depois fica acima. Para $\Vc2$ e $\Vc3$ o erro é de 0,7\% e 1,1\% (até menor que o da completa em $\Vc2$, pois a redução foi ajustada aos dados e não aos componentes). O atraso inicial e a subida são bem reproduzidos; a diferença maior está na cauda, onde o primeiro modelo não representa o peso do polo lento.
 \item O método de Smith é o melhor dentre os três para as curvas tipo S; a tangente é a pior, porque a inclinação máxima é muito sensível ao ruído dos dados.
 \end{itemize}

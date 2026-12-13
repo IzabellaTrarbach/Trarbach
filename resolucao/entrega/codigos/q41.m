@@ -30,15 +30,14 @@ print('../figuras/q41_sim.png', '-dpng', '-r110'); close;
 d = carrega_csv('../dados/Q41.csv');
 i0 = 21;  SO = d.SO(i0:end);  SPe = d.SP(i0:end);  VP = d.VP(i0:end);
 SPe(1:38) = SPe(1);                                      % ignora o "piscar" do SP na digitacao em manual
-p = struct('kp', 28.654, 'ki', 0.6659, 'kd', 197.3, 'alfa', 1, 'deriv', 'filt2', 'tf', 1, 'd_init_auto', true);
-[~, sc, ~, vp] = simula_plc(SPe, 10.4, VP(1), p);
-ix = floor((0:numel(SPe)-1)' / 0.02) + 1;  vp = vp(ix);  sc = sc(ix);  t = (0:numel(SPe)-1)';
-printf('\nENSAIO x SIMULACAO\n');
+[~, vp, sc] = simula_ideal('completa', SPe, struct('kp', kp, 'ki', ki, 'kd', kd, 'so0', d.SO(i0-1), 'vp0', VP(1), 'umin', 10));
+ix = (1:20:20*numel(SPe))';  vp = vp(ix);  sc = sc(ix);  t = (0:numel(SPe)-1)';
+printf('\nEXPERIMENTO x SIMULACAO\n');
 k1 = 60 - 20 + 1;  k2 = 403 - 20 + 1;                    % instantes dos degraus dentro do trecho
 for g = 1:2
   if g == 1, ka = k1; kb = k2 - 5; sp0 = 3.9; sp1 = 10; else, ka = k2; kb = numel(VP); sp0 = 10; sp1 = 11; end
   for m = 1:2
-    if m == 1, y = VP; nome = 'ensaio    '; else, y = vp; nome = 'simulacao '; end
+    if m == 1, y = VP; nome = 'experimento    '; else, y = vp; nome = 'simulacao '; end
     ye = movmedian(y(1:kb), 5);
     [ov, t63] = metricas_degrau([zeros(ka-1,1)+sp0; ye(ka:end)], sp0, sp1, ka);
     pk = picos_acima(movmean(y(ka:min(ka+200, kb)), 9) - sp1);  pk = pk(pk > 0.1);
@@ -46,6 +45,6 @@ for g = 1:2
     printf('  degrau %.1f -> %.0f: %s sobressinal %3.0f %% | t63 %2d s | razao de decaimento %.2f\n', sp0, sp1, nome, ov, t63, dec);
   end
 end
-printf('  erro da VP: RMS %.2f %%  maximo %.2f %% | erro do SC (medianas): RMS %.2f %% | SO final: ensaio %.1f simulacao %.1f\n', ...
+printf('  erro da VP: RMS %.2f %%  maximo %.2f %% | erro do SC (medianas): RMS %.2f %% | SO final: experimento %.1f simulacao %.1f\n', ...
        sqrt(mean((vp-VP).^2)), max(abs(vp-VP)), sqrt(mean((movmedian(sc,15)-movmedian(SO,15)).^2)), mean(SO(end-99:end)), mean(sc(end-99:end)));
-grafico_malha(t, SPe, VP, vp, SO, sc, 'Item 4.1 - ensaio Q41 (Ziegler-Nichols PID)', 'q41_ensaio');
+grafico_malha(t, SPe, VP, vp, SO, sc, 'Item 4.1 - experimento Q41 (Ziegler-Nichols PID)', 'q41_experimento');

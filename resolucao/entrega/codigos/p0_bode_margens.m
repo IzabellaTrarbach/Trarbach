@@ -3,8 +3,8 @@ clear; clc;
 % ---- FTs completas (resultado de p0_modelo_completo.m) ----
 D  = [11416.68 1978.65 95.0708 1];
 Nc = {0.86920 * [630.443 64.7785 1], 0.59096 * [20.9224 1], 0.39715};
-% ---- FTs reduzidas (resultado de p0_reducao_degrau.m): K, tau, t0 ----
-Kr = [0.8672 0.5861 0.3918];  taur = [23.31 68.88 78.03];  t0r = [0 9.38 25.92];
+% ---- FTs reduzidas: K, tau e t0 gravados por p0_reducao_degrau.m em reduzidas.txt ----
+R = load('reduzidas.txt');  Kr = R(1, :);  taur = R(2, :);  t0r = R(3, :);
 nome = {'Vc1/Vin', 'Vc2/Vin', 'Vc3/Vin'};
 w = logspace(-3, 0.5, 40000);  s = 1i * w;
 Gc = zeros(3, numel(w));  Gr = Gc;
@@ -50,7 +50,7 @@ for j = 1:3
   yc = x(j, :) / x(j, end);                                          % completa, normalizada
   yr = (t >= t0r(j)) .* (1 - exp(-(t - t0r(j)) / taur(j)));          % reduzida, normalizada
   subplot(1, 3, j);  plot(t, yc, 'k', t, yr, 'r--', tex(j, :), yex, 'bo');  grid on;  title(nome{j});  xlabel('t [s]');
-  if j == 1, legend('completa', 'reduzida', 'pontos do ensaio', 'Location', 'southeast'); end
+  if j == 1, legend('completa', 'reduzida', 'pontos do experimento', 'Location', 'southeast'); end
   printf('%s: erro RMS entre as respostas = %.2f %% do degrau, erro maximo %.2f %%\n', nome{j}, 100*sqrt(mean((yc-yr).^2)), 100*max(abs(yc-yr)));
 end
 print('../figuras/degrau_ft.png', '-dpng', '-r110');  close;

@@ -35,30 +35,30 @@ Com a planta completa: sobressinal de $63{,}5\,\%$, $t_{63}=21$ s, acomodação 
 \subsection{Experimento (Q41)}
 \textbf{O que foi feito.} A VP lida foi $\Vc3$. A malha foi fechada em $VP\approx3{,}9\,\%$ e o registro tem dois degraus de SP: $3{,}9\to10\,\%$ em $t=60$ s (grande: o SC satura em 100\,\% por cerca de 21 s) e $10\to11\,\%$ em $t=403$ s (o degrau pequeno, equivalente ao da simulação).
 \begin{figure}[H]
-\caption{Registro do ScadaBR do ensaio Q41.}
+\caption{Experimento Q41, registro do ScadaBR.}
 \label{fig:scada_q41}
 \centering
-\includegraphics[width=\textwidth]{Q41_cons.png}
-\legend{ScadaBR}
+\includegraphics[width=\textwidth]{Q41_experimento_scada.png}
+\legend{experimento (ScadaBR)}
 \end{figure}
 \begin{figure}[H]
-\caption{Q41 (item 4.1): VP e sinal de controle, ensaio $\times$ simulação do PLC.}
-\label{fig:q41_ensaio}
+\caption{Q41 (item 4.1): VP e sinal de controle, experimento $\times$ simulação ideal.}
+\label{fig:q41_experimento}
 \centering
-\includegraphics[width=\textwidth]{q41_ensaio.png}
+\includegraphics[width=\textwidth]{q41_experimento.png}
 \legend{elaborado pela autora (\texttt{q41.m})}
 \end{figure}
 \begin{center}\small
 \begin{tabular}{lcccc}\toprule & \multicolumn{2}{c}{Degrau $3{,}9\to10\,\%$} & \multicolumn{2}{c}{Degrau $10\to11\,\%$}\\
- & Ensaio & Simulação & Ensaio & Simulação\\\midrule
-Sobressinal & 33\,\% & 34\,\% & 61\,\% & 59\,\%\\
+ & Experimento & Simulação & Experimento & Simulação\\\midrule
+Sobressinal & 33\,\% & 35\,\% & 61\,\% & 64\,\%\\
 $t_{63,2}$ & 30 s & 29 s & 20 s & 21 s\\
-Razão de decaimento & 0,11 & 0,13 & 0,20 & 0,24\\\bottomrule
+Razão de decaimento & 0,11 & 0,13 & 0,20 & 0,26\\\bottomrule
 \end{tabular}\end{center}
-Erro da VP: RMS 0,07\,\% (máximo 0,28\,\%); erro do SC (medianas): RMS 1,4\,\%; SO final 28,1\,\% (ensaio) e 28,2\,\% (simulação).
+Erro da VP: RMS 0,09\,\% (máximo 0,36\,\%); erro do SC (medianas): RMS 1,3\,\%; SO final 28,1\,\% (experimento) e 27,6\,\% (simulação).
 
 \subsection{Conclusão do item 4.1}
-O PID de Ziegler--Nichols produziu o comportamento previsto: sobressinal alto (61\,\%), característico do método, e razão de decaimento próxima de 1/4 (0,20 no ensaio, 0,24 na simulação e 0,26 na previsão de projeto). A simulação reproduziu a VP com erro RMS de 0,07\,\% e o SC com 1,4\,\%. No degrau grande o SC satura e o anti reset windup evita o acúmulo da integral, por isso o sobressinal (33\,\%) é menor que no degrau pequeno, e a simulação reproduz isso. \textbf{A sintonia foi bem-sucedida.}
+O PID de Ziegler--Nichols produziu o comportamento previsto: sobressinal alto (61\,\%), característico do método, e razão de decaimento próxima de 1/4 (0,20 no experimento, 0,26 na simulação e 0,26 na previsão de projeto). A simulação reproduziu a VP com erro RMS de 0,09\,\% e o SC com 1,3\,\%. No degrau grande o SC satura e o anti reset windup evita o acúmulo da integral, por isso o sobressinal (33\,\%) é menor que no degrau pequeno, e a simulação reproduz isso. \textbf{A sintonia foi bem-sucedida.}
 
 %==============================================================
 \section{Item 4.2: I\_PD com a sintonia do item 4.1}\label{it42}
@@ -95,34 +95,34 @@ I\_PD & 1,2\,\% & 46 s & 182 s & 0 & 43,0\,\%\\\bottomrule
 \subsection{Experimento (Q42)}
 \textbf{O que foi feito.} Malha fechada com $\mathtt{alfa}=0$ em $VP\approx7{,}8\,\%$; em seguida o SP foi para $9{,}81\,\%$ (degrau de 2,0 pontos).
 \begin{figure}[H]
-\caption{Registro do ScadaBR do ensaio Q42.}
+\caption{Experimento Q42, registro do ScadaBR.}
 \label{fig:scada_q42}
 \centering
-\includegraphics[width=\textwidth]{Q42_cons.png}
-\legend{ScadaBR}
+\includegraphics[width=\textwidth]{Q42_experimento_scada.png}
+\legend{experimento (ScadaBR)}
 \end{figure}
 \begin{figure}[H]
-\caption{Q42 (item 4.2, I\_PD): VP e sinal de controle, ensaio $\times$ simulação do PLC.}
-\label{fig:q42_ensaio}
+\caption{Q42 (item 4.2, I\_PD): VP e sinal de controle, experimento $\times$ simulação ideal.}
+\label{fig:q42_experimento}
 \centering
-\includegraphics[width=\textwidth]{q42_ensaio.png}
+\includegraphics[width=\textwidth]{q42_experimento.png}
 \legend{elaborado pela autora (\texttt{q42.m})}
 \end{figure}
 \begin{center}\small
-\begin{tabular}{lcc}\toprule & Ensaio & Simulação do PLC\\\midrule
-Sobressinal (pico bruto $9{,}96\,\%$) & 2,5\,\% & 0,1\,\%\\
+\begin{tabular}{lcc}\toprule & Experimento & Simulação ideal\\\midrule
+Sobressinal (pico bruto $9{,}96\,\%$) & 2,5\,\% & 1,1\,\%\\
 $t_{63,2}$ & 44 s & 42 s\\
-Salto do SO nos 3 s após o degrau (um PI\_D daria $+57$) & $+2{,}5$ pontos & $+2{,}3$ pontos\\
-SO final & 25,3\,\% & 25,2\,\%\\
+Salto do SO nos 3 s após o degrau (um PI\_D daria $+57$) & $+2{,}5$ pontos & $+1{,}2$ pontos\\
+SO final & 25,3\,\% & 24,7\,\%\\
 Erro da VP: RMS (máximo) & \multicolumn{2}{c}{0,07\,\% (0,34\,\%)}\\
 Erro do SC (medianas): RMS & \multicolumn{2}{c}{1,3\,\%}\\\bottomrule
 \end{tabular}\end{center}
-O sobressinal de 2,5\,\% do ensaio corresponde a 0,15 ponto ($\approx1{,}5$ LSB do AD) acima do SP, ou seja, está na ordem da quantização.
+O sobressinal de 2,5\,\% do experimento corresponde a 0,15 ponto ($\approx1{,}5$ LSB do AD) acima do SP, ou seja, está na ordem da quantização.
 
 \subsection{Conclusão do item 4.2 (o que acontece)}
 \begin{enumerate}
 \item \textbf{Não há salto no SC:} no I\_PD o SP entra só pela integral, que é contínua; o SC cresce em rampa (+2,5 pontos nos 3 s seguintes, contra os 57 pontos que o PI\_D daria com o mesmo $K_p$).
-\item \textbf{Praticamente não há sobressinal} (2,5\,\% no ensaio, no nível do ruído do AD, contra 61\,\% do PI\_D no item 4.1): o zero do PI, causa do sobressinal, foi eliminado.
+\item \textbf{Praticamente não há sobressinal} (2,5\,\% no experimento, no nível do ruído do AD, contra 61\,\% do PI\_D no item 4.1): o zero do PI, causa do sobressinal, foi eliminado.
 \item \textbf{A resposta fica mais lenta:} $t_{63}=44$ s contra 20--21 s do PI\_D; é o preço da suavidade.
 \item \textbf{Mesma estabilidade e mesma rejeição de distúrbio} (mesmo denominador). O I\_PD é preferível quando o atuador não aceita degraus ou quando o SP muda em degraus; é o caso $\mathtt{alfa}=0$ do PID 2GL do item 2.1.
 \end{enumerate}
