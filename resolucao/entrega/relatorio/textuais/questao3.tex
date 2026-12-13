@@ -71,3 +71,29 @@ Erro do SC (medianas): RMS & \multicolumn{2}{c}{0,40\,\%}\\\bottomrule
 
 \subsection{Conclusão do item 3.1}
 A sintonia IAE funcionou: a VP seguiu o SP sem sobressinal e com $t_{63}=15$ s, e a simulação reproduziu a VP com erro RMS de 0,07\,\% e o SC com 0,40\,\%. O sinal de controle ficou limpo (desvio padrão de 0,19) com o filtro de derivada, apesar do $K_d=71{,}63$, que com a derivada sem filtro tinha saturado o SO no primeiro experimento. A acomodação do experimento é maior (157 s contra 108 s) porque a VP ficou 2\,\% do degrau abaixo do SP por mais tempo, diferença de menos de 2 LSB do AD.
+
+\subsection{Cálculo para $\Vc1$ (a variável lida no experimento)}
+Com o FOPDT de $\Vc1$ ($K=0{,}8672$, $\tau=23{,}31$ s, $t_0=0$) a razão $r=t_0/\tau$ é zero, fora da faixa $0{,}1<r<1$ da Tabela 7-2.3. Usei o limite inferior da faixa, $r=0{,}1$ (extrapolação), no \texttt{q\_vc1.m}:
+\begin{align*}
+K_p&=\frac{1{,}086}{0{,}8672}\,0{,}1^{-0{,}869}=1{,}2523\cdot7{,}396=9{,}263,\\
+T_i&=\frac{23{,}31}{0{,}740-0{,}130\cdot0{,}1}=\frac{23{,}31}{0{,}727}=32{,}06\ \text{s},\\
+T_d&=0{,}348\cdot23{,}31\cdot0{,}1^{0{,}914}=8{,}112\cdot0{,}1219=0{,}989\ \text{s},\\
+K_i&=\frac{9{,}263}{32{,}06}=0{,}2889,\qquad K_d=9{,}263\cdot0{,}989=9{,}159 .
+\end{align*}
+A Figura~\ref{fig:vc1_q31} compara o experimento (sintonia de $\Vc3$ no PLC) com as simulações ideais das duas sintonias.
+\begin{figure}[H]
+\caption{Item 3.1, $\Vc1$: experimento (azul), simulação com a sintonia usada (vermelho tracejado) e com a sintonia calculada para $\Vc1$ (verde).}
+\label{fig:vc1_q31}
+\centering
+\includegraphics[width=\textwidth]{vc1_q31.png}
+\legend{elaborado pela autora (\texttt{q\_vc1.m})}
+\end{figure}
+\begin{center}\small
+\begin{tabular}{lccc}\toprule & Experimento & Sim.\ sintonia usada ($\Vc3$) & Sim.\ sintonia de $\Vc1$\\\midrule
+$K_p$, $K_i$, $K_d$ & 7,222; 0,06449; 71,63 & 7,222; 0,06449; 71,63 & 9,263; 0,2889; 9,159\\
+Sobressinal & 0\,\% & 0\,\% & 0,2\,\%\\
+$t_{63,2}$ & 15 s & 14 s & 4 s\\
+Acomodação ($\pm2\,\%$) & 157 s & 108 s & 30 s\\
+Pico do SC depois do degrau & 93,1\,\% & 94,1\,\% & 100\,\% (satura)\\\bottomrule
+\end{tabular}\end{center}
+Calculada para $\Vc1$, a sintonia IAE seria cerca de 3,5 vezes mais rápida em $t_{63}$ (4 s contra 14 s), mas o SC chega a 100\,\% no degrau de 6 pontos, o que mostra o limite do uso do modelo com $t_0=0$ fora da faixa da tabela.

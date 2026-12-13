@@ -16,20 +16,22 @@
 %            no*   no do circuito usado como VP (1 = Vc1, 2 = Vc2, 3 = Vc3)                 [3]
 %            Rp*   resistor em paralelo com R4 [ohm] ligado em tRp [s] (item 2.2)           [0]
 %            Ts*   passo de calculo [s]                                                     [0,05]
+%            fopdt* [K tau t0] da planta reduzida (so planta 'fopdt')                       [Vc3]
 % Saidas: t, vp e sc (um valor por passo) e xall (tensao dos tres capacitores em cada passo)
 function [t, vp, sc, xall] = simula_ideal(planta, SP, c)
-  def = struct('b', 1, 'mu', 0.1, 'umin', 0, 'aw', true, 'so0', [], 'vp0', [], 'no', 3, 'Rp', 0, 'tRp', 0, 'Ts', 0.05);
+  def = struct('b', 1, 'mu', 0.1, 'umin', 0, 'aw', true, 'so0', [], 'vp0', [], 'no', 3, 'Rp', 0, 'tRp', 0, 'Ts', 0.05, 'fopdt', []);
   campos = fieldnames(def);
   for i = 1:numel(campos)                              % completa os campos que nao foram informados
     if ~isfield(c, campos{i}), c.(campos{i}) = def.(campos{i}); end
   end
   Ts = c.Ts;  n = floor(numel(SP) / Ts);  t = (0:n-1)' * Ts;
-  Tf = c.mu * c.kd / c.kp;                             % constante de tempo do filtro da derivada
+  Tf = max(c.mu * c.kd / c.kp, 1e-3);                  % constante de tempo do filtro da derivada (kd = 0: sem derivada)
   if isempty(c.vp0), c.vp0 = SP(1); end
 
   % ---------- estado inicial da planta ----------
   if strcmp(planta, 'fopdt')
     R = load('reduzidas.txt');  K = R(1, 3);  tau = R(2, 3);  t0 = R(3, 3);   % FOPDT de Vc3 (de p0_reducao_degrau.m)
+    if ~isempty(c.fopdt), K = c.fopdt(1);  tau = c.fopdt(2);  t0 = c.fopdt(3); end   % ou outro FOPDT (ex.: Vc1)
     if isempty(c.so0), c.so0 = SP(1) / K; end
     fila = c.so0 * ones(round(t0 / Ts) + 1, 1);        % fila que representa o tempo morto
     y = c.vp0;
