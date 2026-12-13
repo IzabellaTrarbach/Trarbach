@@ -13,7 +13,7 @@ for j = 1:3
   Gr(j, :) = Kr(j) * exp(-t0r(j) * s) ./ (taur(j) * s + 1);       % FT reduzida em s = jw
 end
 % ---- 1) Bode ----
-figure('visible', 'off', 'Position', [50 50 1100 520]);
+figure('visible', 'off', 'Position', [50 50 1200 720]);
 for j = 1:3
   subplot(2, 3, j);  semilogx(w, 20*log10(abs(Gc(j,:))), 'k', w, 20*log10(abs(Gr(j,:))), 'r--');  grid on;  title(nome{j});
   if j == 1, ylabel('modulo [dB]'); end
@@ -45,7 +45,7 @@ x = zeros(3, numel(t));
 for k = 1:numel(t)-1, x(:, k+1) = Phi * x(:, k) + Gam; end
 % pontos experimentais do teste ao degrau (resposta normalizada passando por 28,3 / 35,3 / 63,2 / 85,3 %)
 tex = [7.16 9.31 23.31 58.39; 32.34 39.12 78.26 146.80; 51.93 60.55 103.95 173.70];  yex = [0.283 0.353 0.632 0.853];
-figure('visible', 'off', 'Position', [50 50 1100 340]);
+figure('visible', 'off', 'Position', [50 50 1200 420]);
 for j = 1:3
   yc = x(j, :) / x(j, end);                                          % completa, normalizada
   yr = (t >= t0r(j)) .* (1 - exp(-(t - t0r(j)) / taur(j)));          % reduzida, normalizada

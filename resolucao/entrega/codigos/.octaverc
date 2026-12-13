@@ -1,0 +1,2 @@
+% tamanho de letra e de linha das figuras (legiveis no PDF)
+set(0, "defaultaxesfontsize", 13, "defaulttextfontsize", 13, "defaultlinelinewidth", 1.6);

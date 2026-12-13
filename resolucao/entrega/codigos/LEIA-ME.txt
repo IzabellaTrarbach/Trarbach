@@ -10,3 +10,5 @@ executa_tudo.m         roda todos e grava resultados.txt
 
 Funcoes de apoio: carrega_csv, planta_rc, simula_plc (simula o PLC como programado),
 simula_ideal (simulacao de projeto), metricas_degrau, grafico_malha, picos_acima.
+
+Obs.: o arquivo .octaverc desta pasta define o tamanho das letras e das linhas das figuras (rodar o Octave dentro de codigos/).

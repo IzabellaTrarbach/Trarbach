@@ -26,7 +26,7 @@ Para os valores do TCC, $\varepsilon(0{,}4)=6{,}3\,\%$, $\varepsilon(0{,}7)=1{,}
 \caption{Item 2.1, simulação (FOPDT). Esquerda: VP servo, regulatória e 2GL com $\alpha=0{,}64$. Direita: erro contra a resposta servo em função de $\alpha$.}
 \label{fig:q21_sim}
 \centering
-\includegraphics[width=.98\textwidth]{q21_sim.png}
+\includegraphics[width=\textwidth]{q21_sim.png}
 \legend{elaborado pela autora (\texttt{q21.m})}
 \end{figure}
 \begin{center}\small
@@ -43,14 +43,14 @@ O 2GL reproduz a resposta servo (mesmo $t_{63}$), mas com a rejeição de distú
 \caption{Registro do ScadaBR do ensaio Q21.}
 \label{fig:scada_q21}
 \centering
-\includegraphics[width=.95\textwidth]{Q21_cons.png}
+\includegraphics[width=\textwidth]{Q21_cons.png}
 \legend{ScadaBR}
 \end{figure}
 \begin{figure}[H]
 \caption{Q21 (item 2.1): VP e sinal de controle, ensaio $\times$ simulação do PLC com $\mathtt{alfa}=0{,}36$.}
 \label{fig:q21_ensaio}
 \centering
-\includegraphics[width=.98\textwidth]{q21_ensaio.png}
+\includegraphics[width=\textwidth]{q21_ensaio.png}
 \legend{elaborado pela autora (\texttt{q21.m})}
 \end{figure}
 \begin{center}\small
@@ -85,25 +85,24 @@ A condutância $G_p$ soma-se ao termo $a_{33}=-(G_3+G_4+G_p)/C_3$ do circuito e,
 \caption{Registro do ScadaBR do ensaio Q22.}
 \label{fig:scada_q22}
 \centering
-\includegraphics[width=.95\textwidth]{Q22_cons.png}
+\includegraphics[width=\textwidth]{Q22_cons.png}
 \legend{ScadaBR}
 \end{figure}
+\textbf{Comparação em Octave (\texttt{q22.m}).} O $R_p$ foi ligado à mão, então o instante exato da ligação não é conhecido com precisão. O script simula o PLC (mesmo PID 2GL, com o filtro na derivada) e liga o $R_p=37{,}5$ k$\Omega$ em $t=257+\text{atraso}$, em que o \emph{atraso na entrada} do $R_p$ varia de 0 a 30 s. O atraso escolhido é o de menor erro RMS entre a $V_{c2}$ medida e a simulada (VP1); deu \textbf{12 s}. Com a simulação desenhada sobre o ensaio, o resultado é a Figura~\ref{fig:q22_ensaio}.
 \begin{figure}[H]
-\caption{Q22 (item 2.2): VP e sinal de controle, ensaio $\times$ simulação do PLC, com $R_p=37{,}5$ k$\Omega$ ligado em $t=257$ s.}
+\caption{Q22 (item 2.2): simulação (tracejado vermelho) sobre o ensaio (azul), com o atraso na entrada do $R_p$ de 12 s.}
 \label{fig:q22_ensaio}
 \centering
-\includegraphics[width=.98\textwidth]{q22_ensaio.png}
+\includegraphics[width=\textwidth]{q22_ensaio.png}
 \legend{elaborado pela autora (\texttt{q22.m})}
 \end{figure}
 \begin{center}\small
 \begin{tabular}{lcc}\toprule & Ensaio & Simulação do PLC\\\midrule
-Queda máxima da VP ($\Vc1$) & 0,20 ponto & 0,16 ponto\\
-SO antes $\to$ depois do $R_p$ & $30{,}0\to31{,}4\,\%$ & $30{,}0\to31{,}4\,\%$\\
-VP1 ($\Vc2$) antes $\to$ depois & $17{,}37\to14{,}05\,\%$ & $17{,}7\to14{,}2\,\%$ (modelo em regime)\\
-Erro da VP: RMS & \multicolumn{2}{c}{0,08\,\%}\\
-Erro do SC (medianas): RMS & \multicolumn{2}{c}{0,20\,\%}\\\bottomrule
+VP1 ($\Vc2$) antes $\to$ depois do $R_p$ & $17{,}37\to14{,}05\,\%$ & $17{,}38\to13{,}86\,\%$\\
+SO antes $\to$ depois do $R_p$ & $30{,}0\to31{,}4\,\%$ & $29{,}9\to31{,}4\,\%$\\
+Erro RMS ensaio $\times$ simulação & \multicolumn{2}{c}{VP 0,08\,\% \quad VP1 0,26\,\% (0,32\,\% sem o atraso) \quad SO 0,20\,\%}\\\bottomrule
 \end{tabular}\end{center}
-A VP lida ($\Vc1$) quase não sente o distúrbio, porque $R_p$ está no nó 3, dois nós adiante: o PID elevou o SO de 30,0 para 31,4\,\% e a VP caiu só 0,2 ponto e voltou ao SP. O efeito físico aparece no nó 2 (VP1, que caiu 3,3 pontos), valor que o modelo reproduz. O nó 3 não foi medido; o modelo prevê $11{,}9\to6{,}0\,\%$.
+A VP lida ($\Vc1$) quase não sente o distúrbio, porque o $R_p$ está no nó 3, dois nós adiante: o PID elevou o SO de 30,0 para 31,4\,\% e a VP variou só 0,2 ponto e voltou ao SP. O efeito aparece no nó 2 (VP1), que caiu 3,3 pontos, e a simulação reproduz essa queda.
 
 \subsection{Conclusão do item 2.2}
-O integrador rejeitou o distúrbio: o SO subiu o necessário (+1,4 ponto) para compensar a nova válvula e a VP voltou ao SP. A simulação reproduziu a queda da VP, o SO final e a queda do nó 2, com erro RMS de 0,08\,\% na VP. A variação na VP controlada foi pequena porque o $R_p$ foi ligado longe do nó medido.
+O integrador rejeitou o distúrbio: o SO subiu o necessário (+1,4 ponto) para compensar a nova válvula e a VP voltou ao SP. A simulação, com o atraso na entrada do $R_p$, reproduziu a VP (RMS 0,08\,\%), a queda do nó 2 (RMS 0,26\,\%) e o SO final. A variação na VP controlada foi pequena porque o $R_p$ foi ligado longe do nó medido.

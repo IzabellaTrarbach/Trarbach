@@ -7,8 +7,8 @@
 %       deriv='4pt' ou 'filt2'   tf=1.0 (so p/ filt2)   d_init_auto=false   seed=1
 %       Rp=0 (ohm; >0 liga o disturbio do item 2.2)   tRp=0 (segundo em que o Rp e ligado)
 %       no=3 (no medido como VP: 1 = Vc1, 2 = Vc2, 3 = Vc3)   off=-0.262 (offset da reta VP = K*SO + off)
-% Retorna t, SC, VP lida pelo AD, VP real.
-function [t, sc, vpa, vpr] = simula_plc(SP, so0, vp0, p)
+% Retorna t, SC, VP lida pelo AD, VP real e xall (os 3 nos Vc1..Vc3 a cada scan, sem o offset).
+function [t, sc, vpa, vpr, xall] = simula_plc(SP, so0, vp0, p)
   def = struct('alfa', 1.0, 'sigma', 0.15, 'stop_aw', true, 'deriv', '4pt', 'tf', 1.0, ...
                'd_init_auto', false, 'seed', 1, 'Rp', 0, 'tRp', 0, 'no', 3, 'off', -0.262);
   campos = fieldnames(def);
@@ -27,7 +27,7 @@ function [t, sc, vpa, vpr] = simula_plc(SP, so0, vp0, p)
   if ~p.d_init_auto, X1 = 0; X2 = 0; X3 = 0; end   % original: derivada zerada em manual
   xf = -p.kd * vp0;  xf_ant = xf;  xout = 0;       % estados do DERIV_FILT
   stop = false;  ff = 0;  sp_ant = SP(1);
-  sc = zeros(n, 1);  vpa = zeros(n, 1);  vpr = zeros(n, 1);
+  sc = zeros(n, 1);  vpa = zeros(n, 1);  vpr = zeros(n, 1);  xall = zeros(n, 3);
   for k = 1:n
     spk = SP(min(floor((k - 1) * Ts) + 1, numel(SP)));
     y = x(p.no) + OFF;                                          % VP real
@@ -52,7 +52,7 @@ function [t, sc, vpa, vpr] = simula_plc(SP, so0, vp0, p)
     uc = min(max(u, umin), umax);                            % LIMIT(10, u, 100)
     if p.Rp > 0 && (k - 1) * Ts >= p.tRp, Phi = Phi2; Gam = Gam2; end   % liga o Rp
     x = Phi * x + Gam * uc;                                  % circuito avanca 20 ms
-    sc(k) = uc;  vpa(k) = vp;  vpr(k) = y;
+    sc(k) = uc;  vpa(k) = vp;  vpr(k) = y;  xall(k, :) = x';
   end
   t = (0:n-1)' * Ts;
 end
