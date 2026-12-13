@@ -14,11 +14,12 @@ function d = carrega_csv(arquivo)
     tempo(i) = datenum(datas{i}, 'yyyy/mm/dd HH:MM:SS') * 86400;   % instante em segundos
   end
   t0 = min(tempo);
-  n = round(max(tempo) - t0) + 1;                      % duracao do ensaio em segundos
+  n = round(max(tempo) - t0) + 1;                      % duracao do experimento em segundos
   variaveis = {'SO', 'SP', 'VP', 'VP1', 'VP2'};
   for k = 1:numel(variaveis)
     v = nan(n, 1);
     idx = strcmp(strtrim(nomes), ['uno - ' variaveis{k}]);
+    if ~any(idx), d.(variaveis{k}) = zeros(n, 1); continue; end   % variavel que nao esta no arquivo
     v(round(tempo(idx) - t0) + 1) = valor(idx);        % coloca cada leitura no seu segundo
     for i = 2:n                                        % segundo sem leitura: repete o anterior
       if isnan(v(i)), v(i) = v(i-1); end

@@ -6,9 +6,9 @@ kp = 28.654;  ki = 0.6659;  kd = 197.3;
 SP = [10 * ones(50, 1); 12 * ones(450, 1)];
 [t, vpP, scP] = simula_ideal('completa', SP, struct('kp', kp, 'ki', ki, 'kd', kd, 'b', 1));
 [~, vpI, scI] = simula_ideal('completa', SP, struct('kp', kp, 'ki', ki, 'kd', kd, 'b', 0));
-figure('visible', 'off', 'Position', [50 50 1100 380]);
-subplot(1, 2, 1); plot(t, vpP, 'k', t, vpI, 'r'); grid on; xlabel('t [s]'); ylabel('VP [%]'); title('Item 4.2 - VP simulada'); legend('PI\_D', 'I\_PD', 'Location', 'southeast');
-subplot(1, 2, 2); plot(t, scP, 'k', t, scI, 'r'); grid on; xlabel('t [s]'); ylabel('SC [%]'); title('Sinal de controle simulado');
+figure('visible', 'off', 'Position', [50 50 1000 720]);
+subplot(2, 1, 1); plot(t, vpP, 'k', t, vpI, 'r'); grid on; xlabel('t [s]'); ylabel('VP [%]'); title('Item 4.2 - VP simulada'); legend('PI\_D', 'I\_PD', 'Location', 'southeast');
+subplot(2, 1, 2); plot(t, scP, 'k', t, scI, 'r'); grid on; xlabel('t [s]'); ylabel('SC [%]'); title('Sinal de controle simulado');
 print('../figuras/q42_sim.png', '-dpng', '-r110'); close;
 for m = 1:2
   if m == 1, y = vpP; u = scP; rot = 'PI_D'; else, y = vpI; u = scI; rot = 'I_PD'; end
@@ -20,15 +20,14 @@ printf('Salto de SC previsto no PI_D = Kp*dSP = %.3f*2 = %.1f pontos ; no I_PD =
 d = carrega_csv('../dados/Q42.csv');
 i0 = 277;  SO = d.SO(i0:end);  SPe = d.SP(i0:end);  VP = d.VP(i0:end);
 SPe(1:5) = SPe(1);
-p = struct('kp', kp, 'ki', ki, 'kd', kd, 'alfa', 0, 'deriv', 'filt2', 'tf', 1, 'd_init_auto', true);
-[~, sc, ~, vp] = simula_plc(SPe, 20, d.VP(276), p);
-ix = floor((0:numel(SPe)-1)' / 0.02) + 1;  vp = vp(ix);  sc = sc(ix);  t = (0:numel(SPe)-1)';
+[~, vp, sc] = simula_ideal('completa', SPe, struct('kp', kp, 'ki', ki, 'kd', kd, 'b', 0, 'so0', d.SO(i0-1), 'vp0', d.VP(i0-1), 'umin', 10));   % I_PD: b = 0
+ix = (1:20:20*numel(SPe))';  vp = vp(ix);  sc = sc(ix);  t = (0:numel(SPe)-1)';
 k = find(abs(diff(SPe)) > 0.5, 1) + 1;
 [ove, t63e, tse] = metricas_degrau(movmedian(VP, 5), SPe(1), SPe(end), k);
 [ovs, t63s, tss] = metricas_degrau(vp, SPe(1), SPe(end), k);
-printf('\nENSAIO x SIMULACAO (degrau %.1f -> %.2f em t = %d s)\n', SPe(1), SPe(end), k - 1);
-printf('  sobressinal: ensaio %.1f %% (pico bruto %.2f) | simulacao %.1f %%   t63: %d | %d s\n', ove, max(VP(k:end)), ovs, t63e, t63s);
-printf('  salto do SO nos 3 s apos o degrau: ensaio %+.1f | simulacao %+.1f pontos  (um PI_D daria +%.0f pontos)\n', median(SO(k:k+2)) - median(SO(1:k-1)), median(sc(k:k+2)) - median(sc(1:k-1)), kp*(SPe(end)-SPe(1)));
-printf('  SO final: ensaio %.1f | simulacao %.1f ; desvio do SO no fim: %.2f | %.2f\n', mean(SO(end-99:end)), mean(sc(end-99:end)), std(SO(end-199:end)), std(sc(end-199:end)));
+printf('\nEXPERIMENTO x SIMULACAO (degrau %.1f -> %.2f em t = %d s)\n', SPe(1), SPe(end), k - 1);
+printf('  sobressinal: experimento %.1f %% (pico bruto %.2f) | simulacao %.1f %%   t63: %d | %d s\n', ove, max(VP(k:end)), ovs, t63e, t63s);
+printf('  salto do SO nos 3 s apos o degrau: experimento %+.1f | simulacao %+.1f pontos  (um PI_D daria +%.0f pontos)\n', median(SO(k:k+2)) - median(SO(1:k-1)), median(sc(k:k+2)) - median(sc(1:k-1)), kp*(SPe(end)-SPe(1)));
+printf('  SO final: experimento %.1f | simulacao %.1f ; desvio do SO no fim: %.2f | %.2f\n', mean(SO(end-99:end)), mean(sc(end-99:end)), std(SO(end-199:end)), std(sc(end-199:end)));
 printf('  erro da VP: RMS %.2f %%  maximo %.2f %% | erro do SC (medianas): RMS %.2f %%\n', sqrt(mean((vp-VP).^2)), max(abs(vp-VP)), sqrt(mean((movmedian(sc,15)-movmedian(SO,15)).^2)));
-grafico_malha(t, SPe, VP, vp, SO, sc, 'Item 4.2 - ensaio Q42 (I\_PD)', 'q42_ensaio');
+grafico_malha(t, SPe, VP, vp, SO, sc, 'Item 4.2 - experimento Q42 (I\_PD)', 'q42_experimento');

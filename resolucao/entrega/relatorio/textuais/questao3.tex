@@ -10,7 +10,7 @@ A seção 7-2.3 traz correlações que minimizam o índice $\mathrm{IAE}=\int_0^
 \[
 K_c=\frac{1{,}086}{K}\,r^{-0{,}869},\qquad \tau_I=\frac{\tau}{0{,}740-0{,}130\,r},\qquad \tau_D=0{,}348\,\tau\,r^{0{,}914}.
 \]
-Como o ensaio é um degrau de SP, uso esta tabela. A Tabela 7-2.2 (distúrbio, López) é calculada só para comparar. As tabelas já dão o PID na forma ideal, portanto não há conversão série$\to$ideal: $K_p=K_c$, $K_i=K_c/\tau_I$ e $K_d=K_c\tau_D$.
+Como o experimento é um degrau de SP, uso esta tabela. A Tabela 7-2.2 (distúrbio, López) é calculada só para comparar. As tabelas já dão o PID na forma ideal, portanto não há conversão série$\to$ideal: $K_p=K_c$, $K_i=K_c/\tau_I$ e $K_d=K_c\tau_D$.
 
 \textbf{Contas} (FOPDT de $\Vc3$: $K=0{,}3918$, $\tau=78{,}03$ s, $t_0=25{,}92$ s):
 \begin{align*}
@@ -29,7 +29,7 @@ Degrau de SP de 20 para 25\,\% em $t=50$ s (menor que nos outros itens porque o 
 \caption{Item 3.1, simulação: IAE com a planta reduzida (vermelho tracejado) e com a completa (preto), e Dahlin do item 1.1 (verde pontilhado).}
 \label{fig:q31_sim}
 \centering
-\includegraphics[width=.98\textwidth]{q31_sim.png}
+\includegraphics[width=\textwidth]{q31_sim.png}
 \legend{elaborado pela autora (\texttt{q31.m})}
 \end{figure}
 \begin{center}\small
@@ -41,33 +41,59 @@ Dahlin, completa & 0,0\,\% & 70 s & 172 s & 69,1\,\% & 62,9\,\%\\\bottomrule
 A sintonia IAE é bem mais rápida que a de Dahlin ($t_{63}=45$ s contra 70 s), ao custo de sobressinal e de pico de SC maiores, o esperado de um critério que minimiza o erro sem penalizar o esforço de controle. O sobressinal da reduzida (8,7\,\%) é maior que o da completa (2,8\,\%) por causa do atraso puro, que reduz a margem de ganho (Capítulo~\ref{chap:planta}).
 
 \subsection{Experimento (Q31\_1)}
-\textbf{O que foi feito.} O primeiro ensaio deste item foi feito com a derivada sem filtro e o ruído saturou o SO em 10 e 100\,\% e impediu a VP de chegar ao SP; por isso foi refeito com o bloco \texttt{DERIV\_FILT} ($T_f=1$ s), que é o ensaio apresentado (Q31\_1). A VP lida foi $\Vc1$. O SO ficou em manual em $51{,}0\,\%$ até a VP estabilizar em $44{,}1\,\%$; com a malha fechada, em $t=1005$ s o SP foi de $44{,}1$ para $50{,}1\,\%$ (degrau de 6 pontos).
+\textbf{O que foi feito.} O primeiro experimento deste item foi feito com a derivada sem filtro e o ruído saturou o SO em 10 e 100\,\% e impediu a VP de chegar ao SP; por isso foi refeito com o bloco \texttt{DERIV\_FILT} ($T_f=1$ s), que é o experimento apresentado (Q31\_1). A VP lida foi $\Vc1$. O SO ficou em manual em $51{,}0\,\%$ até a VP estabilizar em $44{,}1\,\%$; com a malha fechada, em $t=1005$ s o SP foi de $44{,}1$ para $50{,}1\,\%$ (degrau de 6 pontos).
 \begin{figure}[H]
-\caption{Registro do ScadaBR do ensaio Q31\_1.}
+\caption{Experimento Q31\_1, registro do ScadaBR.}
 \label{fig:scada_q31}
 \centering
-\includegraphics[width=.95\textwidth]{Q31_cons.png}
-\legend{ScadaBR}
+\includegraphics[width=\textwidth]{Q31_experimento_scada.png}
+\legend{experimento (ScadaBR)}
 \end{figure}
 \begin{figure}[H]
-\caption{Q31\_1 (item 3.1): VP e sinal de controle, ensaio $\times$ simulação do PLC.}
-\label{fig:q31_ensaio}
+\caption{Q31\_1 (item 3.1): VP e sinal de controle, experimento $\times$ simulação ideal.}
+\label{fig:q31_experimento}
 \centering
-\includegraphics[width=.98\textwidth]{q31_ensaio.png}
+\includegraphics[width=\textwidth]{q31_experimento.png}
 \legend{elaborado pela autora (\texttt{q31.m})}
 \end{figure}
 \begin{center}\small
-\begin{tabular}{lcc}\toprule & Ensaio & Simulação do PLC\\\midrule
+\begin{tabular}{lcc}\toprule & Experimento & Simulação ideal\\\midrule
 Sobressinal & 0\,\% & 0\,\%\\
-$t_{63,2}$ & 15 s & 15 s\\
-Acomodação ($\pm2\,\%$) & 157 s & 117 s\\
-Pico do SO no degrau ($K_p\Delta SP=43{,}3$ de salto previsto) & 93,1\,\% & 95,1\,\%\\
-SO final & 57,8\,\% & 58,0\,\%\\
-Desvio padrão do SO nos últimos 200 s & 0,19 & 0,13\\
-Erro da VP: RMS (máximo) & \multicolumn{2}{c}{0,06\,\% (1,07\,\%)}\\
-Erro do SC (medianas): RMS & \multicolumn{2}{c}{0,30\,\%}\\\bottomrule
+$t_{63,2}$ & 15 s & 14 s\\
+Acomodação ($\pm2\,\%$) & 157 s & 108 s\\
+Pico do SO no degrau ($K_p\Delta SP=43{,}3$ de salto previsto) & 93,1\,\% & 94,1\,\%\\
+SO final & 57,8\,\% & 57,7\,\%\\
+Desvio padrão do SO nos últimos 200 s & 0,19 & 0,00\\
+Erro da VP: RMS (máximo) & \multicolumn{2}{c}{0,07\,\% (0,68\,\%)}\\
+Erro do SC (medianas): RMS & \multicolumn{2}{c}{0,40\,\%}\\\bottomrule
 \end{tabular}\end{center}
 (O $t_{63}$ é de 15 s porque a VP é $\Vc1$, mais rápida que $\Vc3$.)
 
 \subsection{Conclusão do item 3.1}
-A sintonia IAE funcionou: a VP seguiu o SP sem sobressinal e com $t_{63}=15$ s, e a simulação reproduziu a VP com erro RMS de 0,06\,\% e o SC com 0,30\,\%. O sinal de controle ficou limpo (desvio padrão de 0,19) com o filtro de derivada, apesar do $K_d=71{,}63$, que com a derivada sem filtro tinha saturado o SO no primeiro ensaio. A acomodação do ensaio é maior (157 s contra 117 s) porque a VP ficou 2\,\% do degrau abaixo do SP por mais tempo, diferença de menos de 2 LSB do AD.
+A sintonia IAE funcionou: a VP seguiu o SP sem sobressinal e com $t_{63}=15$ s, e a simulação reproduziu a VP com erro RMS de 0,07\,\% e o SC com 0,40\,\%. O sinal de controle ficou limpo (desvio padrão de 0,19) com o filtro de derivada, apesar do $K_d=71{,}63$, que com a derivada sem filtro tinha saturado o SO no primeiro experimento. A acomodação do experimento é maior (157 s contra 108 s) porque a VP ficou 2\,\% do degrau abaixo do SP por mais tempo, diferença de menos de 2 LSB do AD.
+
+\subsection{Cálculo para $\Vc1$ (a variável lida no experimento)}
+Com o FOPDT de $\Vc1$ ($K=0{,}8672$, $\tau=23{,}31$ s, $t_0=0$) a razão $r=t_0/\tau$ é zero, fora da faixa $0{,}1<r<1$ da Tabela 7-2.3. Usei o limite inferior da faixa, $r=0{,}1$ (extrapolação), no \texttt{q\_vc1.m}:
+\begin{align*}
+K_p&=\frac{1{,}086}{0{,}8672}\,0{,}1^{-0{,}869}=1{,}2523\cdot7{,}396=9{,}263,\\
+T_i&=\frac{23{,}31}{0{,}740-0{,}130\cdot0{,}1}=\frac{23{,}31}{0{,}727}=32{,}06\ \text{s},\\
+T_d&=0{,}348\cdot23{,}31\cdot0{,}1^{0{,}914}=8{,}112\cdot0{,}1219=0{,}989\ \text{s},\\
+K_i&=\frac{9{,}263}{32{,}06}=0{,}2889,\qquad K_d=9{,}263\cdot0{,}989=9{,}159 .
+\end{align*}
+A Figura~\ref{fig:vc1_q31} compara o experimento (sintonia de $\Vc3$ no PLC) com as simulações ideais das duas sintonias.
+\begin{figure}[H]
+\caption{Item 3.1, $\Vc1$: experimento (azul), simulação com a sintonia usada (vermelho tracejado) e com a sintonia calculada para $\Vc1$ (verde).}
+\label{fig:vc1_q31}
+\centering
+\includegraphics[width=\textwidth]{vc1_q31.png}
+\legend{elaborado pela autora (\texttt{q\_vc1.m})}
+\end{figure}
+\begin{center}\small
+\begin{tabular}{lccc}\toprule & Experimento & Sim.\ sintonia usada ($\Vc3$) & Sim.\ sintonia de $\Vc1$\\\midrule
+$K_p$, $K_i$, $K_d$ & 7,222; 0,06449; 71,63 & 7,222; 0,06449; 71,63 & 9,263; 0,2889; 9,159\\
+Sobressinal & 0\,\% & 0\,\% & 0,2\,\%\\
+$t_{63,2}$ & 15 s & 14 s & 4 s\\
+Acomodação ($\pm2\,\%$) & 157 s & 108 s & 30 s\\
+Pico do SC depois do degrau & 93,1\,\% & 94,1\,\% & 100\,\% (satura)\\\bottomrule
+\end{tabular}\end{center}
+Calculada para $\Vc1$, a sintonia IAE seria cerca de 3,5 vezes mais rápida em $t_{63}$ (4 s contra 14 s), mas o SC chega a 100\,\% no degrau de 6 pontos, o que mostra o limite do uso do modelo com $t_0=0$ fora da faixa da tabela.
