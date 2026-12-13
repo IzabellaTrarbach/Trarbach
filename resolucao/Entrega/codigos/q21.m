@@ -29,7 +29,7 @@ figure('visible', 'off', 'Position', [50 50 1100 380]);
 subplot(1, 2, 1); plot(t, vp_servo, 'g', t, vp_reg, 'r:', t, vp_2gl, 'k'); grid on; xlabel('t [s]'); ylabel('VP [%]');
 title('Item 2.1 - VP simulada (FOPDT)'); legend('servo', 'regulatorio', '2GL alfa = 0,64', 'Location', 'southeast');
 subplot(1, 2, 2); plot(alfas, erro, 'k'); grid on; xlabel('alfa (TCC)'); ylabel('erro RMS contra o servo [%]'); title('Escolha do alfa');
-print('../relatorio/figuras/q21_sim.png', '-dpng', '-r110'); close;
+print('../figuras/q21_sim.png', '-dpng', '-r110'); close;
 for m = 1:3
   if m == 1, y = vp_servo; u = sc_servo; r = 'servo      '; elseif m == 2, y = vp_reg; u = sc_reg; r = 'regulatorio'; else, y = vp_2gl; u = sc_2gl; r = '2GL        '; end
   [ov, t63] = metricas_degrau(y(1:20:end), 20, 30, 51);

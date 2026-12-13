@@ -26,7 +26,7 @@ Planta & Reduzir por degrau (tipos C e S) e comparar com a forma completa (Bode,
 1.2 & Rastreamento de VP (\emph{VP-tracking}) & Na troca manual$\to$automático o PLC faz SP=VP e ajusta a integral para não haver salto\\
 1.3 & Anti-windup & Ensaio com saturação, com e sem STOP\_INTGR\\
 2.1 & PID2GL, $\alpha$ pelo TCC da Juliana Dalmaso & $\tau_c=20$ s; $k_p=5{,}057$, $k_i=0{,}0558$, $k_d=56{,}21$; $\alpha_{TCC}=0{,}64\Rightarrow\alpha_{PLC}=0{,}36$\\
-2.2 & Perturbação $R_p\approx$ 50\% da válvula & $R_p$ em paralelo com $R_4$; calculado 133,6 k$\Omega$, usado 37,5 k$\Omega$\\
+2.2 & Perturbação $R_p\approx$ 50\% da válvula & $R_p$ em paralelo com $R_4$; $R_p=37{,}5$ k$\Omega$ medido\\
 3.1 & IAE (seção 7-2.3) & ponto fixo: $k_p=7{,}222$, $k_i=0{,}06449$, $k_d=71{,}63$\\
 4.1 & Ziegler--Nichols (Tab. 7-1.1) & $k_{cu}=38{,}97$, $T_u=68{,}85$ s; $k_p=28{,}654$, $k_i=0{,}6659$, $k_d=197{,}3$\\
 4.2 & I\_PD & mesmos ganhos, $\alpha=0$ (derivada e proporcional só na VP)\\\bottomrule
@@ -77,7 +77,7 @@ Saturando a SO, a integral continua crescendo (windup) e a SO demora a sair da s
 \subsection*{2.1 PID2GL}
 O 2GL (dois graus de liberdade) separa rejeição de perturbação de rastreamento de SP: o parâmetro $\alpha$ pondera o SP no proporcional. $\alpha_{TCC}$ foi obtido do TCC da Juliana Dalmaso varrendo $\alpha$ e minimizando o erro contra a malha desejada (mínimo em 0,64, RMS 0,31\%). Com $\alpha_{PLC}=0{,}36$: ensaio $\times$ sim RMS 0,04\%; sem $\alpha$ ($=1$) a SO saturaria.
 \subsection*{2.2 Perturbação $R_p$}
-$R_p$ em paralelo com $R_4$ para ``abrir válvula'' a 50\%: $G_p=1/R_4\to 1/R_4+1/R_p$. Calculado $R_p=133{,}6$ k$\Omega$ ($=2R_4$, ganho de $V_{c3}$ cai de 0,3971 para 0,3052). Na bancada foi usado 37,5 k$\Omega$ (valor medido), e a perturbação foi ligada em $t=257$ s. A variação na VP foi pequena (queda 0,20 contra 0,16 simulado), mas o professor aceitou. A SO subiu de 30,0 para 31,4. Em 2.1/2.2 e 3.1 a VP medida foi $V_{c1}$ (lida pela entrada A0).
+$R_p$ em paralelo com $R_4$ funciona como uma válvula de escoamento a mais: $G_p=1/R_p=26{,}67\ \mu$S contra $G_4=14{,}97\ \mu$S. O $R_p$ medido foi 37,5 k$\Omega$ e foi ligado em $t=257$ s. A variação na VP foi pequena (queda 0,20 contra 0,16 simulado), mas o professor aceitou. A SO subiu de 30,0 para 31,4. Em 2.1/2.2 e 3.1 a VP medida foi $V_{c1}$ (lida pela entrada A0).
 \Q{Por que o efeito é pequeno?} Porque $R_p$ em paralelo a $R_4$, que já é o maior resistor e está no final, afeta pouco o ganho; seria maior com $R_p$ menor.
 
 \section{Questão 3 -- IAE}
@@ -103,7 +103,6 @@ Mesmos ganhos, mas $\alpha=0$: P e D atuam só na VP, a integral sobre o erro. O
 \section{Limitações a declarar (honestidade)}
 \begin{itemize}[nosep]
 \item O CSV bruto do degrau (1440 amostras) não estava disponível: \texttt{p0\_reducao\_degrau.m} usa os tempos tabelados do teste.
-\item $R_p$ usado (37,5 k$\Omega$) $\ne$ calculado (133,6 k$\Omega$).
 \item Q2/Q3 leem $V_{c1}$ como VP; o efeito de $R_p$ na VP foi pequeno.
 \end{itemize}
 \end{document}

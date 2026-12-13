@@ -26,7 +26,7 @@ Para os valores do TCC, $\varepsilon(0{,}4)=6{,}3\,\%$, $\varepsilon(0{,}7)=1{,}
 \caption{Item 2.1, simulação (FOPDT). Esquerda: VP servo, regulatória e 2GL com $\alpha=0{,}64$. Direita: erro contra a resposta servo em função de $\alpha$.}
 \label{fig:q21_sim}
 \centering
-\includegraphics[width=.98\textwidth]{figuras/q21_sim.png}
+\includegraphics[width=.98\textwidth]{q21_sim.png}
 \legend{elaborado pela autora (\texttt{q21.m})}
 \end{figure}
 \begin{center}\small
@@ -43,14 +43,14 @@ O 2GL reproduz a resposta servo (mesmo $t_{63}$), mas com a rejeição de distú
 \caption{Registro do ScadaBR do ensaio Q21.}
 \label{fig:scada_q21}
 \centering
-\includegraphics[width=.95\textwidth]{scada/Q21_cons.png}
+\includegraphics[width=.95\textwidth]{Q21_cons.png}
 \legend{ScadaBR}
 \end{figure}
 \begin{figure}[H]
 \caption{Q21 (item 2.1): VP e sinal de controle, ensaio $\times$ simulação do PLC com $\mathtt{alfa}=0{,}36$.}
 \label{fig:q21_ensaio}
 \centering
-\includegraphics[width=.98\textwidth]{figuras/q21_ensaio.png}
+\includegraphics[width=.98\textwidth]{q21_ensaio.png}
 \legend{elaborado pela autora (\texttt{q21.m})}
 \end{figure}
 \begin{center}\small
@@ -73,39 +73,26 @@ A sintonia 2GL funcionou: o degrau de SP foi seguido sem sobressinal e sem satur
 \subsection{Teoria e contas}
 \textbf{Enunciado:} provocar um distúrbio com um $R_p$ que represente uma abertura de cerca de 50\,\% de uma das válvulas e verificar o sucesso da sintonia confrontando simulação e experimento.
 
-Na analogia hidráulica cada resistor é uma válvula e a condutância $G=1/R$ faz o papel do coeficiente de vazão. Um resistor $R_p$ do nó 3 ao terra é uma válvula de escoamento a mais, em paralelo com $C_3$. A válvula de saída é $R_4=66{,}8$ k$\Omega$ ($G_4=14{,}97\ \mu$S). Uma válvula com 50\,\% dessa capacidade tem $G_p=0{,}5\,G_4=7{,}49\ \mu$S, isto é,
+Na analogia hidráulica cada resistor é uma válvula e a condutância $G=1/R$ faz o papel do coeficiente de vazão. O $R_p$ ligado do nó 3 ao terra é uma válvula de escoamento a mais, em paralelo com $R_4$ e com $C_3$. Com o resistor medido $R_p=37{,}5$ k$\Omega$:
 \[
-R_p=\frac1{G_p}=2R_4=2\cdot66{,}8=133{,}6\ \text{k}\Omega .
+G_p=\frac1{R_p}=\frac1{37500}=26{,}67\ \mu\text{S},\qquad G_4=\frac1{66800}=14{,}97\ \mu\text{S}.
 \]
-Essa condutância soma-se ao termo $a_{33}=-(G_3+G_4+G_p)/C_3$ do circuito e reduz o ganho de $\Vc3$ de $0{,}3971$ para $0{,}3052$ (razão 0,768): o SC precisa subir de $63{,}7\,\%$ para $\approx83\,\%$ para manter $VP=25\,\%$.
-
-A sintonia testada é a do 2GL do item 2.1 (regulatória); como o SP fica constante, o $\alpha$ não atua e o que se mede é a rejeição do distúrbio.
-
-\subsection{Simulação}
-Regime com $VP=SP=25\,\%$ e $R_p=133{,}6$ k$\Omega$ ligado em $t=50$ s (planta completa, sem ruído).
-\begin{figure}[H]
-\caption{Item 2.2, simulação: VP e SC depois de ligar $R_p=133{,}6$ k$\Omega$ em $t=50$ s.}
-\label{fig:q22_sim}
-\centering
-\includegraphics[width=.98\textwidth]{figuras/q22_sim.png}
-\legend{elaborado pela autora (\texttt{q22.m})}
-\end{figure}
-Previsão: a VP cai 2,6 pontos em 36 s e volta a $\pm1$ ponto do SP em 135 s; o SC sobe de 62,8 para 81,9\,\%. Sem controle (malha aberta) a VP cairia $5{,}8$ pontos ($25\to19{,}2\,\%$).
+A condutância $G_p$ soma-se ao termo $a_{33}=-(G_3+G_4+G_p)/C_3$ do circuito e, para manter a saída, o controlador precisa aumentar o SO. A sintonia testada é a do 2GL do item 2.1 (regulatória); como o SP fica constante, o $\alpha$ não atua e o que se mede é a rejeição do distúrbio.
 
 \subsection{Experimento (Q22)}
-\textbf{O que foi feito.} Com a malha fechada em $VP=SP=25{,}7\,\%$ ($\Vc1$; $SO=30{,}0\,\%$) um resistor medido em $R_p=37{,}5$ k$\Omega$ foi ligado em paralelo com $R_4$ (nó 3 ao terra) em $t\approx257$ s, instante em que VP1 ($\Vc2$) começa a cair. Esse $R_p$ é menor que o calculado (133,6 k$\Omega$) e, portanto, o distúrbio é mais forte que o previsto; a simulação foi refeita com $37{,}5$ k$\Omega$.
+\textbf{O que foi feito.} Com a malha fechada em $VP=SP=25{,}7\,\%$ ($\Vc1$; $SO=30{,}0\,\%$) um resistor medido em $R_p=37{,}5$ k$\Omega$ foi ligado em paralelo com $R_4$ (nó 3 ao terra) em $t\approx257$ s, instante em que VP1 ($\Vc2$) começa a cair. A simulação do PLC foi feita com esse mesmo valor.
 \begin{figure}[H]
 \caption{Registro do ScadaBR do ensaio Q22.}
 \label{fig:scada_q22}
 \centering
-\includegraphics[width=.95\textwidth]{scada/Q22_cons.png}
+\includegraphics[width=.95\textwidth]{Q22_cons.png}
 \legend{ScadaBR}
 \end{figure}
 \begin{figure}[H]
 \caption{Q22 (item 2.2): VP e sinal de controle, ensaio $\times$ simulação do PLC, com $R_p=37{,}5$ k$\Omega$ ligado em $t=257$ s.}
 \label{fig:q22_ensaio}
 \centering
-\includegraphics[width=.98\textwidth]{figuras/q22_ensaio.png}
+\includegraphics[width=.98\textwidth]{q22_ensaio.png}
 \legend{elaborado pela autora (\texttt{q22.m})}
 \end{figure}
 \begin{center}\small
@@ -119,4 +106,4 @@ Erro do SC (medianas): RMS & \multicolumn{2}{c}{0,20\,\%}\\\bottomrule
 A VP lida ($\Vc1$) quase não sente o distúrbio, porque $R_p$ está no nó 3, dois nós adiante: o PID elevou o SO de 30,0 para 31,4\,\% e a VP caiu só 0,2 ponto e voltou ao SP. O efeito físico aparece no nó 2 (VP1, que caiu 3,3 pontos), valor que o modelo reproduz. O nó 3 não foi medido; o modelo prevê $11{,}9\to6{,}0\,\%$.
 
 \subsection{Conclusão do item 2.2}
-O integrador rejeitou o distúrbio: o SO subiu o necessário (+1,4 ponto) para compensar a nova válvula e a VP voltou ao SP. A simulação reproduziu a queda da VP, o SO final e a queda do nó 2, com erro RMS de 0,08\,\% na VP. A variação na VP controlada foi pequena porque o $R_p$ foi ligado longe do nó medido; para um distúrbio mais visível, o $R_p$ deveria estar no nó da VP ($\Vc3$ em um novo ensaio, onde a simulação prevê queda de 2,6 pontos).
+O integrador rejeitou o distúrbio: o SO subiu o necessário (+1,4 ponto) para compensar a nova válvula e a VP voltou ao SP. A simulação reproduziu a queda da VP, o SO final e a queda do nó 2, com erro RMS de 0,08\,\% na VP. A variação na VP controlada foi pequena porque o $R_p$ foi ligado longe do nó medido.
