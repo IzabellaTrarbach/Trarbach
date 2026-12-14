@@ -27,7 +27,8 @@ Degrau de SP de 10 para 12\,\% em $t=50$ s. O degrau é pequeno porque o ganho a
 \caption{Item 4.1, simulação. Em cima: VP com a planta completa (preto) e com a reduzida (vermelho tracejado, instável). Embaixo: SC com a planta completa.}
 \label{fig:q41_sim}
 \centering
-\includegraphics[width=\textwidth]{q41_sim.png}
+\includegraphics[width=\textwidth]{q41_sim_vp.png}\\[2mm]
+\includegraphics[width=\textwidth]{q41_sim_sc.png}
 \legend{elaborado pela autora (\texttt{q41.m})}
 \end{figure}
 Com a planta completa, o sobressinal foi de 63,5\,\%, o $t_{63}$ de 21 s, a acomodação de 240 s e o pico de SC de 85,5\,\%. A razão de decaimento é $0{,}327/1{,}271=0{,}26\approx1/4$, o critério de projeto do método. Com a planta reduzida o mesmo PID é instável, porque $K_p=28{,}7$ é maior que o $K_{cu}$ da reduzida (13,7). Isso confirma que o Ziegler--Nichols precisa do $K_{cu}$ da planta real.
@@ -45,7 +46,8 @@ A VP lida foi a $\Vc3$. A malha foi fechada em $VP\approx3{,}9\,\%$. O registro 
 \caption{Q41: VP e sinal de controle, experimento (azul) e simulação (vermelho tracejado).}
 \label{fig:q41_experimento}
 \centering
-\includegraphics[width=\textwidth]{q41_experimento.png}
+\includegraphics[width=\textwidth]{q41_experimento_vp.png}\\[2mm]
+\includegraphics[width=\textwidth]{q41_experimento_sc.png}
 \legend{elaborado pela autora (\texttt{q41.m})}
 \end{figure}
 
@@ -84,7 +86,8 @@ Degrau de 10 para 12\,\% em $t=50$ s, planta completa, comparando PI\_D ($b=1$) 
 \caption{Item 4.2, simulação: PI\_D (preto) e I\_PD (vermelho) com a sintonia de Ziegler--Nichols.}
 \label{fig:q42_sim}
 \centering
-\includegraphics[width=\textwidth]{q42_sim.png}
+\includegraphics[width=\textwidth]{q42_sim_vp.png}\\[2mm]
+\includegraphics[width=\textwidth]{q42_sim_sc.png}
 \legend{elaborado pela autora (\texttt{q42.m})}
 \end{figure}
 \begin{center}\small
@@ -106,7 +109,8 @@ A malha foi fechada com $\mathtt{alfa}=0$ em $VP\approx7{,}8\,\%$. Em seguida o 
 \caption{Q42 (I\_PD): VP e sinal de controle, experimento (azul) e simulação (vermelho tracejado).}
 \label{fig:q42_experimento}
 \centering
-\includegraphics[width=\textwidth]{q42_experimento.png}
+\includegraphics[width=\textwidth]{q42_experimento_vp.png}\\[2mm]
+\includegraphics[width=\textwidth]{q42_experimento_sc.png}
 \legend{elaborado pela autora (\texttt{q42.m})}
 \end{figure}
 

@@ -36,11 +36,16 @@ printf('alfa = 0,40: %.2f %%   alfa = 0,70: %.2f %%   alfa = 0,99: %.2f %%\n', e
 alfa_plc = 1 - alfa;  printf('No programa do PLC: alfa = 1 - %.2f = %.2f\n', alfa, alfa_plc);
 [~, vp_reg, sc_reg] = simula_fopdt(fop, SP, struct('kp', S(1).kp, 'ki', S(1).ki, 'kd', S(1).kd));
 [~, vp_2gl, sc_2gl] = simula_fopdt(fop, SP, struct('kp', S(1).kp, 'ki', S(1).ki, 'kd', S(1).kd, 'b', alfa_plc));
-figure('visible', 'off', 'Position', [50 50 1000 720]);
-subplot(2, 1, 1); plot(t, vp_servo, 'g', t, vp_reg, 'r:', t, vp_2gl, 'k'); grid on; xlabel('t [s]'); ylabel('VP [%]');
-title('Item 2.1 - VP simulada (FOPDT)'); legend('servo', 'regulatorio', '2GL alfa = 0,64', 'Location', 'southeast');
-subplot(2, 1, 2); plot(alfas, erro, 'k'); grid on; xlabel('alfa (TCC)'); ylabel('erro RMS contra o servo [%]'); title('Escolha do alfa');
-print('../figuras/q21_sim.png', '-dpng', '-r110'); close;
+if ~exist('../figuras', 'dir'), mkdir('../figuras'); end
+figure('Position', [50 50 900 450]);
+plot(t, vp_servo, 'g', t, vp_reg, 'r:', t, vp_2gl, 'k', 'linewidth', 1.2); grid on;
+xlabel('t (s)'); ylabel('VP (%)'); title('Item 2.1 - VP simulada (FOPDT)');
+legend('servo', 'regulatorio', '2GL alfa = 0,64', 'location', 'southeast');
+print('../figuras/q21_sim_vp.png', '-dpng', '-r110');
+figure('Position', [50 50 900 450]);
+plot(alfas, erro, 'k', 'linewidth', 1.2); grid on;
+xlabel('alfa (TCC)'); ylabel('erro RMS contra o servo (%)'); title('Item 2.1 - escolha do alfa');
+print('../figuras/q21_sim_erro.png', '-dpng', '-r110');
 for m = 1:3
   if m == 1, y = vp_servo; u = sc_servo; r = 'servo      '; elseif m == 2, y = vp_reg; u = sc_reg; r = 'regulatorio'; else, y = vp_2gl; u = sc_2gl; r = '2GL        '; end
   [ov, t63] = metricas_degrau(y(1:20:end), 20, 30, 51);

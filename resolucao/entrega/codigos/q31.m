@@ -29,11 +29,17 @@ cD = struct('kp', 3.523, 'ki', 0.03872, 'kd', 39.16);
 [t, vpA, scA] = simula_fopdt(fop, SP, c);
 [~, vpB, scB] = simula_ideal(SP, c);
 [~, vpD, scD] = simula_ideal(SP, cD);
-figure('visible', 'off', 'Position', [50 50 1000 720]);
-subplot(2, 1, 1); plot(t, vpA, 'r--', t, vpB, 'k', t, vpD, 'g:'); grid on; xlabel('t [s]'); ylabel('VP [%]'); title('Item 3.1 - VP simulada');
-legend('IAE, FOPDT', 'IAE, completa', 'Dahlin (item 1.1)', 'Location', 'southeast');
-subplot(2, 1, 2); plot(t, scA, 'r--', t, scB, 'k', t, scD, 'g:'); grid on; xlabel('t [s]'); ylabel('SC [%]'); title('Sinal de controle simulado');
-print('../figuras/q31_sim.png', '-dpng', '-r110'); close;
+if ~exist('../figuras', 'dir'), mkdir('../figuras'); end
+figure('Position', [50 50 900 450]);
+plot(t, vpA, 'r--', t, vpB, 'k', t, vpD, 'g:', 'linewidth', 1.2); grid on;
+xlabel('t (s)'); ylabel('VP (%)'); title('Item 3.1 - VP simulada');
+legend('IAE, FOPDT', 'IAE, completa', 'Dahlin (item 1.1)', 'location', 'southeast');
+print('../figuras/q31_sim_vp.png', '-dpng', '-r110');
+figure('Position', [50 50 900 450]);
+plot(t, scA, 'r--', t, scB, 'k', t, scD, 'g:', 'linewidth', 1.2); grid on;
+xlabel('t (s)'); ylabel('SC (%)'); title('Item 3.1 - sinal de controle simulado');
+legend('IAE, FOPDT', 'IAE, completa', 'Dahlin (item 1.1)', 'location', 'northeast');
+print('../figuras/q31_sim_sc.png', '-dpng', '-r110');
 for m = 1:3
   if m == 1, y = vpA; u = scA; rot = 'IAE FOPDT    '; elseif m == 2, y = vpB; u = scB; rot = 'IAE completa  '; else, y = vpD; u = scD; rot = 'Dahlin compl. '; end
   [ov, t63, ts] = metricas_degrau(y(1:20:end), 20, 25, 51);

@@ -98,9 +98,9 @@ O método de Sundaresan e Krishnaswamy usa os pontos de 35,3 e 85,3\,\%, com $\t
 Nas contas seguintes usam-se os valores com mais casas ($\Vc3$: $K=0{,}3918$, $\tau=78{,}03$ s, $t_0=25{,}92$ s), que são os da sintonia programada no PLC. A regra do livro (constante de tempo igual à maior constante da planta e atraso igual à soma das menores) dá $\tau=68{,}7$ s e $t_0=16{,}0+10{,}4=26{,}4$ s, próximos do experimento.
 
 \section{Comparação das respostas ao degrau}
-A Figura~\ref{fig:degrau_ft} compara as respostas normalizadas da função completa e da reduzida. Os pontos azuis são os instantes medidos no experimento.
+A Figura~\ref{fig:degrau_ft} compara as respostas normalizadas da função completa e da reduzida. Os círculos são os instantes medidos no experimento.
 \begin{figure}[H]
-\caption{Resposta ao degrau: função completa (preto), reduzida (vermelho tracejado) e pontos do experimento (azul).}
+\caption{Resposta ao degrau normalizada: função completa (linha cheia), reduzida (linha tracejada) e pontos do experimento (círculos). Vc1 em azul, Vc2 em vermelho e Vc3 em preto.}
 \label{fig:degrau_ft}
 \centering
 \includegraphics[width=\textwidth]{degrau_ft.png}
@@ -147,10 +147,11 @@ Em $\omega=0{,}1$ rad/s o atraso já contribui com $148^\circ$, e essa é a dife
 
 A Figura~\ref{fig:bode} mostra os diagramas. Até cerca de $0{,}05$ rad/s as curvas coincidem. Acima disso o módulo da reduzida cai mais devagar ($-20$ dB/década contra $-60$ dB/década da completa de $\Vc3$) e a fase da reduzida continua caindo. A fase da completa tende a $-90^\circ$ ($\Vc1$), $-180^\circ$ ($\Vc2$) e $-270^\circ$ ($\Vc3$).
 \begin{figure}[H]
-\caption{Diagramas de Bode das funções completas (preto) e reduzidas (vermelho tracejado). A linha azul pontilhada marca $-180^\circ$.}
+\caption{Diagramas de Bode (módulo em cima, fase embaixo) das funções completas (linha cheia) e reduzidas (linha tracejada). Vc1 em azul, Vc2 em vermelho e Vc3 em preto; a linha verde pontilhada marca $-180^\circ$.}
 \label{fig:bode}
 \centering
-\includegraphics[width=\textwidth]{bode.png}
+\includegraphics[width=\textwidth]{bode_modulo.png}\\[2mm]
+\includegraphics[width=\textwidth]{bode_fase.png}
 \legend{elaborado pela autora (\texttt{p0\_bode\_margens.m})}
 \end{figure}
 

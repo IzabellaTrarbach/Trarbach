@@ -24,11 +24,17 @@ SP = [20 * ones(50, 1); 30 * ones(450, 1)];
 c = struct('kp', kp, 'ki', ki, 'kd', kd);
 [t, vpA, scA] = simula_fopdt(fop, SP, c);
 [~, vpB, scB] = simula_ideal(SP, c);
-figure('visible', 'off', 'Position', [50 50 1000 720]);
-subplot(2, 1, 1); plot(t, vpA, 'r--', t, vpB, 'k', [0 500], [30 30], 'k:'); grid on; xlabel('t [s]'); ylabel('VP [%]'); title('Item 1.1 - VP simulada');
-legend('FOPDT', 'planta completa', 'Location', 'southeast');
-subplot(2, 1, 2); plot(t, scA, 'r--', t, scB, 'k'); grid on; xlabel('t [s]'); ylabel('SC [%]'); title('Sinal de controle simulado');
-print('../figuras/q11_sim.png', '-dpng', '-r110'); close;
+if ~exist('../figuras', 'dir'), mkdir('../figuras'); end
+figure('Position', [50 50 900 450]);
+plot(t, vpA, 'r--', t, vpB, 'k', [0 500], [30 30], 'k:', 'linewidth', 1.2); grid on;
+xlabel('t (s)'); ylabel('VP (%)'); title('Item 1.1 - VP simulada');
+legend('FOPDT', 'planta completa', 'SP', 'location', 'southeast');
+print('../figuras/q11_sim_vp.png', '-dpng', '-r110');
+figure('Position', [50 50 900 450]);
+plot(t, scA, 'r--', t, scB, 'k', 'linewidth', 1.2); grid on;
+xlabel('t (s)'); ylabel('SC (%)'); title('Item 1.1 - sinal de controle simulado');
+legend('FOPDT', 'planta completa', 'location', 'northeast');
+print('../figuras/q11_sim_sc.png', '-dpng', '-r110');
 for m = 1:2
   if m == 1, y = vpA; u = scA; rot = 'FOPDT   '; else, y = vpB; u = scB; rot = 'completa'; end
   [ov, t63, ts] = metricas_degrau(y(1:20:end), 20, 30, 51);

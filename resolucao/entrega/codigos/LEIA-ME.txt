@@ -14,3 +14,5 @@ O arquivo .octaverc desta pasta define o tamanho das letras e das linhas das fig
 
 O p0_reducao_degrau.m confere os valores do teste ao degrau com ../dados/Degrau.csv.
 Os ganhos e tempos das FTs reduzidas passam entre os scripts pelo arquivo reduzidas.txt.
+
+As figuras abrem na tela e sao salvas em ../figuras (uma figura por grafico, sem subplot).
