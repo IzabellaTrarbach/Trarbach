@@ -1,31 +1,6 @@
 \chapter{Introdução}
 \label{chap:introducao}
 
-Este relatório resolve a Segunda Avaliação de Controle de Processos (Prof.\ Saul da S.\ Munareto, IFES Serra). A planta é o circuito RC de terceira ordem do grupo G (Capítulo~\ref{chap:planta}), e a variável controlada é a tensão $\Vc3$. Nos experimentos dos itens 2.1 e 2.2 a variável lida foi a $\Vc1$, sem intenção. Isso é dito nos itens e nas conclusões.
+Este relatório resolve a Segunda Avaliação de Controle de Processos (Prof.\ Saul da S.\ Munareto, IFES Serra). A planta é o circuito RC de terceira ordem do grupo G (Capítulo~\ref{chap:planta}), e a variável controlada é a tensão $\Vc3$. Nos experimentos dos itens 2.1 e 2.2 a variável lida foi a $\Vc1$, sem intenção. 
 
-\textbf{Bancada.} A saída analógica de um Arduino Uno alimenta o circuito, e as tensões dos capacitores entram nas entradas analógicas. O Arduino executa o OpenPLC com um PI\_D paralelo. O ScadaBR supervisiona e grava os dados por Modbus, com uma amostra por segundo. Dados da bancada:
-\begin{itemize}
-\item VP: entrada \texttt{\%IW0} (pino A0), AD de 10 bits, com 1 LSB $=100/1024=0{,}098\,\%$ da escala (100\,\% $=5$ V);
-\item sinal de controle (SO no ScadaBR): saída \texttt{\%QW1} (PWM no pino 10), limitada entre 10 e 100\,\%;
-\item SP: \texttt{\%QW0}; chave manual/automático: \texttt{\%QX0.0} (pino 7);
-\item tarefa do PLC executada a cada 20 ms; grandezas em \% da escala e tempos em segundos.
-\end{itemize}
-
-\textbf{Ruído no sinal de controle.} No primeiro programa a derivada era calculada pelo bloco \texttt{DERIVATIVE} (diferença de 4 pontos, sem filtro). O AD quantiza a VP em passos de 1 LSB, a derivada amplificava esses passos e o SO ficava ruidoso. Para resolver, acrescentou-se o bloco \texttt{DERIV\_FILT}, um filtro de derivada $s/(T_fs+1)^2$ com $T_f=1$ s. Os experimentos da Questão 1 e do item 3.1 foram feitos sem o filtro. Os das Questões 2 e 4 usaram o filtro.
-
-\textbf{Organização.} O Capítulo~\ref{chap:planta} traz as funções de transferência, a redução por teste ao degrau e a comparação entre as formas completa e reduzida. Cada item das Questões (Capítulos~\ref{chap:q1} a \ref{chap:q4}) segue a ordem: o que se pede, contas, simulação, experimento, comparação e conclusão. A simulação é ideal: circuito completo, controlador contínuo e, na comparação, o SP, o SO inicial e a VP inicial do próprio experimento. Os \emph{scripts} em Octave estão na pasta \texttt{codigos/}, um por item (Tabela~\ref{tab:scripts}).
-
-\begin{table}[H]
-\caption{Itens do enunciado, scripts e arquivos de dados.}
-\label{tab:scripts}
-\centering\small
-\begin{tabular}{p{2.0cm}p{4.2cm}p{4.2cm}p{1.2cm}}\toprule
-Item & Script (\texttt{codigos/}) & Dados (\texttt{dados/}) & Lido\\\midrule
-Planta & \texttt{p0\_modelo\_completo.m}, \texttt{p0\_reducao\_degrau.m}, \texttt{p0\_bode\_margens.m} & \texttt{Degrau.csv} & ---\\
-1.1, 1.2, 1.3 & \texttt{q11.m}, \texttt{q12.m}, \texttt{q13.m} & \texttt{Q11.csv}, \texttt{Q12.csv}, \texttt{Q13a.csv}, \texttt{Q13b.csv} & $\Vc3$\\
-2.1, 2.2 & \texttt{q21.m}, \texttt{q22.m} & \texttt{Q21.csv}, \texttt{Q22.csv} & $\Vc1$\\
-3.1 & \texttt{q31.m} & \texttt{Q31.csv} & $\Vc3$\\
-4.1, 4.2 & \texttt{q41.m}, \texttt{q42.m} & \texttt{Q41.csv}, \texttt{Q42.csv} & $\Vc3$\\\bottomrule
-\end{tabular}
-\legend{elaborado pela autora}
-\end{table}
+\textbf{Ruído no sinal de controle:} No primeiro programa a derivada era calculada pelo bloco \texttt{DERIVATIVE} (diferença de 4 pontos, sem filtro). O AD quantiza a VP em passos de 1 LSB, a derivada amplificava esses passos e o SO ficava ruidoso. Para resolver, acrescentou-se o bloco \texttt{DERIV\_FILT}, um filtro de derivada $s/(T_fs+1)^2$ com $T_f=1$ s. Os experimentos da Questão 1 e do item 3.1 foram feitos sem o filtro. Os das Questões 2 e 4 usaram o filtro.
