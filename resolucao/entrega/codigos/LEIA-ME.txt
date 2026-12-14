@@ -6,7 +6,7 @@ p0_bode_margens.m      Bode, margens de ganho/fase, Kcu por Routh: completo x re
 q11.m  Dahlin          q12.m  VP-tracking        q13.m  anti-windup (Q13a e Q13b)
 q21.m  PID2GL          q22.m  perturbacao Rp (com atraso na entrada do Rp)
 q31.m  IAE             q41.m  Ziegler-Nichols    q42.m  I_PD
-q_vc1.m                itens 2.1, 2.2 e 3.1 calculados para Vc1 (a variavel lida nesses experimentos)
+q_vc1.m                itens 2.1 e 2.2 calculados para Vc1 (a variavel lida nesses experimentos)
 executa_tudo.m         roda todos e grava resultados.txt
 
 Funcoes de apoio: carrega_csv (le o CSV do ScadaBR), planta_rc (circuito RC), simula_ideal (simulacao ideal da malha,

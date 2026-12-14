@@ -1,4 +1,4 @@
-% q_vc1.m - ITENS 2.1, 2.2 e 3.1 CALCULADOS PARA Vc1 (a variavel que o PLC leu nesses experimentos).
+% q_vc1.m - ITENS 2.1 e 2.2 CALCULADOS PARA Vc1 (a variavel que o PLC leu nesses experimentos).
 % Para cada item: (1) sintonia com o FOPDT de Vc1; (2) simulacao ideal do circuito completo (no 1) com a sintonia
 % calculada para Vc1, desenhada sobre o experimento e sobre a simulacao com a sintonia que estava no PLC (Vc3).
 clear; clc;
@@ -71,27 +71,3 @@ printf('     queda maxima da VP (Vc1): experimento %.2f | simulacao usada %.2f |
        vp_sp - min(movmedian(d.VP(t0r:end), 5)), vp_sp - min(vpU(t0r:end)), vp_sp - min(vpN(t0r:end)));
 printf('     SO final: experimento %.1f | simulacao usada %.1f | simulacao Vc1 %.1f %%\n', so_depois, median(scU(end-60:end)), median(scN(end-60:end)));
 graf_vc1(t, d.SP, d.VP, vpU, vpN, d.SO, scU, scN, 'Item 2.2 - Vc1 (Rp = 37,5 kohm)', 'vc1_q22');
-
-% =============== ITEM 3.1: IAE (Tabela 7-2.3, ponto fixo) ===============
-% A tabela vale para 0,1 < t0/tau < 1; o Vc1 tem t0 = 0, entao uso o limite inferior r = 0,1 (extrapolacao).
-r = 0.1;
-Kc = 1.086 / K * r^(-0.869);  Ti = tau / (0.740 - 0.130 * r);  Td = 0.348 * tau * r^0.914;
-Ki = Kc / Ti;  Kd = Kc * Td;
-printf('\n3.1  IAE com r = %.1f: Kp = %.3f  Ti = %.2f s  Td = %.2f s  Ki = %.4f  Kd = %.3f\n', r, Kc, Ti, Td, Ki, Kd);
-d = carrega_csv('../dados/Q31_1.csv');  i0 = 961;
-SO = d.SO(i0:end);  SPe = d.SP(i0:end);  VP = d.VP(i0:end);  t = (0:numel(SPe)-1)';  ix = (1:20:20*numel(SPe))';
-base = struct('so0', d.SO(i0-1), 'vp0', VP(1), 'no', 1, 'umin', 10);
-cU = base;  cU.kp = 7.222;  cU.ki = 0.06449;  cU.kd = 71.63;
-cN = base;  cN.kp = Kc;     cN.ki = Ki;       cN.kd = Kd;
-[~, vpU, scU] = simula_ideal('completa', SPe, cU);  vpU = vpU(ix);  scU = scU(ix);
-[~, vpN, scN] = simula_ideal('completa', SPe, cN);  vpN = vpN(ix);  scN = scN(ix);
-k = find(abs(diff(SPe)) > 0.5, 1) + 1;
-[ov(1), t63(1), ts(1)] = metricas_degrau(movmedian(VP, 9), SPe(1), SPe(end), k);
-[ov(2), t63(2), ts(2)] = metricas_degrau(vpU, SPe(1), SPe(end), k);
-[ov(3), t63(3), ts(3)] = metricas_degrau(vpN, SPe(1), SPe(end), k);
-printf('     degrau %.1f -> %.1f em t = %d s\n', SPe(1), SPe(end), k - 1);
-printf('     experimento:         sobressinal %.1f %% | t63 %d s | acomodacao %d s | pico SO %.1f %%\n', ov(1), t63(1), ts(1), max(SO(k:end)));
-printf('     simulacao usada:    sobressinal %.1f %% | t63 %d s | acomodacao %d s | pico SC %.1f %%\n', ov(2), t63(2), ts(2), max(scU(k:end)));
-printf('     simulacao Vc1:      sobressinal %.1f %% | t63 %d s | acomodacao %d s | pico SC %.1f %%\n', ov(3), t63(3), ts(3), max(scN(k:end)));
-graf_vc1(t, SPe, VP, vpU, vpN, SO, scU, scN, 'Item 3.1 - Vc1', 'vc1_q31');
-
