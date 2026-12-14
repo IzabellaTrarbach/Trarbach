@@ -96,10 +96,31 @@ Com a malha fechada em $VP=SP=25{,}7\,\%$ ($\Vc1$) e $SO=30{,}0\,\%$, ligou-se o
 \subsection{Simulação e comparação em Octave}
 O $R_p$ foi ligado à mão, então o instante exato não é conhecido. O script \texttt{q22.m} simula o circuito completo com o mesmo PID 2GL e liga o $R_p$ em $t=257+\text{atraso}$, com um \emph{atraso na entrada} do $R_p$ de 0 a 30 s. Escolhe-se o atraso de menor erro RMS entre a $\Vc2$ medida e a simulada (VP1). Resultou \textbf{6 s}.
 \begin{figure}[H]
-\caption{Q22: simulação (vermelho tracejado) sobre o experimento (azul), com atraso na entrada do $R_p$ de 6 s.}
-\label{fig:q22_experimento}
+\caption{Q22: VP ($\Vc1$), experimento (azul) e simulação (vermelho tracejado).}
+\label{fig:q22_vp}
 \centering
-\includegraphics[width=\textwidth]{q22_experimento.png}
+\includegraphics[width=\textwidth]{q22_vp.png}
+\legend{elaborado pela autora (\texttt{q22.m})}
+\end{figure}
+\begin{figure}[H]
+\caption{Q22: VP1 ($\Vc2$), onde o $R_p$ aparece, experimento (azul) e simulação (vermelho tracejado), com atraso na entrada do $R_p$ de 6 s.}
+\label{fig:q22_vp1}
+\centering
+\includegraphics[width=\textwidth]{q22_vp1.png}
+\legend{elaborado pela autora (\texttt{q22.m})}
+\end{figure}
+\begin{figure}[H]
+\caption{Q22: sinal de controle (SO), mediana de 15 s, experimento (azul) e simulação (vermelho tracejado).}
+\label{fig:q22_so}
+\centering
+\includegraphics[width=\textwidth]{q22_so.png}
+\legend{elaborado pela autora (\texttt{q22.m})}
+\end{figure}
+\begin{figure}[H]
+\caption{Q22: erro RMS da VP1 em função do atraso na entrada do $R_p$.}
+\label{fig:q22_atraso}
+\centering
+\includegraphics[width=\textwidth]{q22_atraso.png}
 \legend{elaborado pela autora (\texttt{q22.m})}
 \end{figure}
 
