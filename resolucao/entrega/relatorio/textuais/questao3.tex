@@ -3,7 +3,7 @@
 
 %==============================================================
 \section{Item 3.1: sintonia pela seção 7-2.3 (IAE mínimo)}\label{it31}
-\textbf{O que se pede:} sintonizar o PID pelo método da seção 7-2.3 do livro e verificar o sucesso confrontando simulação e experimento.
+\textbf{O que se pede (enunciado):} ``Uma sintonia do PID pelo método apresentado na seção 7-2.3 do livro. Verifique o sucesso da sintonia confrontando simulação com o experimental.''
 
 \subsection{Contas}
 A seção 7-2.3 traz correlações que minimizam o índice $\mathrm{IAE}=\int_0^\infty|e|\,dt$ para plantas FOPDT, em função de $r=t_0/\tau$ (válidas para $0{,}1<r<1$). Para o PID ideal e mudança de SP (Tabela 7-2.3, ponto fixo, Rovira):
@@ -68,4 +68,4 @@ Erro RMS da VP & \multicolumn{2}{c}{2,31\,\%}\\\bottomrule
 \end{tabular}\end{center}
 No degrau de 17,3 pontos o termo proporcional pede $K_p\Delta SP=125$ pontos, e o SC satura em 100\,\% no início. Por isso a subida é mais lenta que a da simulação de projeto ($20\to25\,\%$).
 
-O experimento de 3.1 saturou o SO por causa da derivada sem filtro. A VP subiu com $t_{63}=91$ s, contra 63 s da simulação, e parou em 22,4\,\%, 2,6 pontos abaixo do SP. A simulação, sem ruído, chegou a 25,0\,\%. Nos itens seguintes usou-se o filtro de derivada $s/(T_fs+1)^2$ com $T_f=1$ s, e o SO ficou limpo. A sintonia IAE funciona na simulação. O experimento não a confirma, porque o ruído impediu o ensaio, e seria preciso repeti-lo com o filtro.
+O experimento de 3.1 saturou o SO por causa da derivada sem filtro. A VP subiu com $t_{63}=91$ s, contra 63 s da simulação, e parou em 22,4\,\%, 2,6 pontos abaixo do SP. A simulação, sem ruído, chegou a 25,0\,\%. Nos itens seguintes usou-se o filtro de derivada $s/(T_fs+1)^2$ com $T_f=1$ s, e o SO ficou limpo. A sintonia IAE funciona na simulação. O experimento não a confirma, porque o ruído da derivada impediu o ensaio, e ele não foi repetido com o filtro.

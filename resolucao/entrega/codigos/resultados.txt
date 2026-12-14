@@ -65,10 +65,13 @@ Kp = 3.523  Ti = 90.99 s  Td = 11.11 s  ->  Ki = 0.03872  Kd = 39.15
 FOPDT   : sobressinal 0.7 % | t63 68 s | acomodacao 169 s | pico SC 96.3 % | SC final 76.6 %
 completa: sobressinal 0.0 % | t63 70 s | acomodacao 172 s | pico SC 87.9 % | SC final 75.5 %
 
-EXPERIMENTO x SIMULACAO (degrau em t = 49 s):
-  salto do SC no degrau: previsto Kp*dSP = 36.9   medido 37.8
-  sobressinal: experimento 1.5 % | simulacao 0.0 %      t63: experimento 79 s | simulacao 69 s
-  erro da VP: RMS 0.42 %  maximo 0.99 %      erro do SC (medianas de 15 s): RMS 3.6 %
+EXPERIMENTO x SIMULACAO (degrau em t = 49 s)
+Salto do SC: previsto 36.9, medido 37.8
+Sobressinal: experimento 1.5 %, simulacao 0.0 %
+t63: experimento 79 s, simulacao 69 s
+Erro RMS da VP: 0.42 %
+Erro maximo da VP: 0.99 %
+Erro RMS do SC (medianas de 15 s): 3.6 %
 ################ q12 ################
 Na transferencia: SP = 16.00 %  VP = 7.71 %  SP - VP = 8.29
 Salto previsto do SC = Kp*(SP - VP) = 3.523 * 8.29 = 29.2 pontos  (SC logo depois = 49.2 %)
@@ -132,23 +135,6 @@ EXPERIMENTO x SIMULACAO (degrau 7.7 -> 25.0 em t = 5 s)
   SO: experimento oscila entre 10.0 e 99.9 (desvio padrao 40.1) | simulacao fica em 62.9 (desvio 0.01)
   salto previsto Kp*dSP = 7.222*17.3 = 124.9 pontos
   erro da VP: RMS 2.31 %  maximo 4.00 %
-################ q_vc1 ################
-FOPDT de Vc1: K = 0.8671  tau = 23.31 s  t0 = 0.00 s
-
-2.1  regulatorio (tc = 6): Kp = 4.480  Ti = 23.31 s  Ki = 0.1922  Kd = 0
-     servo       (tc = 23.31): Kp = 1.153  Ti = 23.31 s  Ki = 0.0495
-     alfa (TCC) = 0.74 (erro RMS 0.05 % do degrau)  ->  alfa no PLC = 0.26
-     degrau 44.1 -> 54.1 em t = 83 s
-     experimento:         sobressinal 0.0 % | t63 75 s | acomodacao 355 s | pico SO 63.3 %
-     simulacao usada:    sobressinal 0.0 % | t63 76 s | acomodacao 345 s | pico SC 69.0 %
-     simulacao Vc1:      sobressinal 0.2 % | t63 24 s | acomodacao 90 s | pico SC 63.2 %
-
-
-2.2  Gp = 1/Rp = 26.67 uS (G4 = 14.97 uS)
-     ganho de Vc1: sem Rp 0.8692 | com Rp 0.8246 (razao 0.949)   Vc2: 0.5910 -> 0.4514   Vc3: 0.3971 -> 0.1915
-     SO necessario para manter a VP: antes 30.0 % | depois = antes * 1.054 = 31.6 %   (experimento: 30.0 -> 31.4 %)
-     queda maxima da VP (Vc1): experimento 0.20 | simulacao usada 0.16 | simulacao Vc1 0.10 pontos
-     SO final: experimento 31.4 | simulacao usada 31.1 | simulacao Vc1 31.1 %
 ################ q41 ################
 Routh: a2*a1 = a3*(1 + Kcu*K3)  ->  Kcu = (1978.65*95.0708/11416.68 - 1)/0.39715 = 38.97
        wu = sqrt(a1/a3) = 0.09125 rad/s  ->  Tu = 2*pi/wu = 68.85 s

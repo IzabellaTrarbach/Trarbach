@@ -5,7 +5,7 @@ A planta controlada é a $\Vc3/\Vin$, reduzida a $K=0{,}3918$, $\tau=78{,}03$ s 
 
 %==============================================================
 \section{Item 1.1: PID pela Tabela 7-4.1 (síntese direta)}\label{it11}
-\textbf{O que se pede:} sintonizar o PID pela Tabela 7-4.1 e verificar o sucesso confrontando simulação e experimento.
+\textbf{O que se pede (enunciado):} ``Uma sintonia de PID segundo o método apresentado na tabela 7-4.1 do livro \emph{Princípios e prática do controle automático de processos}, e verifique o sucesso da sintonia confrontando simulação com o experimental.''
 
 \subsection{Contas}
 Na síntese direta (Dahlin) escolhe-se a malha fechada desejada, de primeira ordem e com o atraso da planta, $\dfrac{Y}{R}=\dfrac{e^{-t_0s}}{\tau_cs+1}$. O controlador que a produz é $C(s)=\dfrac1{G(s)}\dfrac{Y/R}{1-Y/R}$. Com $G=\dfrac{Ke^{-t_0s}}{\tau s+1}$:
@@ -76,7 +76,7 @@ A VP foi de 19,5 a 30\,\% com sobressinal de 1,5\,\%, do tamanho do ruído do AD
 
 %==============================================================
 \section{Item 1.2: transferência manual$\to$automático sem VP-tracking}\label{it12}
-\textbf{O que se pede:} mostrar experimentalmente o problema do PID sem o mecanismo \emph{bumpless} VP-tracking (seção 5-3.3).
+\textbf{O que se pede (enunciado):} ``Crie uma situação para mostrar experimentalmente o problema que ocorre quando o PID não tem o mecanismo de \emph{bumpless} VP-tracking, apresentado na seção 5-3.3 do livro.''
 
 \subsection{Contas}
 Com VP-tracking, o SP acompanha a VP em manual. Ao passar para automático, $e=SP-VP=0$ e o SC não muda. Sem o tracking, se $SP\neq VP$, o termo proporcional gera na transferência o salto
@@ -113,7 +113,7 @@ Sem tracking, o SC saltou $+30$ pontos, o valor previsto (29,2). Com tracking (Q
 
 %==============================================================
 \section{Item 1.3: windup da integral sem anti reset windup}\label{it13}
-\textbf{O que se pede:} mostrar experimentalmente o problema do PID sem o anti reset windup (seção 5-3.4).
+\textbf{O que se pede (enunciado):} ``Crie uma situação para mostrar experimentalmente o problema que ocorre quando o PID não tem o mecanismo de \emph{anti reset windup}, apresentado na seção 5-3.4 do livro.''
 
 \subsection{Contas}
 Quando o atuador satura, o erro não zera e a integral $I=K_i\int e\,dt$ continua crescendo. Quando o SP volta a um valor alcançável, o erro muda de sinal, mas $I$ só desce à taxa $K_i|e|$. O SC fica preso na saturação até que $u=K_pe+I$ caia abaixo do limite, e a VP fica fora de controle. O anti reset windup para a integração enquanto o SC está saturado (sinal \texttt{STOP\_INTGR} do programa).
@@ -169,4 +169,4 @@ VP cai 0,5 ponto & 342 s & 343 s & 13 s & 12 s\\
 VP em $20\pm1\,\%$ & 700 s & 656 s & 123 s & 274 s\\
 Erro RMS da VP & \multicolumn{2}{c}{0,75\,\%} & \multicolumn{2}{c}{1,84\,\%}\\\bottomrule
 \end{tabular}\end{center}
-Sem anti-windup (Q13a), o SC ficou em 99,9\,\% por 337 s depois que o SP caiu para 20\,\%. A VP ficou parada em 39,3\,\% por mais 342 s, com erro de $-19$ pontos, e só chegou a $20\pm1\,\%$ em 700 s. Com anti-windup (Q13b), o SC saiu da saturação na hora, a VP começou a cair em 13 s (dinâmica do circuito de terceira ordem) e chegou a $20\pm1\,\%$ em 123 s, 5,7 vezes mais rápido. A conta (330 s) e a simulação (314 s) concordam com o experimento (337 s). No Q13b a simulação demorou mais que o experimento para chegar a $20\pm1\,\%$ (274 s contra 123 s). A causa não foi investigada. O anti-windup funcionou.
+Sem anti-windup (Q13a), o SC ficou em 99,9\,\% por 337 s depois que o SP caiu para 20\,\%. A VP ficou parada em 39,3\,\% por mais 342 s, com erro de $-19$ pontos, e só chegou a $20\pm1\,\%$ em 700 s. Com anti-windup (Q13b), o SC saiu da saturação na hora, a VP começou a cair em 13 s (dinâmica do circuito de terceira ordem) e chegou a $20\pm1\,\%$ em 123 s, 5,7 vezes mais rápido. A conta (330 s) e a simulação (314 s) concordam com o experimento (337 s). No Q13b a simulação demorou mais que o experimento para chegar a $20\pm1\,\%$ (274 s contra 123 s). O anti-windup funcionou.
