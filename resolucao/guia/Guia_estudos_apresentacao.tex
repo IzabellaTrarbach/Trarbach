@@ -81,7 +81,8 @@ $R_p$ em paralelo com $R_4$ funciona como uma válvula de escoamento a mais: $G_
 \Q{Por que o efeito é pequeno?} Porque $R_p$ em paralelo a $R_4$, que já é o maior resistor e está no final, afeta pouco o ganho; seria maior com $R_p$ menor.
 
 \section{Questão 3 -- IAE}
-Sintonia que minimiza $\int|e|\,dt$ para o FOPDT (seção 7-2.3, ponto fixo): $k_p=7{,}222$, $k_i=0{,}06449$, $k_d=71{,}63$ ($T_i=111{,}98$ s, $T_d=9{,}92$ s), com $\alpha=1$. Mais agressivo que Dahlin; no modelo completo o sobressinal é 2,8\% contra 8,7\% no FOPDT, pois a planta real tem mais atraso/filtragem. Experimento: RMS 0,07\%; $t_{63}=15$ s; acomodação 157 s contra 108 s na simulação.
+Sintonia que minimiza $\int|e|\,dt$ para o FOPDT (seção 7-2.3, ponto fixo): $k_p=7{,}222$, $k_i=0{,}06449$, $k_d=71{,}63$ ($T_i=111{,}98$ s, $T_d=9{,}92$ s), com $\alpha=1$. Mais agressivo que Dahlin; no modelo completo o sobressinal é 2,8\% contra 8,7\% no FOPDT, pois a planta real tem mais atraso/filtragem. Experimento (Q31, $V_{c3}$, degrau $7{,}7\to25\%$, derivada sem filtro): o SO oscilou entre 10 e 100\% e a VP parou em 22,4\% (simulação: 25\%); $t_{63}$ 91 s contra 63 s. É o ruído na derivada, o problema que o filtro resolve.
+\Q{Por que o experimento não chegou ao SP?} A derivada sem filtro amplifica o ruído do AD ($k_d=71{,}63$); o SO satura em 10 e 100\% e a média fica abaixo do necessário. A simulação ideal não tem ruído.
 
 \section{Questão 4}
 \subsection*{4.1 Ziegler--Nichols em malha fechada}
@@ -90,12 +91,11 @@ Com a planta completa acha-se $K_{cu}$ (Routh: $K_{cu}=38{,}97$, $\omega_u=0{,}0
 Mesmos ganhos, mas $\alpha=0$: P e D atuam só na VP, a integral sobre o erro. O degrau de SP não produz chute: salto de SO $+2{,}5$ contra $+57$ que o PI\_D daria; sobressinal cai de ~60\% para 2,5\% (projeto: 63,5\%$\to$1,2\%), ao custo de resposta mais lenta (46 s contra 21 s).
 \Q{Por que I\_PD melhora o sobressinal?} O zero do SP (da ação P e D) é eliminado; resta só o integrador no caminho do SP.
 
-\section{Itens 2.1, 2.2 e 3.1 calculados para $V_{c1}$}
+\section{Itens 2.1 e 2.2 calculados para $V_{c1}$}
 Os experimentos desses itens leram $V_{c1}$, mas as sintonias foram calculadas para $V_{c3}$. O \texttt{q\_vc1.m} refaz as contas com o FOPDT de $V_{c1}$ (curva tipo C: $K=0{,}8672$, $\tau=23{,}31$ s, $t_0=0$).
 \begin{itemize}[nosep]
 \item \textbf{2.1:} com $t_0=0$ o Dahlin vira PI: $K_p=\tau/(K\tau_c)$, $T_i=\tau$. Regulatório $\tau_c=6$ s: $K_p=4{,}480$, $K_i=0{,}1922$; $\alpha_{TCC}=0{,}74$, \texttt{alfa}$=0{,}26$. Resultado simulado: $t_{63}=24$ s contra 75 s do experimento.
 \item \textbf{2.2:} $R_p=37{,}5$ k$\Omega$ reduz o ganho de $V_{c3}$ em 51,8\% (a ``válvula a 50\%''), de $V_{c2}$ em 23,6\% e de $V_{c1}$ só 5,1\%. SO esperado $30{,}0\cdot1{,}054=31{,}6\%$ (experimento: 31,4\%).
-\item \textbf{3.1:} a Tabela 7-2.3 exige $0{,}1<t_0/\tau<1$ e $V_{c1}$ tem $t_0=0$; usei $r=0{,}1$ (extrapolação): $K_p=9{,}263$, $T_i=32{,}06$ s, $T_d=0{,}99$ s. O SC satura no degrau (limite do método).
 \end{itemize}
 \Q{Por que não refez os experimentos em $V_{c3}$?} Eles foram feitos lendo $V_{c1}$; por isso o relatório traz a comparação das duas sintonias nas simulações e declara a limitação.
 
@@ -112,6 +112,6 @@ Os experimentos desses itens leram $V_{c1}$, mas as sintonias foram calculadas p
 \section{Limitações a declarar (honestidade)}
 \begin{itemize}[nosep]
 \item O CSV bruto do degrau (1440 amostras) não estava disponível: \texttt{p0\_reducao\_degrau.m} usa os tempos tabelados do teste.
-\item Os itens 2.1, 2.2 e 3.1 leram $V_{c1}$ como VP (deveria ser $V_{c3}$); o efeito de $R_p$ na VP foi pequeno.
+\item Os itens 2.1 e 2.2 leram $V_{c1}$ como VP (deveria ser $V_{c3}$); o efeito de $R_p$ na VP foi pequeno.
 \end{itemize}
 \end{document}

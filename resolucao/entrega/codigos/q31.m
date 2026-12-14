@@ -27,17 +27,21 @@ for m = 1:3
   [ov, t63, ts] = metricas_degrau(y(1:20:end), 20, 25, 51);
   printf('%s: sobressinal %.1f %% | t63 %d s | acomodacao %d s | pico SC %.1f %% | SC final %.1f %%\n', rot, ov, t63, ts, max(u), u(end));
 end
-% ---------- 3) EXPERIMENTO (Q31_1.csv, com DERIV_FILT): VP lida = Vc1, degrau 44,1 -> 50,1 % ----------
-d = carrega_csv('../dados/Q31_1.csv');
-i0 = 961;  SO = d.SO(i0:end);  SPe = d.SP(i0:end);  VP = d.VP(i0:end);
-[~, vp, sc] = simula_ideal('completa', SPe, struct('kp', kp, 'ki', ki, 'kd', kd, 'so0', d.SO(i0-1), 'vp0', VP(1), 'no', 1, 'umin', 10));
+% ---------- 3) EXPERIMENTO (Q31.csv): VP lida = Vc3, degrau 7,7 -> 25 % ----------
+% Este experimento foi feito com o primeiro programa do PLC (derivada sem filtro): o SO oscila entre 10 e 100 %.
+d = carrega_csv('../dados/Q31.csv');
+i0 = 520;                                               % amostra logo antes de fechar a malha (SO manual = 20 %)
+SO = d.SO(i0:end);  SPe = d.SP(i0:end);  VP = d.VP(i0:end);
+% simulacao ideal da planta completa, com o SO manual e a VP do experimento
+[~, vp, sc] = simula_ideal('completa', SPe, struct('kp', kp, 'ki', ki, 'kd', kd, 'so0', d.SO(i0-1), 'vp0', VP(1), 'umin', 10));
 ix = (1:20:20*numel(SPe))';  vp = vp(ix);  sc = sc(ix);  t = (0:numel(SPe)-1)';
-k = find(abs(diff(SPe)) > 0.5, 1) + 1;
+k = find(diff(SPe) > 10, 1) + 1;                        % instante do degrau de SP
 [ove, t63e, tse] = metricas_degrau(movmedian(VP, 9), SPe(1), SPe(end), k);
 [ovs, t63s, tss] = metricas_degrau(vp, SPe(1), SPe(end), k);
 printf('\nEXPERIMENTO x SIMULACAO (degrau %.1f -> %.1f em t = %d s)\n', SPe(1), SPe(end), k - 1);
 printf('  sobressinal: experimento %.1f %% | simulacao %.1f %%   t63: %d | %d s   acomodacao: %d | %d s\n', ove, ovs, t63e, t63s, tse, tss);
-printf('  pico do SO: experimento %.1f | simulacao %.1f   SO final: %.1f | %.1f   desvio do SO no fim: %.2f | %.2f\n', max(SO(k:end)), max(sc(k:end)), mean(SO(end-99:end)), mean(sc(end-99:end)), std(SO(end-199:end)), std(sc(end-199:end)));
+printf('  VP no fim (media dos ultimos 200 s): experimento %.2f | simulacao %.2f (SP = %.0f)\n', mean(VP(end-199:end)), mean(vp(end-199:end)), SPe(end));
+printf('  SO: experimento oscila entre %.1f e %.1f (desvio padrao %.1f) | simulacao fica em %.1f (desvio %.2f)\n', min(SO(k+60:end)), max(SO(k+60:end)), std(SO(k+60:end)), mean(sc(end-199:end)), std(sc(end-199:end)));
 printf('  salto previsto Kp*dSP = %.3f*%.1f = %.1f pontos\n', kp, SPe(end)-SPe(1), kp*(SPe(end)-SPe(1)));
-printf('  erro da VP: RMS %.2f %%  maximo %.2f %% | erro do SC (medianas): RMS %.2f %%\n', sqrt(mean((vp-VP).^2)), max(abs(vp-VP)), sqrt(mean((movmedian(sc,15)-movmedian(SO,15)).^2)));
-grafico_malha(t, SPe, VP, vp, SO, sc, 'Item 3.1 - experimento Q31\_1 (IAE, Vc1)', 'q31_experimento');
+printf('  erro da VP: RMS %.2f %%  maximo %.2f %%\n', sqrt(mean((vp-VP).^2)), max(abs(vp-VP)));
+grafico_malha(t, SPe, VP, vp, SO, sc, 'Item 3.1 - experimento Q31 (IAE, Vc3)', 'q31_experimento');
