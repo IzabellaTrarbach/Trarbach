@@ -12,7 +12,7 @@ atrasos = 0:2:30;  erro = zeros(size(atrasos));
 c = struct('kp', kp, 'ki', ki, 'kd', kd, 'b', alfa, 'so0', d.SO(1), 'vp0', d.VP(1), 'no', 1, 'umin', 10, 'Rp', Rp);
 for i = 1:numel(atrasos)
   c.tRp = t0 + atrasos(i);                                  % o Rp so entra depois do atraso
-  [~, ~, ~, x] = simula_ideal('completa', d.SP, c);         % o PID controla o no 1; x = os 3 nos
+  [~, ~, ~, x] = simula_ideal(d.SP, c);         % o PID controla o no 1; x = os 3 nos
   y2 = x(ix, 2);
   erro(i) = sqrt(mean((y2(t0-60:end) - d.VP1(t0-60:end)).^2));
 end
@@ -21,7 +21,7 @@ printf('Atraso de entrada do Rp: %d s (erro RMS de VP1 %.2f %%; sem atraso %.2f 
 
 % ---------- 2) simulacao final (com o atraso) ----------
 c.tRp = t0 + atraso;
-[~, y1, sc, x] = simula_ideal('completa', d.SP, c);
+[~, y1, sc, x] = simula_ideal(d.SP, c);
 y1 = y1(ix);  sc = sc(ix);  y2 = x(ix, 2);
 printf('Erro RMS experimento x simulacao: VP (Vc1) %.2f %% | VP1 (Vc2) %.2f %% | SO (medianas 15 s) %.2f %%\n', ...
        sqrt(mean((y1 - d.VP).^2)), sqrt(mean((y2 - d.VP1).^2)), sqrt(mean((movmedian(sc,15) - movmedian(d.SO,15)).^2)));

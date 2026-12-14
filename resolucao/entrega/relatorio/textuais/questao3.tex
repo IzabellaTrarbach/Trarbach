@@ -3,28 +3,28 @@
 
 %==============================================================
 \section{Item 3.1: sintonia pela seção 7-2.3 (IAE mínimo)}\label{it31}
-\subsection{Teoria e contas}
-\textbf{Enunciado:} sintonizar o PID pelo método da seção 7-2.3 do livro e verificar o sucesso confrontando simulação e experimento.
+\textbf{O que se pede:} sintonizar o PID pelo método da seção 7-2.3 do livro e verificar o sucesso confrontando simulação e experimento.
 
-A seção 7-2.3 traz correlações que minimizam o índice $\mathrm{IAE}=\int_0^\infty|e|\,dt$ para plantas com atraso e constante de tempo (FOPDT), em função de $r=t_0/\tau$ (válidas para $0{,}1<r<1$). Para o PID ideal e mudança de SP (Tabela 7-2.3, ponto fixo, Rovira):
+\subsection{Contas}
+A seção 7-2.3 traz correlações que minimizam o índice $\mathrm{IAE}=\int_0^\infty|e|\,dt$ para plantas FOPDT, em função de $r=t_0/\tau$ (válidas para $0{,}1<r<1$). Para o PID ideal e mudança de SP (Tabela 7-2.3, ponto fixo, Rovira):
 \[
 K_c=\frac{1{,}086}{K}\,r^{-0{,}869},\qquad \tau_I=\frac{\tau}{0{,}740-0{,}130\,r},\qquad \tau_D=0{,}348\,\tau\,r^{0{,}914}.
 \]
-Como o experimento é um degrau de SP, usa-se esta tabela. A Tabela 7-2.2 (distúrbio, López) é calculada só para comparar. As tabelas já dão o PID na forma ideal, portanto não há conversão série$\to$ideal: $K_p=K_c$, $K_i=K_c/\tau_I$ e $K_d=K_c\tau_D$.
+Como o experimento é um degrau de SP, usa-se esta tabela. As tabelas já dão o PID na forma ideal, então $K_p=K_c$, $K_i=K_c/\tau_I$ e $K_d=K_c\tau_D$.
 
-\textbf{Contas} (FOPDT de $\Vc3$: $K=0{,}3918$, $\tau=78{,}03$ s, $t_0=25{,}92$ s):
+Contas com o FOPDT da $\Vc3$ ($K=0{,}3918$, $\tau=78{,}03$ s, $t_0=25{,}92$ s):
 \begin{align*}
-r&=\frac{25{,}92}{78{,}03}=0{,}3322,\qquad \ln r=-1{,}1021,\\
-r^{-0{,}869}&=e^{-0{,}869\cdot(-1{,}1021)}=e^{0{,}9577}=2{,}6057,\qquad \frac{1{,}086}{0{,}3918}=2{,}7718,\\
-K_p&=2{,}7718\cdot2{,}6057=7{,}222,\\
-T_i&=\frac{78{,}03}{0{,}740-0{,}130\cdot0{,}3322}=\frac{78{,}03}{0{,}6968}=111{,}98\ \text{s},\\
-r^{0{,}914}&=e^{0{,}914\cdot(-1{,}1021)}=e^{-1{,}0073}=0{,}3652,\qquad T_d=0{,}348\cdot78{,}03\cdot0{,}3652=9{,}92\ \text{s},\\
-K_i&=\frac{7{,}222}{111{,}98}=0{,}06449,\qquad K_d=7{,}222\cdot9{,}917=71{,}63 .
+r&=\frac{25{,}92}{78{,}03}=0{,}332,\qquad \ln r=-1{,}10,\\
+r^{-0{,}869}&=e^{-0{,}869\cdot(-1{,}10)}=e^{0{,}958}=2{,}61,\qquad \frac{1{,}086}{0{,}3918}=2{,}77,\\
+K_p&=2{,}77\cdot2{,}61=7{,}22,\\
+T_i&=\frac{78{,}03}{0{,}740-0{,}130\cdot0{,}332}=\frac{78{,}03}{0{,}697}=112\ \text{s},\\
+r^{0{,}914}&=e^{0{,}914\cdot(-1{,}10)}=e^{-1{,}01}=0{,}365,\qquad T_d=0{,}348\cdot78{,}03\cdot0{,}365=9{,}92\ \text{s},\\
+K_i&=\frac{7{,}22}{112}=0{,}0645,\qquad K_d=7{,}22\cdot9{,}92=71{,}6 .
 \end{align*}
-Para comparar, a Tabela 7-2.2 (distúrbio) daria $K_p=10{,}11$, $T_i=38{,}93$ s e $T_d=10{,}74$ s. Programado no PLC: \texttt{kp = 7.222; ki = 0.06449; kd = 71.63; alfa = 1}.
+No PLC: \texttt{kp = 7.222; ki = 0.06449; kd = 71.63; alfa = 1}.
 
 \subsection{Simulação}
-Degrau de SP de 20 para 25\,\% em $t=50$ s (menor que nos outros itens porque o ganho alto desta sintonia saturaria o SC com 10 pontos). Compara-se com a sintonia de Dahlin do item 1.1.
+Degrau de SP de 20 para 25\,\% em $t=50$ s. O degrau é menor que nos outros itens porque o ganho desta sintonia saturaria o SC com 10 pontos. Compara-se com a sintonia de Dahlin do item 1.1.
 \begin{figure}[H]
 \caption{Item 3.1, simulação: IAE com a planta reduzida (vermelho tracejado) e com a completa (preto), e Dahlin do item 1.1 (verde pontilhado).}
 \label{fig:q31_sim}
@@ -36,12 +36,12 @@ Degrau de SP de 20 para 25\,\% em $t=50$ s (menor que nos outros itens porque o 
 \begin{tabular}{lccccc}\toprule ($20\to25\,\%$) & sobressinal & $t_{63,2}$ & acomodação & pico do SC & SC final\\\midrule
 IAE, reduzida & 8,7\,\% & 44 s & 118 s & 95,5\,\% & 63,8\,\%\\
 IAE, completa & 2,8\,\% & 45 s & 111 s & 87,3\,\% & 62,9\,\%\\
-Dahlin, completa & 0,0\,\% & 70 s & 172 s & 69,1\,\% & 62,9\,\%\\\bottomrule
+Dahlin, completa & 0\,\% & 70 s & 172 s & 69,1\,\% & 62,9\,\%\\\bottomrule
 \end{tabular}\end{center}
-A sintonia IAE é bem mais rápida que a de Dahlin ($t_{63}=45$ s contra 70 s), ao custo de sobressinal e de pico de SC maiores, o esperado de um critério que minimiza o erro sem penalizar o esforço de controle. O sobressinal da reduzida (8,7\,\%) é maior que o da completa (2,8\,\%) por causa do atraso puro, que reduz a margem de ganho (Capítulo~\ref{chap:planta}).
+A sintonia IAE é mais rápida que a de Dahlin ($t_{63}=45$ s contra 70 s). O custo é o sobressinal e o pico de SC maiores, porque o critério minimiza o erro sem penalizar o esforço de controle. O sobressinal da reduzida (8,7\,\%) é maior que o da completa (2,8\,\%) por causa do atraso, que reduz a margem de ganho (Capítulo~\ref{chap:planta}).
 
 \subsection{Experimento (Q31)}
-\textbf{O que foi feito.} A VP lida foi $\Vc3$. O SO ficou em manual em $20\,\%$ até a VP estabilizar em $7{,}7\,\%$; a malha foi fechada e, cerca de 5 s depois, o SP foi de $7{,}7$ para $25{,}0\,\%$ (degrau de 17,3 pontos). Este experimento foi feito com o primeiro programa do PLC (derivada sem filtro): o ruído do AD é amplificado pelo $K_d=71{,}63$ e o SO oscila entre 10 e 100\,\% durante todo o experimento.
+A VP lida foi a $\Vc3$. O SO ficou em manual em 20\,\% até a VP estabilizar em 7,7\,\%. A malha foi fechada e, cerca de 5 s depois, o SP foi de 7,7 para 25,0\,\% (17,3 pontos). O experimento usou a derivada sem filtro. O ruído do AD é amplificado por $K_d=71{,}6$, e o SO oscilou entre 10 e 100\,\% durante todo o registro.
 \begin{figure}[H]
 \caption{Experimento Q31, registro do ScadaBR.}
 \label{fig:scada_q31}
@@ -50,22 +50,22 @@ A sintonia IAE é bem mais rápida que a de Dahlin ($t_{63}=45$ s contra 70 s), 
 \legend{experimento (ScadaBR)}
 \end{figure}
 \begin{figure}[H]
-\caption{Q31 (item 3.1): VP e sinal de controle, experimento $\times$ simulação ideal.}
+\caption{Q31: VP e sinal de controle, experimento (azul) e simulação (vermelho tracejado).}
 \label{fig:q31_experimento}
 \centering
 \includegraphics[width=\textwidth]{q31_experimento.png}
 \legend{elaborado pela autora (\texttt{q31.m})}
 \end{figure}
+
+\subsection{Comparação e conclusão}
 \begin{center}\small
-\begin{tabular}{lcc}\toprule & Experimento & Simulação ideal\\\midrule
+\begin{tabular}{lcc}\toprule & Experimento & Simulação\\\midrule
 Sobressinal & 0\,\% & 0\,\%\\
 $t_{63,2}$ & 91 s & 63 s\\
 VP nos últimos 200 s ($SP=25\,\%$) & 22,4\,\% & 25,0\,\%\\
-SO (salto previsto $K_p\Delta SP=124{,}9$ pontos) & oscila entre 10 e 100\,\% & satura e depois fica em 62,9\,\%\\
-Desvio padrão do SO depois do degrau & 40,1 & 0,01\\
-Erro da VP: RMS (máximo) & \multicolumn{2}{c}{2,31\,\% (4,00\,\%)}\\\bottomrule
+SO depois do degrau & oscila de 10 a 100\,\% & fica em 62,9\,\%\\
+Erro RMS da VP & \multicolumn{2}{c}{2,31\,\%}\\\bottomrule
 \end{tabular}\end{center}
-No degrau de 17,3 pontos o termo proporcional pede $K_p\Delta SP=124{,}9$ pontos e o SC satura em 100\,\% nos dois casos, o que torna a subida mais lenta que a prevista no projeto (simulação de $20\to25\,\%$). A VP do experimento ficou em 22,4\,\%, 2,6 pontos abaixo do SP, enquanto a simulação ideal chega a 25,0\,\%.
+No degrau de 17,3 pontos o termo proporcional pede $K_p\Delta SP=125$ pontos, e o SC satura em 100\,\% no início. Por isso a subida é mais lenta que a da simulação de projeto ($20\to25\,\%$).
 
-\subsection{Conclusão do item 3.1}
-A sintonia IAE ($K_p=7{,}222$, $T_i=111{,}98$ s, $T_d=9{,}92$ s) tem boa resposta na simulação ideal: sem sobressinal e com a VP em 25\,\% ao fim do degrau, saturando só no início. No experimento a VP subiu com $t_{63}=91$ s (contra 63 s da simulação), mas não chegou ao SP, porque a derivada sem filtro fez o SO oscilar entre 10 e 100\,\% e a média do SO ficou abaixo do necessário. Esse comportamento é o problema do ruído citado na Introdução: com o filtro de derivada $s/(T_fs+1)^2$ ($T_f=1$ s), usado nos itens seguintes, o SO fica limpo. Portanto a sintonia está correta e o experimento mostra o efeito da derivada com ruído.
+O experimento de 3.1 saturou o SO por causa da derivada sem filtro. A VP subiu com $t_{63}=91$ s, contra 63 s da simulação, e parou em 22,4\,\%, 2,6 pontos abaixo do SP. A simulação, sem ruído, chegou a 25,0\,\%. Nos itens seguintes usou-se o filtro de derivada $s/(T_fs+1)^2$ com $T_f=1$ s, e o SO ficou limpo. A sintonia IAE funciona na simulação. O experimento não a confirma, porque o ruído impediu o ensaio, e seria preciso repeti-lo com o filtro.

@@ -14,8 +14,9 @@ printf('Kp = %.3f  Ti = %.2f s  Td = %.3f s  ->  Ki = %.4f  Kd = %.1f\n', kp, Ti
 % ---------- 3) SIMULACAO: degrau 10 -> 12 % em t = 50 s ----------
 SP = [10 * ones(50, 1); 12 * ones(450, 1)];
 c = struct('kp', kp, 'ki', ki, 'kd', kd);
-[t, vpB, scB] = simula_ideal('completa', SP, c);
-[~, vpA, scA] = simula_ideal('fopdt', SP, c);
+[t, vpB, scB] = simula_ideal(SP, c);
+R = load('reduzidas.txt');  fop = R(:, 3)';                 % FOPDT de Vc3 (K, tau, t0)
+[~, vpA, scA] = simula_fopdt(fop, SP, c);
 [ov, t63, ts] = metricas_degrau(vpB(1:20:end), 10, 12, 51);
 printf('\nPlanta completa: sobressinal %.1f %% | t63 %d s | acomodacao %d s | pico SC %.1f %%\n', ov, t63, ts, max(scB));
 % razao de decaimento: 2o excesso / 1o excesso acima do SP final
@@ -28,10 +29,10 @@ subplot(2, 1, 2); plot(t, scB, 'k'); grid on; xlabel('t [s]'); ylabel('SC [%]');
 print('../figuras/q41_sim.png', '-dpng', '-r110'); close;
 % ---------- 4) EXPERIMENTO (Q41.csv, com DERIV_FILT): dois degraus, 3,9 -> 10 % (t = 60 s) e 10 -> 11 % (t = 403 s) ----------
 d = carrega_csv('../dados/Q41.csv');
-i0 = 21;                                                % amostra em que a malha foi fechada no ScadaBR (SO manual ate aqui)
+i0 = 21;                                                % malha fechada em t = 21 s no ScadaBR (SO manual ate aqui)
 SO = d.SO(i0:end);  SPe = d.SP(i0:end);  VP = d.VP(i0:end);
 SPe(1:38) = SPe(1);                                      % ignora o "piscar" do SP na digitacao em manual
-[~, vp, sc] = simula_ideal('completa', SPe, struct('kp', kp, 'ki', ki, 'kd', kd, 'so0', d.SO(i0-1), 'vp0', VP(1), 'umin', 10));
+[~, vp, sc] = simula_ideal(SPe, struct('kp', kp, 'ki', ki, 'kd', kd, 'so0', d.SO(i0-1), 'vp0', VP(1), 'umin', 10));
 ix = (1:20:20*numel(SPe))';  vp = vp(ix);  sc = sc(ix);  t = (0:numel(SPe)-1)';
 printf('\nEXPERIMENTO x SIMULACAO\n');
 k1 = 60 - 20 + 1;  k2 = 403 - 20 + 1;                    % instantes dos degraus dentro do trecho
