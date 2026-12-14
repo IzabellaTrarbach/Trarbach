@@ -39,7 +39,8 @@ end
 % ---------- 3) EXPERIMENTO (Q21.csv): a VP lida foi Vc1 (no = 1; reta VP = 0,868 SO - 0,30) ----------
 kp = 5.057;  ki = 0.0558;  kd = 56.21;  alfa_plc = 0.36;                % alfa do PLC (peso do SP no P)
 d = carrega_csv('../dados/Q21.csv');
-i0 = 1101;  SO = d.SO(i0:end);  SPe = d.SP(i0:end);  VP = d.VP(i0:end);
+i0 = 1101;                                              % amostra em que a malha foi fechada no ScadaBR (SO manual ate aqui)
+SO = d.SO(i0:end);  SPe = d.SP(i0:end);  VP = d.VP(i0:end);
 ix = (1:20:20*numel(SPe))';  t = (0:numel(SPe)-1)';
 for a = [alfa_plc 1]
   [~, vp, sc] = simula_ideal('completa', SPe, struct('kp', kp, 'ki', ki, 'kd', kd, 'b', a, 'so0', d.SO(i0-1), 'vp0', VP(1), 'no', 1, 'umin', 10));

@@ -3,7 +3,8 @@
 % Q13a = sem anti-windup (STOP_INTGR desativado)   Q13b = com anti-windup (STOP_INTGR ativo)
 clear; clc;
 kp = 3.523;  ki = 0.03872;  kd = 39.16;                 % sintonia de Dahlin do item 1.1
-arq = {'Q13a', 'Q13b'};  ini = [820 15];  aw = [false true];  rot = {'sem anti-windup', 'com anti-windup'};
+ini = [820 15];                                         % amostra em que a malha foi fechada em cada experimento (SO manual ate aqui)
+arq = {'Q13a', 'Q13b'};  aw = [false true];  rot = {'sem anti-windup', 'com anti-windup'};
 for n = 1:2
   d = carrega_csv(['../dados/' arq{n} '.csv']);
   SO = d.SO(ini(n):end);  SP = d.SP(ini(n):end);  VP = d.VP(ini(n):end);

@@ -28,7 +28,8 @@ subplot(2, 1, 2); plot(t, scB, 'k'); grid on; xlabel('t [s]'); ylabel('SC [%]');
 print('../figuras/q41_sim.png', '-dpng', '-r110'); close;
 % ---------- 4) EXPERIMENTO (Q41.csv, com DERIV_FILT): dois degraus, 3,9 -> 10 % (t = 60 s) e 10 -> 11 % (t = 403 s) ----------
 d = carrega_csv('../dados/Q41.csv');
-i0 = 21;  SO = d.SO(i0:end);  SPe = d.SP(i0:end);  VP = d.VP(i0:end);
+i0 = 21;                                                % amostra em que a malha foi fechada no ScadaBR (SO manual ate aqui)
+SO = d.SO(i0:end);  SPe = d.SP(i0:end);  VP = d.VP(i0:end);
 SPe(1:38) = SPe(1);                                      % ignora o "piscar" do SP na digitacao em manual
 [~, vp, sc] = simula_ideal('completa', SPe, struct('kp', kp, 'ki', ki, 'kd', kd, 'so0', d.SO(i0-1), 'vp0', VP(1), 'umin', 10));
 ix = (1:20:20*numel(SPe))';  vp = vp(ix);  sc = sc(ix);  t = (0:numel(SPe)-1)';

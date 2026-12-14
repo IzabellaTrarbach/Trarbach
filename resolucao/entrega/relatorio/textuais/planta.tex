@@ -28,11 +28,11 @@ Os polos são reais, $s=-0{,}014560$; $-0{,}062505$ e $-0{,}096248$ s$^{-1}$, is
 \frac{\Vc2}{\Vin}=\frac{0{,}5910\,(20{,}92\,s+1)}{(68{,}68\,s+1)(16{,}00\,s+1)(10{,}39\,s+1)},\\[4pt]
 \frac{\Vc3}{\Vin}=\frac{0{,}3971}{(68{,}68\,s+1)(16{,}00\,s+1)(10{,}39\,s+1)}.
 \end{gather*}
-\textbf{Conferência.} Refiz o cálculo no script \texttt{p0\_modelo\_completo.m} (a partir de $R$ e $C$) e por um segundo caminho, as matrizes de estado do circuito: os ganhos estáticos ($K_1=0{,}8692$; $K_2=0{,}5910$; $K_3=0{,}3971$, também iguais aos do divisor resistivo $R_4/\sum R$ etc.) e os polos (autovalores de $A$) coincidem com os acima. Esta é a planta ``completa'' usada nas comparações deste capítulo e nas simulações dos itens.
+\textbf{Conferência.} O cálculo foi refeito no script \texttt{p0\_modelo\_completo.m} (a partir de $R$ e $C$) e por um segundo caminho, as matrizes de estado do circuito: os ganhos estáticos ($K_1=0{,}8692$; $K_2=0{,}5910$; $K_3=0{,}3971$, também iguais aos do divisor resistivo $R_4/\sum R$ etc.) e os polos (autovalores de $A$) coincidem com os acima. Esta é a planta ``completa'' usada nas comparações deste capítulo e nas simulações dos itens.
 
 \section{Teste ao degrau experimental}
 \subsection{O experimento}
-O ScadaBR gravou uma amostra por segundo de $SO=\Vin$ e das três tensões. A entrada ficou em 30\,\% nos primeiros 41 s, em 70\,\% até $t=577$ s e depois em 50\,\%. Para identificar as funções reduzidas usei apenas o degrau de 70\,\% para 50\,\%, que parte de um regime permanente de 535 s ($>7\tau_a=481$ s) e termina em outro patamar longo:
+O ScadaBR gravou uma amostra por segundo de $SO=\Vin$ e das três tensões. A entrada ficou em 30\,\% nos primeiros 41 s, em 70\,\% até $t=577$ s e depois em 50\,\%. Para identificar as funções reduzidas utilizou-se apenas o degrau de 70\,\% para 50\,\%, que parte de um regime permanente de 535 s ($>7\tau_a=481$ s) e termina em outro patamar longo:
 \[
 \Delta U=50{,}000-70{,}001=-20{,}000\,\%\quad(\approx-1\ \text{V}),\qquad t_{degrau}=576{,}5\ \text{s}.
 \]
@@ -51,7 +51,7 @@ K_1=\frac{-17{,}343}{-20}=0{,}8672,\qquad K_2=\frac{-11{,}723}{-20}=0{,}5861,\qq
 Eles ficam entre 0,2\,\% e 1,3\,\% abaixo dos teóricos (0,8692; 0,5910; 0,3971), diferença compatível com a tolerância dos componentes e com a quantização do AD.
 
 \subsection{Instantes característicos}
-Normalizo a resposta, $y_n(t)=\dfrac{y(t)-y_i}{y_f-y_i}$ (vai de 0 a 1, o que elimina o sinal negativo do degrau), e acho os instantes em que $y_n$ passa por 28,3; 35,3; 63,2 e 85,3\,\% interpolando linearmente entre duas amostras:
+Normaliza-se a resposta, $y_n(t)=\dfrac{y(t)-y_i}{y_f-y_i}$ (vai de 0 a 1, o que elimina o sinal negativo do degrau), e determinam-se os instantes em que $y_n$ passa por 28,3; 35,3; 63,2 e 85,3\,\%, interpolando linearmente entre duas amostras:
 \[
 t_q=t_k+\frac{q-y_{n,k}}{y_{n,k+1}-y_{n,k}}\,(t_{k+1}-t_k).
 \]
@@ -159,7 +159,7 @@ A Figura~\ref{fig:bode} mostra os diagramas das três tensões. Até cerca de $0
 \end{figure}
 
 \subsection{Margens de ganho e de fase}
-Como $K<1$ nas três funções, o módulo da planta sozinha nunca chega a 0 dB: não há cruzamento de ganho e a margem de fase seria infinita. Para obter margens com significado fecho a malha com um controlador proporcional $K_c$ e comparo:
+Como $K<1$ nas três funções, o módulo da planta sozinha nunca chega a 0 dB: não há cruzamento de ganho e a margem de fase seria infinita. Para obter margens com significado fecha-se a malha com um controlador proporcional $K_c$ e comparam-se os resultados:
 \begin{itemize}
 \item o \textbf{ganho crítico} $K_{cu}=1/|G(j\omega_{180})|$, em que $\omega_{180}$ é a frequência em que a fase vale $-180^\circ$ (é a margem de ganho da planta);
 \item a \textbf{margem de fase} $PM=180^\circ+\angle G(j\omega_g)$, em que $K_c|G(j\omega_g)|=1$, para $K_c=3$, 5 e 10.

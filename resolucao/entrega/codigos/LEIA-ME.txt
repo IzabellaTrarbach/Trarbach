@@ -9,7 +9,7 @@ q31.m  IAE             q41.m  Ziegler-Nichols    q42.m  I_PD
 q_vc1.m                itens 2.1 e 2.2 calculados para Vc1 (a variavel lida nesses experimentos)
 executa_tudo.m         roda todos e grava resultados.txt
 
-Funcoes de apoio: carrega_csv (le o CSV do ScadaBR), planta_rc (circuito RC), simula_ideal (simulacao ideal da malha,
+Funcoes de apoio: grafico_sim3 (figura do q_vc1), carrega_csv (le o CSV do ScadaBR), planta_rc (circuito RC), simula_ideal (simulacao ideal da malha,
 usada no projeto e na comparacao com o experimento), metricas_degrau, grafico_malha, picos_acima.
 O arquivo .octaverc desta pasta define o tamanho das letras e das linhas das figuras.
 
