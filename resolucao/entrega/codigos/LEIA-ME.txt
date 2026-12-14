@@ -6,12 +6,11 @@ p0_bode_margens.m      Bode, margens de ganho/fase, Kcu por Routh: completo x re
 q11.m  Dahlin          q12.m  VP-tracking        q13.m  anti-windup (Q13a e Q13b)
 q21.m  PID2GL          q22.m  perturbacao Rp (com atraso na entrada do Rp)
 q31.m  IAE             q41.m  Ziegler-Nichols    q42.m  I_PD
-q_vc1.m                itens 2.1 e 2.2 calculados para Vc1 (a variavel lida nesses experimentos)
 executa_tudo.m         roda todos e grava resultados.txt
 
-Funcoes de apoio: grafico_sim3 (figura do q_vc1), carrega_csv (le o CSV do ScadaBR), planta_rc (circuito RC), simula_ideal (circuito completo) e simula_fopdt (planta reduzida), simulacoes ideais da malha,
-usada no projeto e na comparacao com o experimento), metricas_degrau, grafico_malha, picos_acima.
+Funcoes de apoio: carrega_csv (le o CSV do ScadaBR), planta_rc (circuito RC), simula_ideal (circuito completo) e simula_fopdt (planta reduzida), simulacoes ideais da malha
+(usadas no projeto e na comparacao com o experimento), metricas_degrau, grafico_malha, picos_acima.
 O arquivo .octaverc desta pasta define o tamanho das letras e das linhas das figuras.
 
-O teste ao degrau (p0_reducao_degrau.m) le ../dados/Degrau.csv se o arquivo existir; sem ele usa os valores tabelados do teste.
+O p0_reducao_degrau.m confere os valores do teste ao degrau com ../dados/Degrau.csv.
 Os ganhos e tempos das FTs reduzidas passam entre os scripts pelo arquivo reduzidas.txt.

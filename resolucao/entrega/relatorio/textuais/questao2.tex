@@ -1,11 +1,11 @@
 \chapter{Questão 2: PID 2GL e distúrbio de carga}
 \label{chap:q2}
 
-Nos experimentos desta questão a variável lida foi a $\Vc1$ (ganho estático 0,868), embora a sintonia tenha sido calculada para a $\Vc3$ (Capítulo~\ref{chap:planta}). A simulação usa o nó 1 do circuito completo, para ser comparável. No fim de cada item há também o cálculo para a $\Vc1$.
+Os cálculos desta questão são para a $\Vc3$ (Capítulo~\ref{chap:planta}). Nos experimentos, a variável lida foi a $\Vc1$ (ganho estático 0,868), sem intenção. A simulação dos experimentos usa o nó 1 do circuito completo, para ser comparável com o que foi medido.
 
 %==============================================================
 \section{Item 2.1: PID 2GL e degrau no SP}\label{it21}
-\textbf{O que se pede:} sintonizar o PID2GL pela metodologia do TCC de Juliana Dalmaso da Silva para a escolha de $\alpha$ e verificar a sintonia com degrau no SP, confrontando simulação e experimento.
+\textbf{O que se pede (enunciado):} ``Uma sintonia do PID2GL seguindo a mesma metodologia adotada no TCC de Juliana Dalmaso da Silva para escolha do alfa e verifique o sucesso da sintonia confrontando simulação com o experimental quando é aplicado um degrau no SP.''
 
 \subsection{Contas}
 Um único PID não otimiza ao mesmo tempo o seguimento do SP (servo) e a rejeição de distúrbio (regulatório). A sintonia regulatória é mais agressiva e exige muito do atuador quando o SP muda. O PID 2GL usa a sintonia regulatória e coloca um filtro no SP, $C_f(s)=\dfrac{(1-\alpha)T_is+1}{T_is+1}$, que só afeta a resposta ao SP. O método do TCC tem quatro passos:
@@ -72,39 +72,16 @@ Erro da VP: RMS (máx.) & \multicolumn{2}{c}{0,05\,\% (0,26\,\%)} & ---\\\bottom
 \end{tabular}\end{center}
 O pico de SC simulado é maior que o medido porque o ScadaBR grava o SO a cada 1 s e o pico dura poucos segundos. A sintonia 2GL funcionou: o degrau foi seguido sem sobressinal e sem saturar o SC, com $t_{63}=75$ s. O PI\_D comum ($\mathtt{alfa}=1$) chegaria em 17 s, mas saturaria o SC. A simulação reproduziu a VP com erro RMS de 0,05\,\% e o SC com 0,23\,\%.
 
-\subsection{Cálculo para $\Vc1$}
-A VP lida foi a $\Vc1$. O FOPDT dela, pelo teste ao degrau, é de curva tipo C: $K=0{,}8672$, $\tau=23{,}31$ s e $t_0=0$ (script \texttt{q\_vc1.m}). Com $t_0=0$ a Tabela 7-4.1 fica $K_c=\tau/(K\tau_c)$, $T_i=\tau$ e $T_d=t_0/2=0$, ou seja, um PI. Escolheu-se $\tau_c=6$ s ($\approx\tau/4$) porque na $\Vc3$ usou-se $20/78\approx\tau/4$.
-\begin{align*}
-\text{regulatório}&:\ K_p=\frac{23{,}31}{0{,}8672\cdot6}=\frac{23{,}31}{5{,}20}=4{,}48,\quad K_i=\frac{4{,}48}{23{,}31}=0{,}192,\quad K_d=0,\\
-\text{servo }(\tau_c=\tau)&:\ K_p=\frac{23{,}31}{0{,}8672\cdot23{,}31}=1{,}15,\quad K_i=\frac{1{,}15}{23{,}31}=0{,}0495.
-\end{align*}
-O mesmo varrimento de $\alpha$ dá $\alpha=0{,}74$ ($\varepsilon=0{,}05\,\%$) e, no PLC, $\mathtt{alfa}=1-0{,}74=0{,}26$. A Figura~\ref{fig:vc1_q21} mostra o experimento (sintonia calculada para a $\Vc3$) e as simulações com as duas sintonias.
-\begin{figure}[H]
-\caption{Item 2.1 na $\Vc1$: experimento (azul), simulação com a sintonia usada (vermelho tracejado) e com a sintonia calculada para a $\Vc1$ (verde).}
-\label{fig:vc1_q21}
-\centering
-\includegraphics[width=\textwidth]{vc1_q21.png}
-\legend{elaborado pela autora (\texttt{q\_vc1.m})}
-\end{figure}
-\begin{center}\small
-\begin{tabular}{lccc}\toprule & Experimento & Sintonia usada & Sintonia da $\Vc1$\\\midrule
-$K_p$; $K_i$; $K_d$; \texttt{alfa} & 5,06; 0,0556; 56,2; 0,36 & 5,06; 0,0556; 56,2; 0,36 & 4,48; 0,192; 0; 0,26\\
-$t_{63,2}$ & 75 s & 76 s & 24 s\\
-Acomodação ($\pm2\,\%$) & 355 s & 345 s & 90 s\\
-Pico do SC & 63,3\,\% & 69,0\,\% & 63,2\,\%\\\bottomrule
-\end{tabular}\end{center}
-A sintonia da $\Vc3$ deixou a malha da $\Vc1$ lenta ($t_{63}=75$ s), porque a $\Vc1$ é mais rápida ($\tau=23{,}3$ s contra 78,0 s). Calculada para a $\Vc1$, a mesma metodologia daria $t_{63}=24$ s, sem sobressinal relevante e sem saturar o SC.
-
 %==============================================================
 \section{Item 2.2: distúrbio com $R_p$ (abertura de $\approx50\,\%$ de uma válvula)}\label{it22}
-\textbf{O que se pede:} provocar um distúrbio com um $R_p$ que represente uma abertura de cerca de 50\,\% de uma das válvulas e verificar a sintonia confrontando simulação e experimento.
+\textbf{O que se pede (enunciado):} ``Para provocar um distúrbio use uma Rp que analogamente represente uma abertura aproximadamente de 50\% de uma das válvulas. Verifique o sucesso da sintonia confrontando simulação com o experimental.''
 
 \subsection{Contas}
 Na analogia hidráulica, cada resistor é uma válvula e a condutância $G=1/R$ faz o papel do coeficiente de vazão. O $R_p$, ligado do nó 3 ao terra, é uma válvula de escoamento a mais, em paralelo com $R_4$ e com $C_3$. Com o resistor medido $R_p=37{,}5$ k$\Omega$:
 \[
 G_p=\frac1{R_p}=\frac1{37\,500}=26{,}7\ \mu\text{S},\qquad G_4=\frac1{66\,800}=15{,}0\ \mu\text{S}.
 \]
-A condutância $G_p$ soma-se ao termo $a_{33}=-(G_3+G_4+G_p)/C_3$ do circuito. Para manter a saída, o controlador precisa aumentar o SO. A sintonia testada é a do 2GL do item 2.1. Como o SP é constante, $\alpha$ não atua, e mede-se a rejeição do distúrbio.
+A condutância $G_p$ soma-se ao termo $a_{33}=-(G_3+G_4+G_p)/C_3$ do circuito. No regime, o ganho estático da $\Vc3$ cai de 0,397 para 0,192, ou seja, $-51{,}8\,\%$. É a abertura de $\approx50\,\%$ pedida. Para manter a saída, o controlador precisa aumentar o SO. A sintonia testada é a do 2GL do item 2.1. Como o SP é constante, $\alpha$ não atua, e mede-se a rejeição do distúrbio.
 
 \subsection{Experimento (Q22)}
 Com a malha fechada em $VP=SP=25{,}7\,\%$ ($\Vc1$) e $SO=30{,}0\,\%$, ligou-se o $R_p=37{,}5$ k$\Omega$ em paralelo com $R_4$ em $t\approx257$ s, quando a VP1 ($\Vc2$) começa a cair.
@@ -134,28 +111,3 @@ SO antes $\to$ depois do $R_p$ & $30{,}0\to31{,}4\,\%$ & $29{,}5\to31{,}1\,\%$\\
 Erro RMS da VP; VP1; SO & \multicolumn{2}{c}{0,04\,\%; 0,21\,\%; 0,34\,\%}\\\bottomrule
 \end{tabular}\end{center}
 A VP lida ($\Vc1$) quase não sente o distúrbio, porque o $R_p$ está no nó 3, dois nós adiante. O PID elevou o SO de 30,0 para 31,4\,\%, e a VP caiu só 0,2 ponto e voltou ao SP. O efeito aparece no nó 2 (VP1), que caiu 3,3 pontos, e a simulação reproduz essa queda. O integrador rejeitou o distúrbio, e a simulação reproduziu a VP (RMS de 0,04\,\%), a VP1 (0,21\,\%) e o SO final. O atraso melhorou pouco o ajuste: o erro da VP1 foi de 0,24\,\% para 0,21\,\%.
-
-\subsection{Cálculo para $\Vc1$}
-Resolvendo o circuito em regime ($\dot x=0$) com e sem o $R_p=37{,}5$ k$\Omega$, o ganho estático de cada nó (por 1\,\% de SO) muda assim:
-\begin{center}\small
-\begin{tabular}{lccc}\toprule & $\Vc1$ & $\Vc2$ & $\Vc3$\\\midrule
-Sem $R_p$ & 0,869 & 0,591 & 0,397\\
-Com $R_p$ & 0,825 & 0,451 & 0,192\\
-Variação & $-5{,}1\,\%$ & $-23{,}6\,\%$ & $-51{,}8\,\%$\\\bottomrule
-\end{tabular}\end{center}
-Para manter a $\Vc1$, o SO sobe por $0{,}869/0{,}825=1{,}05$, ou seja, $30{,}0\cdot1{,}05=31{,}6\,\%$. O experimento chegou a 31,4\,\%. O $R_p$ reduz o ganho da $\Vc3$ à metade ($-51{,}8\,\%$), que é a abertura de $\approx50\,\%$ pedida, e na $\Vc1$ o efeito é pequeno ($-5{,}1\,\%$).
-
-A Figura~\ref{fig:vc1_q22} compara o experimento com as simulações da sintonia usada e da sintonia da $\Vc1$ do item 2.1 ($K_p=4{,}48$, $K_i=0{,}192$, $K_d=0$, $\mathtt{alfa}=0{,}26$), ambas com atraso de 6 s.
-\begin{figure}[H]
-\caption{Item 2.2 na $\Vc1$: experimento (azul), simulação com a sintonia usada (vermelho tracejado) e com a sintonia da $\Vc1$ (verde).}
-\label{fig:vc1_q22}
-\centering
-\includegraphics[width=\textwidth]{vc1_q22.png}
-\legend{elaborado pela autora (\texttt{q\_vc1.m})}
-\end{figure}
-\begin{center}\small
-\begin{tabular}{lccc}\toprule & Experimento & Sintonia usada & Sintonia da $\Vc1$\\\midrule
-Queda máxima da VP & 0,20 ponto & 0,16 ponto & 0,10 ponto\\
-SO final & 31,4\,\% & 31,1\,\% & 31,1\,\%\\\bottomrule
-\end{tabular}\end{center}
-Na $\Vc1$ a perturbação é pequena nos dois casos. Com a sintonia da $\Vc1$, que tem integral mais forte, a queda seria metade da observada.

@@ -91,19 +91,11 @@ Com a planta completa acha-se $K_{cu}$ (Routh: $K_{cu}=38{,}97$, $\omega_u=0{,}0
 Mesmos ganhos, mas $\alpha=0$: P e D atuam só na VP, a integral sobre o erro. O degrau de SP não produz chute: salto de SO $+2{,}5$ contra $+57$ que o PI\_D daria; sobressinal cai de ~60\% para 2,5\% (projeto: 63,5\%$\to$1,2\%), ao custo de resposta mais lenta (46 s contra 21 s).
 \Q{Por que I\_PD melhora o sobressinal?} O zero do SP (da ação P e D) é eliminado; resta só o integrador no caminho do SP.
 
-\section{Itens 2.1 e 2.2 calculados para $V_{c1}$}
-Os experimentos desses itens leram $V_{c1}$, mas as sintonias foram calculadas para $V_{c3}$. O \texttt{q\_vc1.m} refaz as contas com o FOPDT de $V_{c1}$ (curva tipo C: $K=0{,}8672$, $\tau=23{,}31$ s, $t_0=0$).
-\begin{itemize}[nosep]
-\item \textbf{2.1:} com $t_0=0$ o Dahlin vira PI: $K_p=\tau/(K\tau_c)$, $T_i=\tau$. Regulatório $\tau_c=6$ s: $K_p=4{,}480$, $K_i=0{,}1922$; $\alpha_{TCC}=0{,}74$, \texttt{alfa}$=0{,}26$. Resultado simulado: $t_{63}=24$ s contra 75 s do experimento.
-\item \textbf{2.2:} $R_p=37{,}5$ k$\Omega$ reduz o ganho de $V_{c3}$ em 51,8\% (a ``válvula a 50\%''), de $V_{c2}$ em 23,6\% e de $V_{c1}$ só 5,1\%. SO esperado $30{,}0\cdot1{,}054=31{,}6\%$ (experimento: 31,4\%).
-\end{itemize}
-\Q{Por que não refez os experimentos em $V_{c3}$?} Eles foram feitos lendo $V_{c1}$; por isso o relatório traz a comparação das duas sintonias nas simulações e declara a limitação.
-
 \section{Perguntas gerais e respostas curtas}
 \begin{itemize}
 \item \textbf{Por que experimento e simulação diferem?} A simulação é ideal (sem ruído, sem AD de 10 bits, componentes nominais, sem o PWM). Os erros RMS da VP ficaram entre 0,04 e 0,74\% (1,84\% em Q13b).
 \item \textbf{O que é o SC (sinal de controle)?} A SO em \%; no gráfico é mostrada como mediana de 15 s para limpar o ruído.
-\item \textbf{Por que VP é $V_{c1}$ nas Q2--Q3?} Nesses experimentos a VP (entrada A0) foi lida em $V_{c1}$ e a simulação usa o mesmo nó, então são comparáveis. O correto era ter lido $V_{c3}$ em todos. Como o ganho dos controladores foi projetado para $V_{c3}$, a resposta de $V_{c1}$ é mais rápida que a de projeto.
+\item \textbf{Por que a VP é $V_{c1}$ nos itens 2.1 e 2.2?} Foi um engano na bancada: o experimento leu $V_{c1}$ e os cálculos são de $V_{c3}$. A simulação usa o nó 1 do circuito para ser comparável. O enunciado deixa escolher qualquer $V_{cj}$, então a escolha de $V_{c3}$ para os cálculos é válida.
 \item \textbf{Há prejuízo na redução?} Na fase pouco ($\le6^\circ$); no ganho, é conservadora. Não prejudica Dahlin/IAE; para Z--N usar o completo.
 \item \textbf{Como foi tratado o ruído?} Filtro $s/(T_fs+1)^2$, $T_f=1$ s na derivada.
 \item \textbf{Como rodar tudo?} \texttt{cd codigos; octave executa\_tudo.m} (gera \texttt{resultados.txt} e as figuras).
@@ -112,6 +104,6 @@ Os experimentos desses itens leram $V_{c1}$, mas as sintonias foram calculadas p
 \section{Limitações a declarar (honestidade)}
 \begin{itemize}[nosep]
 \item O CSV bruto do degrau (1440 amostras) não estava disponível: \texttt{p0\_reducao\_degrau.m} usa os tempos tabelados do teste.
-\item Os itens 2.1 e 2.2 leram $V_{c1}$ como VP (deveria ser $V_{c3}$); o efeito de $R_p$ na VP foi pequeno.
+\item Os experimentos dos itens 2.1 e 2.2 leram $V_{c1}$ sem intenção (os cálculos são para $V_{c3}$); o efeito de $R_p$ na VP foi pequeno.
 \end{itemize}
 \end{document}
