@@ -14,22 +14,26 @@ Kps = tau / (K * tc_servo);  Kis = Kps / tau;
 printf('\n2.1  regulatorio (tc = %g): Kp = %.3f  Ti = %.2f s  Ki = %.4f  Kd = 0\n', tc_reg, Kp1, Ti1, Ki1);
 printf('     servo       (tc = %.2f): Kp = %.3f  Ti = %.2f s  Ki = %.4f\n', tc_servo, Kps, tau, Kis);
 SP = [20 * ones(50, 1); 30 * ones(300, 1)];               % degrau de 10 % em t = 50 s
-[~, vp_servo] = simula_ideal('fopdt', SP, struct('kp', Kps, 'ki', Kis, 'kd', 0, 'fopdt', fop));
+[~, vp_servo] = simula_fopdt(fop, SP, struct('kp', Kps, 'ki', Kis, 'kd', 0));
 alfas = 0:0.01:0.99;  erro = zeros(size(alfas));
 for i = 1:numel(alfas)                                    % alfa do TCC: o 2GL deve imitar a resposta servo
-  [~, vp] = simula_ideal('fopdt', SP, struct('kp', Kp1, 'ki', Ki1, 'kd', 0, 'b', 1 - alfas(i), 'fopdt', fop));
+  [~, vp] = simula_fopdt(fop, SP, struct('kp', Kp1, 'ki', Ki1, 'kd', 0, 'b', 1 - alfas(i)));
   erro(i) = 100 / 10 * sqrt(mean((vp - vp_servo).^2));
 end
 [emin, imin] = min(erro);  alfa1 = alfas(imin);  alfa_plc1 = 1 - alfa1;
 printf('     alfa (TCC) = %.2f (erro RMS %.2f %% do degrau)  ->  alfa no PLC = %.2f\n', alfa1, emin, alfa_plc1);
 % experimento Q21 x simulacao com a sintonia usada (Vc3) e com a calculada para Vc1
-d = carrega_csv('../dados/Q21.csv');  i0 = 1101;   % i0: amostra em que a malha foi fechada (como em q21.m)
+d = carrega_csv('../dados/Q21.csv');  i0 = 1101;   % malha fechada em t = 1101 s no ScadaBR (como em q21.m)
 SO = d.SO(i0:end);  SPe = d.SP(i0:end);  VP = d.VP(i0:end);  t = (0:numel(SPe)-1)';  ix = (1:20:20*numel(SPe))';
-base = struct('so0', d.SO(i0-1), 'vp0', VP(1), 'no', 1, 'umin', 10);
-cU = base;  cU.kp = 5.057;  cU.ki = 0.05558;  cU.kd = 56.21;  cU.b = 0.36;      % usada no PLC (calculada para Vc3)
-cN = base;  cN.kp = Kp1;    cN.ki = Ki1;      cN.kd = 0;        cN.b = alfa_plc1; % calculada para Vc1
-[~, vpU, scU] = simula_ideal('completa', SPe, cU);  vpU = vpU(ix);  scU = scU(ix);
-[~, vpN, scN] = simula_ideal('completa', SPe, cN);  vpN = vpN(ix);  scN = scN(ix);
+for m = 1:2                                              % m = 1: sintonia usada no PLC (Vc3) | m = 2: sintonia calculada para Vc1
+  if m == 1, kp = 5.057;  ki = 0.05558;  kd = 56.21;  b = 0.36;
+  else,      kp = Kp1;    ki = Ki1;      kd = 0;      b = alfa_plc1;
+  end
+  [~, vp, sc] = simula_ideal(SPe, struct('kp', kp, 'ki', ki, 'kd', kd, 'b', b, 'so0', d.SO(i0-1), 'vp0', VP(1), 'no', 1, 'umin', 10));
+  if m == 1, vpU = vp(ix);  scU = sc(ix);
+  else,      vpN = vp(ix);  scN = sc(ix);
+  end
+end
 k = find(abs(diff(SPe)) > 0.5, 1) + 1;
 [ov(1), t63(1), ts(1)] = metricas_degrau(movmedian(VP, 9), SPe(1), SPe(end), k);
 [ov(2), t63(2), ts(2)] = metricas_degrau(vpU, SPe(1), SPe(end), k);
@@ -50,11 +54,15 @@ d = carrega_csv('../dados/Q22.csv');  t = (0:numel(d.VP)-1)';  ix = (1:20:20*num
 vp_sp = median(d.VP(1:200));  so_antes = median(d.SO(t0r-50:t0r));  so_depois = median(d.SO(end-60:end));
 printf('     SO necessario para manter a VP: antes %.1f %% | depois = antes * %.3f = %.1f %%   (experimento: %.1f -> %.1f %%)\n', ...
        so_antes, xs(1) / xp(1), so_antes * xs(1) / xp(1), so_antes, so_depois);
-base = struct('so0', d.SO(1), 'vp0', d.VP(1), 'no', 1, 'umin', 10, 'Rp', Rp, 'tRp', t0r + atraso);
-cU = base;  cU.kp = 5.057;  cU.ki = 0.05558;  cU.kd = 56.21;  cU.b = 0.36;
-cN = base;  cN.kp = Kp1;    cN.ki = Ki1;      cN.kd = 0;        cN.b = alfa_plc1;
-[~, vpU, scU] = simula_ideal('completa', d.SP, cU);  vpU = vpU(ix);  scU = scU(ix);
-[~, vpN, scN] = simula_ideal('completa', d.SP, cN);  vpN = vpN(ix);  scN = scN(ix);
+for m = 1:2                                              % m = 1: sintonia usada no PLC (Vc3) | m = 2: sintonia calculada para Vc1
+  if m == 1, kp = 5.057;  ki = 0.05558;  kd = 56.21;  b = 0.36;
+  else,      kp = Kp1;    ki = Ki1;      kd = 0;      b = alfa_plc1;
+  end
+  [~, vp, sc] = simula_ideal(d.SP, struct('kp', kp, 'ki', ki, 'kd', kd, 'b', b, 'so0', d.SO(1), 'vp0', d.VP(1), 'no', 1, 'umin', 10, 'Rp', Rp, 'tRp', t0r + atraso));
+  if m == 1, vpU = vp(ix);  scU = sc(ix);
+  else,      vpN = vp(ix);  scN = sc(ix);
+  end
+end
 printf('     queda maxima da VP (Vc1): experimento %.2f | simulacao usada %.2f | simulacao Vc1 %.2f pontos\n', ...
        vp_sp - min(movmedian(d.VP(t0r:end), 5)), vp_sp - min(vpU(t0r:end)), vp_sp - min(vpN(t0r:end)));
 printf('     SO final: experimento %.1f | simulacao usada %.1f | simulacao Vc1 %.1f %%\n', so_depois, median(scU(end-60:end)), median(scN(end-60:end)));

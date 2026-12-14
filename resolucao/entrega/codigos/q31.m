@@ -1,6 +1,7 @@
 % q31.m - ITEM 3.1: PID DE INTEGRAL DO ERRO MINIMO (IAE) - tabela 7-2.3 (ponto fixo, Rovira) da secao 7-2.3.
 clear; clc;
 R = load('reduzidas.txt');  K = R(1, 3);  tau = R(2, 3);  t0 = R(3, 3);  r = t0 / tau;   % FOPDT de Vc3 (p0_reducao_degrau.m) e razao t0/tau (valido para 0,1 < r < 1)
+fop = [K tau t0];
 % ---------- 1) SINTONIA (formas ideais: nao ha conversao serie -> ideal) ----------
 printf('r = t0/tau = %.4f ; ln r = %.4f\n', r, log(r));
 Kc = 1.086 / K * r^(-0.869);          Ti = tau / (0.740 - 0.130 * r);          Td = 0.348 * tau * r^0.914;
@@ -14,9 +15,9 @@ printf('Disturbio (7-2.2) : Kp = %.2f ; Ti = %.2f s ; Td = %.2f s ; Ki = %.4f ; 
 SP = [20 * ones(50, 1); 25 * ones(450, 1)];
 c = struct('kp', kp, 'ki', ki, 'kd', kd);
 cD = struct('kp', 3.523, 'ki', 0.03872, 'kd', 39.16);
-[t, vpA, scA] = simula_ideal('fopdt', SP, c);
-[~, vpB, scB] = simula_ideal('completa', SP, c);
-[~, vpD, scD] = simula_ideal('completa', SP, cD);
+[t, vpA, scA] = simula_fopdt(fop, SP, c);
+[~, vpB, scB] = simula_ideal(SP, c);
+[~, vpD, scD] = simula_ideal(SP, cD);
 figure('visible', 'off', 'Position', [50 50 1000 720]);
 subplot(2, 1, 1); plot(t, vpA, 'r--', t, vpB, 'k', t, vpD, 'g:'); grid on; xlabel('t [s]'); ylabel('VP [%]'); title('Item 3.1 - VP simulada');
 legend('IAE, FOPDT', 'IAE, completa', 'Dahlin (item 1.1)', 'Location', 'southeast');
@@ -30,10 +31,10 @@ end
 % ---------- 3) EXPERIMENTO (Q31.csv): VP lida = Vc3, degrau 7,7 -> 25 % ----------
 % Este experimento foi feito com o primeiro programa do PLC (derivada sem filtro): o SO oscila entre 10 e 100 %.
 d = carrega_csv('../dados/Q31.csv');
-i0 = 520;                                               % amostra logo antes de fechar a malha (SO manual = 20 %)
+i0 = 520;                                               % malha fechada em t = 520 s no ScadaBR (SO manual de 20 % ate aqui)
 SO = d.SO(i0:end);  SPe = d.SP(i0:end);  VP = d.VP(i0:end);
 % simulacao ideal da planta completa, com o SO manual e a VP do experimento
-[~, vp, sc] = simula_ideal('completa', SPe, struct('kp', kp, 'ki', ki, 'kd', kd, 'so0', d.SO(i0-1), 'vp0', VP(1), 'umin', 10));
+[~, vp, sc] = simula_ideal(SPe, struct('kp', kp, 'ki', ki, 'kd', kd, 'so0', d.SO(i0-1), 'vp0', VP(1), 'umin', 10));
 ix = (1:20:20*numel(SPe))';  vp = vp(ix);  sc = sc(ix);  t = (0:numel(SPe)-1)';
 k = find(diff(SPe) > 10, 1) + 1;                        % instante do degrau de SP
 [ove, t63e, tse] = metricas_degrau(movmedian(VP, 9), SPe(1), SPe(end), k);

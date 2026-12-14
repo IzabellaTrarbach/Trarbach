@@ -1,10 +1,10 @@
 \chapter{A planta: modelo completo, modelo reduzido e comparação}
 \label{chap:planta}
 
-\section{Enunciado e valores medidos}
-O enunciado pede reduzir as funções de transferência da primeira avaliação por um teste ao degrau (curvas dos tipos C e S) e comparar as formas completa e reduzida (Bode, margens de ganho e de fase e respostas ao degrau), usando os dados experimentais.
+\section{O que se pede}
+Reduzir as funções de transferência da primeira avaliação por um teste ao degrau (curvas tipo C e tipo S) e comparar as formas completa e reduzida (Bode, margens de ganho e de fase e respostas ao degrau), usando os dados do experimento.
 
-Com o multímetro foram medidos os componentes do circuito G:
+Os componentes do circuito G foram medidos com o multímetro:
 \begin{center}\small
 \begin{tabular}{cccc|ccc}\toprule
 $R_1$ & $R_2$ & $R_3$ & $R_4$ & $C_1$ & $C_2$ & $C_3$\\\midrule
@@ -12,95 +12,93 @@ $R_1$ & $R_2$ & $R_3$ & $R_4$ & $C_1$ & $C_2$ & $C_3$\\\midrule
 \end{tabular}
 \end{center}
 
-\section{Funções de transferência completas (primeira avaliação)}
-Resultado obtido na primeira avaliação com esses valores (equações dos nós, transformada de Laplace e normalização do termo constante), com o mesmo denominador $D(s)$ para as três tensões:
+\section{Funções de transferência completas}
+Da primeira avaliação (equações dos nós e transformada de Laplace), as três tensões têm o mesmo denominador:
 \[
-D(s)=11\,416{,}68\,s^3+1978{,}65\,s^2+95{,}0708\,s+1,
+D(s)=11\,417\,s^3+1979\,s^2+95{,}07\,s+1,
 \]
 \begin{gather*}
-\frac{\Vc3}{\Vin}=\frac{0{,}39715}{D(s)},\qquad
-\frac{\Vc2}{\Vin}=\frac{0{,}59096\,(20{,}9224\,s+1)}{D(s)},\\[4pt]
-\frac{\Vc1}{\Vin}=\frac{0{,}86920\,(630{,}443\,s^2+64{,}7785\,s+1)}{D(s)}.
+\frac{\Vc3}{\Vin}=\frac{0{,}397}{D(s)},\qquad
+\frac{\Vc2}{\Vin}=\frac{0{,}591\,(20{,}9\,s+1)}{D(s)},\qquad
+\frac{\Vc1}{\Vin}=\frac{0{,}869\,(630\,s^2+64{,}8\,s+1)}{D(s)}.
 \end{gather*}
-Os polos são reais, $s=-0{,}014560$; $-0{,}062505$ e $-0{,}096248$ s$^{-1}$, isto é, constantes de tempo $\tau_a=68{,}68$ s, $\tau_b=16{,}00$ s e $\tau_c=10{,}39$ s. Na forma de ganho e constantes de tempo:
+Os polos são reais, $-0{,}0146$; $-0{,}0625$ e $-0{,}0962$ s$^{-1}$, com constantes de tempo $68{,}7$ s, $16{,}0$ s e $10{,}4$ s. Na forma de ganho e constantes de tempo:
 \begin{gather*}
-\frac{\Vc1}{\Vin}=\frac{0{,}8692\,(52{,}85\,s+1)(11{,}93\,s+1)}{(68{,}68\,s+1)(16{,}00\,s+1)(10{,}39\,s+1)},\qquad
-\frac{\Vc2}{\Vin}=\frac{0{,}5910\,(20{,}92\,s+1)}{(68{,}68\,s+1)(16{,}00\,s+1)(10{,}39\,s+1)},\\[4pt]
-\frac{\Vc3}{\Vin}=\frac{0{,}3971}{(68{,}68\,s+1)(16{,}00\,s+1)(10{,}39\,s+1)}.
+\frac{\Vc1}{\Vin}=\frac{0{,}869\,(52{,}8\,s+1)(11{,}9\,s+1)}{(68{,}7\,s+1)(16{,}0\,s+1)(10{,}4\,s+1)},\qquad
+\frac{\Vc2}{\Vin}=\frac{0{,}591\,(20{,}9\,s+1)}{(68{,}7\,s+1)(16{,}0\,s+1)(10{,}4\,s+1)},\\[4pt]
+\frac{\Vc3}{\Vin}=\frac{0{,}397}{(68{,}7\,s+1)(16{,}0\,s+1)(10{,}4\,s+1)}.
 \end{gather*}
-\textbf{Conferência.} O cálculo foi refeito no script \texttt{p0\_modelo\_completo.m} (a partir de $R$ e $C$) e por um segundo caminho, as matrizes de estado do circuito: os ganhos estáticos ($K_1=0{,}8692$; $K_2=0{,}5910$; $K_3=0{,}3971$, também iguais aos do divisor resistivo $R_4/\sum R$ etc.) e os polos (autovalores de $A$) coincidem com os acima. Esta é a planta ``completa'' usada nas comparações deste capítulo e nas simulações dos itens.
+O script \texttt{p0\_modelo\_completo.m} refaz o cálculo a partir de $R$ e $C$ e também pelas matrizes de estado. Os ganhos ($0{,}869$; $0{,}591$; $0{,}397$) e os polos coincidem nos dois caminhos. Esta é a planta ``completa'' usada nas simulações.
 
-\section{Teste ao degrau experimental}
-\subsection{O experimento}
-O ScadaBR gravou uma amostra por segundo de $SO=\Vin$ e das três tensões. A entrada ficou em 30\,\% nos primeiros 41 s, em 70\,\% até $t=577$ s e depois em 50\,\%. Para identificar as funções reduzidas utilizou-se apenas o degrau de 70\,\% para 50\,\%, que parte de um regime permanente de 535 s ($>7\tau_a=481$ s) e termina em outro patamar longo:
+\section{Teste ao degrau}
+O ScadaBR gravou uma amostra por segundo de $SO=\Vin$ e das três tensões. A entrada ficou em 30\,\% nos primeiros 41 s, em 70\,\% até $t=577$ s e depois em 50\,\%. Utilizou-se o degrau de 70\,\% para 50\,\%, porque ele parte de um regime de 535 s, maior que $7\cdot68{,}7=481$ s:
 \[
-\Delta U=50{,}000-70{,}001=-20{,}000\,\%\quad(\approx-1\ \text{V}),\qquad t_{degrau}=576{,}5\ \text{s}.
+\Delta U=50-70=-20\,\%,\qquad t_{degrau}=576{,}5\ \text{s}.
 \]
-Os valores iniciais $y_i$ e finais $y_f$ são médias das amostras dos patamares (reduzem o ruído de quantização do AD, de 0,098\,\%):
+Os valores inicial $y_i$ e final $y_f$ são médias das amostras dos patamares, o que reduz o ruído do AD (0,098\,\%):
 \begin{center}\small
 \begin{tabular}{lccc}\toprule & $\Vc1$ & $\Vc2$ & $\Vc3$\\\midrule
-$y_i$ [\%] ($SO=70\,\%$) & 60,774 & 41,104 & 27,454\\
-$y_f$ [\%] ($SO=50\,\%$) & 43,431 & 29,382 & 19,618\\
-$y_f-y_i$ [\%] & $-17{,}343$ & $-11{,}723$ & $-7{,}836$\\\bottomrule
+$y_i$ [\%] ($SO=70\,\%$) & 60,8 & 41,1 & 27,5\\
+$y_f$ [\%] ($SO=50\,\%$) & 43,4 & 29,4 & 19,6\\\bottomrule
 \end{tabular}
 \end{center}
 O ganho é $K=(y_f-y_i)/\Delta U$:
 \[
-K_1=\frac{-17{,}343}{-20}=0{,}8672,\qquad K_2=\frac{-11{,}723}{-20}=0{,}5861,\qquad K_3=\frac{-7{,}836}{-20}=0{,}3918 .
+K_1=\frac{43{,}4-60{,}8}{-20}=0{,}867,\qquad K_2=\frac{29{,}4-41{,}1}{-20}=0{,}586,\qquad K_3=\frac{19{,}6-27{,}5}{-20}=0{,}392 .
 \]
-Eles ficam entre 0,2\,\% e 1,3\,\% abaixo dos teóricos (0,8692; 0,5910; 0,3971), diferença compatível com a tolerância dos componentes e com a quantização do AD.
+Os valores ficam até 1,3\,\% abaixo dos teóricos (0,869; 0,591; 0,397). A diferença é compatível com a tolerância dos componentes e com a quantização do AD.
 
 \subsection{Instantes característicos}
-Normaliza-se a resposta, $y_n(t)=\dfrac{y(t)-y_i}{y_f-y_i}$ (vai de 0 a 1, o que elimina o sinal negativo do degrau), e determinam-se os instantes em que $y_n$ passa por 28,3; 35,3; 63,2 e 85,3\,\%, interpolando linearmente entre duas amostras:
+A resposta é normalizada, $y_n(t)=\dfrac{y(t)-y_i}{y_f-y_i}$, para ir de 0 a 1. Os instantes em que $y_n$ passa por 28,3; 35,3; 63,2 e 85,3\,\% são obtidos por interpolação linear entre duas amostras:
 \[
 t_q=t_k+\frac{q-y_{n,k}}{y_{n,k+1}-y_{n,k}}\,(t_{k+1}-t_k).
 \]
-Exemplo ($\Vc3$, $q=0{,}632$, amostras em $t_k=103{,}5$ s com $y_n=0{,}6264$ e $t_{k+1}=104{,}5$ s com $y_n=0{,}6388$):
+Exemplo ($\Vc3$, $q=0{,}632$, $y_n=0{,}6264$ em $t_k=103{,}5$ s e $y_n=0{,}6388$ em $t_{k+1}=104{,}5$ s):
 \[
-t_{63,2}=103{,}5+\frac{0{,}632-0{,}6264}{0{,}6388-0{,}6264}\,(104{,}5-103{,}5)=103{,}5+0{,}45=103{,}95\ \text{s}.
+t_{63,2}=103{,}5+\frac{0{,}632-0{,}6264}{0{,}6388-0{,}6264}\,(104{,}5-103{,}5)=103{,}5+0{,}45=104\ \text{s}.
 \]
-Resultados (em segundos depois do degrau):
+Resultados, em segundos depois do degrau:
 \begin{center}\small
 \begin{tabular}{lcccc}\toprule & $t_{28,3}$ & $t_{35,3}$ & $t_{63,2}$ & $t_{85,3}$\\\midrule
-$\Vc1$ & 7,16 & 9,31 & 23,31 & 58,39\\
-$\Vc2$ & 32,34 & 39,12 & 78,26 & 146,80\\
-$\Vc3$ & 51,93 & 60,55 & 103,95 & 173,70\\\bottomrule
+$\Vc1$ & 7,16 & 9,31 & 23,3 & 58,4\\
+$\Vc2$ & 32,3 & 39,1 & 78,3 & 147\\
+$\Vc3$ & 51,9 & 60,6 & 104 & 174\\\bottomrule
 \end{tabular}
 \end{center}
-O tipo da curva vem do início da resposta: $\Vc1$ já sobe com inclinação máxima em $t=0$ (curva \textbf{tipo C}, sem inflexão e sem atraso); $\Vc2$ e $\Vc3$ começam com inclinação nula e têm ponto de inflexão (curvas \textbf{tipo S}, com atraso aparente).
+O início da resposta define o tipo da curva. A $\Vc1$ sobe com inclinação máxima em $t=0$, sem inflexão e sem atraso: curva \textbf{tipo C}. A $\Vc2$ e a $\Vc3$ começam com inclinação nula e têm ponto de inflexão: curvas \textbf{tipo S}.
 
 \section{Redução a ganho, constante de tempo e atraso}
-O modelo reduzido é de primeira ordem com atraso, $G(s)=\dfrac{K\,e^{-t_0s}}{\tau s+1}$, cuja resposta ao degrau unitário é $y(t)=1-e^{-(t-t_0)/\tau}$ para $t\ge t_0$.
+O modelo reduzido é de primeira ordem com atraso (FOPDT), $G(s)=\dfrac{K\,e^{-t_0s}}{\tau s+1}$. Sua resposta ao degrau unitário é $y(t)=1-e^{-(t-t_0)/\tau}$ para $t\ge t_0$.
 
-\textbf{Curva tipo C ($\Vc1$).} Sem atraso, $t_0=0$, e em $t=\tau$ a resposta vale $1-e^{-1}=0{,}632$. Logo $\tau=t_{63,2}$.
+\textbf{Curva tipo C ($\Vc1$).} Sem atraso, $t_0=0$. Em $t=\tau$ a resposta vale $1-e^{-1}=0{,}632$, logo $\tau=t_{63,2}$.
 
-\textbf{Curva tipo S, método de Smith.} Impondo que a resposta passe pelos pontos de 28,3\,\% e 63,2\,\%:
+\textbf{Curva tipo S, método de Smith.} A resposta deve passar pelos pontos de 28,3\,\% e 63,2\,\%:
 \begin{gather*}
 1-e^{-(t_{28,3}-t_0)/\tau}=0{,}283\ \Rightarrow\ \frac{t_{28,3}-t_0}{\tau}=-\ln 0{,}717=0{,}333\approx\frac13,\\[3pt]
 1-e^{-(t_{63,2}-t_0)/\tau}=0{,}632\ \Rightarrow\ \frac{t_{63,2}-t_0}{\tau}=1 .
 \end{gather*}
-Subtraindo as duas igualdades, $t_{63,2}-t_{28,3}=\frac23\tau$, e portanto
+Subtraindo as duas igualdades, $t_{63,2}-t_{28,3}=\frac23\tau$. Portanto
 \[
 \tau=1{,}5\,(t_{63,2}-t_{28,3}),\qquad t_0=t_{63,2}-\tau .
 \]
-\textbf{Contas por extenso:}
+Contas:
 \begin{align*}
-\Vc1&:\ \tau=t_{63,2}=23{,}31\ \text{s},\quad t_0=0.\\
-&\text{Teste: por Smith, }\tau=1{,}5\,(23{,}31-7{,}16)=24{,}22\text{ s e }t_0=23{,}31-24{,}22=-0{,}91\text{ s}.\\
-&\text{O atraso sai \emph{negativo} (a saída não antecipa a entrada), o que confirma que é curva tipo C.}\\
-\Vc2&:\ \tau=1{,}5\,(78{,}26-32{,}34)=1{,}5\cdot45{,}92=68{,}88\ \text{s},\quad t_0=78{,}26-68{,}88=9{,}38\ \text{s}.\\
-\Vc3&:\ \tau=1{,}5\,(103{,}95-51{,}93)=1{,}5\cdot52{,}02=78{,}03\ \text{s},\quad t_0=103{,}95-78{,}03=25{,}92\ \text{s}.
+\Vc1&:\ \tau=t_{63,2}=23{,}3\ \text{s},\quad t_0=0.\\
+&\text{Por Smith, }\tau=1{,}5\,(23{,}3-7{,}16)=24{,}2\text{ s e }t_0=23{,}3-24{,}2=-0{,}91\text{ s.}\\
+&\text{O atraso é negativo, o que confirma a curva tipo C.}\\
+\Vc2&:\ \tau=1{,}5\,(78{,}3-32{,}3)=1{,}5\cdot46{,}0=69{,}0\ \text{s},\quad t_0=78{,}3-69{,}0=9{,}3\ \text{s}.\\
+\Vc3&:\ \tau=1{,}5\,(104-51{,}9)=1{,}5\cdot52{,}1=78{,}0\ \text{s},\quad t_0=104-78{,}0=26{,}0\ \text{s}.
 \end{align*}
-Para comparar, o método de Sundaresan--Krishnaswamy (pontos de 35,3 e 85,3\,\%, $\tau=0{,}67(t_{85,3}-t_{35,3})$ e $t_0=1{,}3\,t_{35,3}-0{,}29\,t_{85,3}$) dá, para $\Vc3$, $\tau=0{,}67(173{,}70-60{,}55)=75{,}81$ s e $t_0=1{,}3\cdot60{,}55-0{,}29\cdot173{,}70=28{,}34$ s, valores próximos dos de Smith. As funções reduzidas adotadas são
+O método de Sundaresan e Krishnaswamy usa os pontos de 35,3 e 85,3\,\%, com $\tau=0{,}67(t_{85,3}-t_{35,3})$ e $t_0=1{,}3\,t_{35,3}-0{,}29\,t_{85,3}$. Para a $\Vc3$ resulta $\tau=0{,}67(174-60{,}6)=75{,}8$ s e $t_0=1{,}3\cdot60{,}6-0{,}29\cdot174=28{,}3$ s, próximos dos de Smith. As funções reduzidas adotadas são
 \[
-\frac{\Vc1}{\Vin}\approx\frac{0{,}867}{23{,}31\,s+1},\qquad
-\frac{\Vc2}{\Vin}\approx\frac{0{,}586\,e^{-9{,}38\,s}}{68{,}88\,s+1},\qquad
-\frac{\Vc3}{\Vin}\approx\frac{0{,}392\,e^{-25{,}92\,s}}{78{,}03\,s+1}.
+\frac{\Vc1}{\Vin}\approx\frac{0{,}867}{23{,}3\,s+1},\qquad
+\frac{\Vc2}{\Vin}\approx\frac{0{,}586\,e^{-9{,}38\,s}}{68{,}9\,s+1},\qquad
+\frac{\Vc3}{\Vin}\approx\frac{0{,}392\,e^{-25{,}9\,s}}{78{,}0\,s+1}.
 \]
-\textbf{Conferência.} A regra prática do livro (constante de tempo $\approx$ maior constante de tempo da planta; atraso $\approx$ soma das menores) dá, com os valores da Seção anterior, $\tau\approx68{,}7$ s e $t_0\approx16{,}0+10{,}4=26{,}4$ s, próximo do que o experimento deu para $\Vc3$ ($78{,}0$ e $25{,}9$ s). A $\Vc3$, com $K=0{,}392$, $\tau=78{,}03$ s e $t_0=25{,}92$ s, é a planta usada na sintonia dos controladores das questões seguintes.
+Nas contas seguintes usam-se os valores com mais casas ($\Vc3$: $K=0{,}3918$, $\tau=78{,}03$ s, $t_0=25{,}92$ s), que são os da sintonia programada no PLC. A regra do livro (constante de tempo igual à maior constante da planta e atraso igual à soma das menores) dá $\tau=68{,}7$ s e $t_0=16{,}0+10{,}4=26{,}4$ s, próximos do experimento.
 
 \section{Comparação das respostas ao degrau}
-A Figura~\ref{fig:degrau_ft} compara as respostas ao degrau (normalizadas) da função completa e da reduzida; os pontos azuis são os instantes medidos no experimento (28,3; 35,3; 63,2 e 85,3\,\%).
+A Figura~\ref{fig:degrau_ft} compara as respostas normalizadas da função completa e da reduzida. Os pontos azuis são os instantes medidos no experimento.
 \begin{figure}[H]
 \caption{Resposta ao degrau: função completa (preto), reduzida (vermelho tracejado) e pontos do experimento (azul).}
 \label{fig:degrau_ft}
@@ -108,50 +106,48 @@ A Figura~\ref{fig:degrau_ft} compara as respostas ao degrau (normalizadas) da fu
 \includegraphics[width=\textwidth]{degrau_ft.png}
 \legend{elaborado pela autora (\texttt{p0\_bode\_margens.m})}
 \end{figure}
-O erro entre a curva medida e cada modelo, calculado com todas as amostras do experimento, $\varepsilon_{rms}=100\sqrt{\frac1N\sum_k(y_{mod,n}-y_{exp,n})^2}$ (em \% do degrau; entre parênteses, o erro máximo), é:
+O erro RMS entre a curva medida e cada modelo, em \% do degrau, é:
 \begin{center}\small
 \begin{tabular}{lccc}\toprule & $\Vc1$ & $\Vc2$ & $\Vc3$\\\midrule
-Função completa & 0,73 (3,5) & 1,48 (3,2) & 1,75 (3,6)\\
-Reduzida, Smith ($\Vc2$, $\Vc3$) e tipo C ($\Vc1$) & 2,87 (7,3) & 0,71 (4,1) & 1,12 (7,1)\\
-Reduzida, Sundaresan & 3,28 (13,3) & 0,53 (3,2) & 1,45 (9,1)\\
-Reduzida, tangente (Ziegler--Nichols) & 3,67 (9,4) & 3,55 (7,5) & 6,71 (12,6)\\\bottomrule
+Completa & 0,73 & 1,48 & 1,75\\
+Reduzida (tipo C e Smith) & 2,87 & 0,71 & 1,12\\
+Reduzida (Sundaresan) & 3,28 & 0,53 & 1,45\\
+Reduzida (tangente) & 3,67 & 3,55 & 6,71\\\bottomrule
 \end{tabular}
 \end{center}
-Interpretação:
+Observa-se que:
 \begin{itemize}
-\item A função completa acompanha o experimento com erro de 0,7\% a 1,8\%: valida o modelo físico e as medidas de $R$ e $C$.
-\item A reduzida erra um pouco mais para $\Vc1$ (2,9\,\%), porque $\Vc1$ tem 3 polos e 2 zeros e não é naturalmente de primeira ordem: a curva reduzida fica próxima da real até cerca de 20 s e depois fica acima. Para $\Vc2$ e $\Vc3$ o erro é de 0,7\% e 1,1\% (até menor que o da completa em $\Vc2$, pois a redução foi ajustada aos dados e não aos componentes). O atraso inicial e a subida são bem reproduzidos; a diferença maior está na cauda, onde o primeiro modelo não representa o peso do polo lento.
-\item O método de Smith é o melhor dentre os três para as curvas tipo S; a tangente é a pior, porque a inclinação máxima é muito sensível ao ruído dos dados.
+\item a função completa acompanha o experimento com erro entre 0,7\,\% e 1,8\,\%, o que valida o modelo físico e as medidas de $R$ e $C$;
+\item a reduzida erra mais em $\Vc1$ (2,9\,\%), porque a $\Vc1$ tem 3 polos e 2 zeros e não é de primeira ordem;
+\item em $\Vc2$ e $\Vc3$ a reduzida erra 0,7\,\% e 1,1\,\%, menos que a completa em $\Vc2$, porque foi ajustada aos dados e não aos componentes;
+\item Smith é o melhor método para as curvas tipo S, e a tangente é a pior, porque a inclinação máxima é sensível ao ruído.
 \end{itemize}
 
-\section{Diagramas de Bode e margens de ganho e de fase}
-\subsection{Respostas em frequência}
-Em $s=j\omega$, um fator $(\tau s+1)$ tem módulo $\sqrt{1+\omega^2\tau^2}$ e fase $\arctan(\omega\tau)$; polos (denominador) subtraem fase e zeros (numerador) somam fase. O atraso $e^{-j\omega t_0}$ tem módulo 1 e fase $-\omega t_0$, que cresce sem limite com $\omega$. Assim,
+\section{Diagramas de Bode e margens}
+\subsection{Resposta em frequência}
+Em $s=j\omega$, o fator $(\tau s+1)$ tem módulo $\sqrt{1+\omega^2\tau^2}$ e fase $\arctan(\omega\tau)$. Polos subtraem fase e zeros somam fase. O atraso $e^{-j\omega t_0}$ tem módulo 1 e fase $-\omega t_0$. Então
 \[
-|G_{red}(j\omega)|=\frac{K}{\sqrt{1+(\omega\tau)^2}},\qquad \angle G_{red}=-\arctan(\omega\tau)-\omega t_0 ,
+|G_{red}|=\frac{K}{\sqrt{1+(\omega\tau)^2}},\qquad \angle G_{red}=-\arctan(\omega\tau)-\omega t_0 .
 \]
-\[
-|G_{compl}(j\omega)|=K\,\frac{\prod_k\sqrt{1+(\omega\tau_{z,k})^2}}{\prod_i\sqrt{1+(\omega\tau_i)^2}},\qquad \angle G_{compl}=\sum_k\arctan(\omega\tau_{z,k})-\sum_i\arctan(\omega\tau_i).
-\]
-\textbf{Exemplo ($\Vc3$ em $\omega=0{,}1$ rad/s).} Completa:
+Exemplo para a $\Vc3$ em $\omega=0{,}1$ rad/s, função completa:
 \begin{align*}
-\sqrt{1+(0{,}1\cdot68{,}68)^2}&=6{,}941,& \arctan(6{,}868)&=81{,}72^\circ\\
-\sqrt{1+(0{,}1\cdot16{,}00)^2}&=1{,}887,& \arctan(1{,}600)&=57{,}99^\circ\\
-\sqrt{1+(0{,}1\cdot10{,}39)^2}&=1{,}442,& \arctan(1{,}039)&=46{,}10^\circ
+\sqrt{1+(0{,}1\cdot68{,}7)^2}&=6{,}94,& \arctan(6{,}87)&=81{,}7^\circ\\
+\sqrt{1+(0{,}1\cdot16{,}0)^2}&=1{,}89,& \arctan(1{,}60)&=58{,}0^\circ\\
+\sqrt{1+(0{,}1\cdot10{,}4)^2}&=1{,}44,& \arctan(1{,}04)&=46{,}1^\circ
 \end{align*}
 \[
-|G|=\frac{0{,}3971}{6{,}941\cdot1{,}887\cdot1{,}442}=\frac{0{,}3971}{18{,}89}=0{,}0210,\qquad\angle G=-(81{,}72+57{,}99+46{,}10)=-185{,}8^\circ.
+|G|=\frac{0{,}397}{6{,}94\cdot1{,}89\cdot1{,}44}=\frac{0{,}397}{18{,}9}=0{,}0210,\qquad\angle G=-(81{,}7+58{,}0+46{,}1)=-186^\circ.
 \]
-Reduzida:
+Função reduzida:
 \begin{gather*}
-|G|=\frac{0{,}3918}{\sqrt{1+(0{,}1\cdot78{,}03)^2}}=\frac{0{,}3918}{7{,}867}=0{,}0498,\\
-\angle G=-\arctan(7{,}803)-0{,}1\cdot25{,}92\ \text{rad}=-82{,}70^\circ-148{,}52^\circ=-231{,}2^\circ.
+|G|=\frac{0{,}392}{\sqrt{1+(0{,}1\cdot78{,}0)^2}}=\frac{0{,}392}{7{,}87}=0{,}0498,\\
+\angle G=-\arctan(7{,}80)-0{,}1\cdot25{,}9\ \text{rad}=-82{,}7^\circ-148^\circ=-231^\circ.
 \end{gather*}
- Em $\omega=0{,}1$ o atraso já contribui com $148{,}5^\circ$: é a diferença das fases.
+Em $\omega=0{,}1$ rad/s o atraso já contribui com $148^\circ$, e essa é a diferença entre as fases.
 
-A Figura~\ref{fig:bode} mostra os diagramas das três tensões. Até cerca de $0{,}05$ rad/s as curvas coincidem; em frequências mais altas o módulo da reduzida cai mais devagar ($-20$ dB/década contra $-60$ dB/década da completa de $\Vc3$) e a sua fase continua caindo sem limite, enquanto a da completa tende a $-90^\circ$ ($\Vc1$), $-180^\circ$ ($\Vc2$) e $-270^\circ$ ($\Vc3$).
+A Figura~\ref{fig:bode} mostra os diagramas. Até cerca de $0{,}05$ rad/s as curvas coincidem. Acima disso o módulo da reduzida cai mais devagar ($-20$ dB/década contra $-60$ dB/década da completa de $\Vc3$) e a fase da reduzida continua caindo. A fase da completa tende a $-90^\circ$ ($\Vc1$), $-180^\circ$ ($\Vc2$) e $-270^\circ$ ($\Vc3$).
 \begin{figure}[H]
-\caption{Diagramas de Bode das funções completas (preto) e reduzidas (vermelho tracejado); a linha azul pontilhada marca $-180^\circ$.}
+\caption{Diagramas de Bode das funções completas (preto) e reduzidas (vermelho tracejado). A linha azul pontilhada marca $-180^\circ$.}
 \label{fig:bode}
 \centering
 \includegraphics[width=\textwidth]{bode.png}
@@ -159,61 +155,52 @@ A Figura~\ref{fig:bode} mostra os diagramas das três tensões. Até cerca de $0
 \end{figure}
 
 \subsection{Margens de ganho e de fase}
-Como $K<1$ nas três funções, o módulo da planta sozinha nunca chega a 0 dB: não há cruzamento de ganho e a margem de fase seria infinita. Para obter margens com significado fecha-se a malha com um controlador proporcional $K_c$ e comparam-se os resultados:
+Como $K<1$, o módulo da planta sozinha nunca chega a 0 dB e a margem de fase seria infinita. Por isso fecha-se a malha com um controlador proporcional $K_c$ e calculam-se:
 \begin{itemize}
-\item o \textbf{ganho crítico} $K_{cu}=1/|G(j\omega_{180})|$, em que $\omega_{180}$ é a frequência em que a fase vale $-180^\circ$ (é a margem de ganho da planta);
-\item a \textbf{margem de fase} $PM=180^\circ+\angle G(j\omega_g)$, em que $K_c|G(j\omega_g)|=1$, para $K_c=3$, 5 e 10.
+\item o ganho crítico $K_{cu}=1/|G(j\omega_{180})|$, em que $\omega_{180}$ é a frequência com fase $-180^\circ$ (margem de ganho);
+\item a margem de fase $PM=180^\circ+\angle G(j\omega_g)$, com $K_c|G(j\omega_g)|=1$, para $K_c=5$ e $10$.
 \end{itemize}
-\textbf{$K_{cu}$ da função completa de $\Vc3$ (critério de Routh).} A equação característica $1+K_cG(s)=0$ é $a_3s^3+a_2s^2+a_1s+(1+K_cK_3)=0$, com $a_3=11\,416{,}68$, $a_2=1978{,}65$, $a_1=95{,}0708$ e $K_3=0{,}39715$. A linha $s^1$ da tabela de Routh, $(a_2a_1-a_3a_0)/a_2$, se anula na estabilidade marginal, isto é, $a_2a_1=a_3(1+K_{cu}K_3)$:
+\textbf{$K_{cu}$ da completa de $\Vc3$ (critério de Routh).} A equação característica é $a_3s^3+a_2s^2+a_1s+(1+K_cK_3)=0$, com $a_3=11\,417$, $a_2=1979$, $a_1=95{,}07$ e $K_3=0{,}397$. A linha $s^1$ da tabela de Routh se anula na estabilidade marginal, isto é, $a_2a_1=a_3(1+K_{cu}K_3)$:
 \[
-1+K_{cu}K_3=\frac{1978{,}65\cdot95{,}0708}{11\,416{,}68}=16{,}477\ \Rightarrow\ K_{cu}=\frac{16{,}477-1}{0{,}39715}=38{,}97 .
+1+K_{cu}K_3=\frac{1979\cdot95{,}07}{11\,417}=16{,}5\ \Rightarrow\ K_{cu}=\frac{16{,}5-1}{0{,}397}=39{,}0 .
 \]
 A frequência de oscilação vem do polinômio auxiliar, $\omega_u^2=a_1/a_3$:
 \[
-\omega_u=\sqrt{\frac{95{,}0708}{11\,416{,}68}}=\sqrt{0{,}008328}=0{,}09125\ \text{rad/s},\qquad T_u=\frac{2\pi}{\omega_u}=\frac{6{,}2832}{0{,}09125}=68{,}85\ \text{s}.
+\omega_u=\sqrt{\frac{95{,}07}{11\,417}}=0{,}0913\ \text{rad/s},\qquad T_u=\frac{2\pi}{\omega_u}=\frac{6{,}283}{0{,}0913}=68{,}8\ \text{s}.
 \]
-\textbf{$K_{cu}$ da reduzida de $\Vc3$.} Resolvo $-\arctan(\omega\tau)-\omega t_0=-\pi$, isto é, $f(\omega)=\pi-\arctan(78{,}03\,\omega)-25{,}92\,\omega=0$, por bisseção:
-\begin{center}\small
-\begin{tabular}{cccc}\toprule passo & intervalo & ponto médio & $f$\\\midrule
-1 & [0,010; 0,200] & 0,1050 & $-1{,}029$\\
-2 & [0,010; 0,1050] & 0,0575 & $+0{,}300$\\
-3 & [0,0575; 0,1050] & 0,0813 & $-0{,}379$\\
-4 & [0,0575; 0,0813] & 0,0694 & $-0{,}045$\\
-5 & [0,0575; 0,0694] & 0,0634 & $+0{,}126$\\
-$\vdots$ & & & \\
-12 & [0,0678; 0,0679] & 0,0678 & $0{,}000$\\\bottomrule
-\end{tabular}\end{center}
-Então $\omega_{180}=0{,}0678$ rad/s (confere: $\arctan(5{,}290)=79{,}3^\circ=1{,}384$ rad e $\omega t_0=1{,}757$ rad, soma $=\pi$) e
+\textbf{$K_{cu}$ da reduzida de $\Vc3$.} Resolve-se por bisseção $f(\omega)=\pi-\arctan(78{,}0\,\omega)-25{,}9\,\omega=0$ entre 0,01 e 0,2 rad/s. Após 12 passos, $\omega_{180}=0{,}0678$ rad/s e
 \[
-K_{cu}=\frac{\sqrt{1+(\omega_{180}\tau)^2}}{K}=\frac{\sqrt{1+5{,}290^2}}{0{,}3918}=\frac{5{,}383}{0{,}3918}=13{,}7 .
+K_{cu}=\frac{\sqrt{1+(\omega_{180}\tau)^2}}{K}=\frac{\sqrt{1+5{,}29^2}}{0{,}392}=\frac{5{,}38}{0{,}392}=13{,}7 .
 \]
-Para $\Vc2$ reduzida o mesmo procedimento dá $\omega_{180}=0{,}176$ rad/s e $K_{cu}=20{,}8$. Nas completas de $\Vc1$ e $\Vc2$ a fase nunca atinge $-180^\circ$ (fica entre $0$ e $-90^\circ$ em $\Vc1$ e tende a $-180^\circ$ por cima em $\Vc2$), então não há $K_{cu}$ finito.
+Para a $\Vc2$ reduzida, $\omega_{180}=0{,}176$ rad/s e $K_{cu}=20{,}8$. Nas completas de $\Vc1$ e $\Vc2$ a fase não chega a $-180^\circ$, então não há $K_{cu}$ finito.
 
-\textbf{Exemplo de margem de fase ($\Vc3$ completa, $K_c=5$).} Procuro $\omega_g$ com $5|G(j\omega_g)|=1$, isto é, $|G|=0{,}2$: $\omega_g=0{,}0222$ rad/s. A fase é
-\begin{gather*}
-\angle G=-\big[\arctan(0{,}0222\cdot68{,}68)+\arctan(0{,}0222\cdot16{,}00)+\arctan(0{,}0222\cdot10{,}39)\big]=-(56{,}7+19{,}6+13{,}0)=-89{,}3^\circ,\\
+\textbf{Margem de fase ($\Vc3$ completa, $K_c=5$).} Procura-se $\omega_g$ com $5|G|=1$, isto é, $|G|=0{,}2$: $\omega_g=0{,}0222$ rad/s. A fase é
+\[
+\angle G=-\big[\arctan(0{,}0222\cdot68{,}7)+\arctan(0{,}0222\cdot16{,}0)+\arctan(0{,}0222\cdot10{,}4)\big]=-(56{,}7+19{,}6+13{,}0)=-89{,}3^\circ,
+\]
+\[
 PM=180^\circ-89{,}3^\circ=90{,}7^\circ.
-\end{gather*}
+\]
 \begin{table}[H]
-\caption{Margens da função completa e da reduzida (controle proporcional $K_c$).}
+\caption{Margens da função completa (C) e da reduzida (R) com controle proporcional.}
 \label{tab:margens}
 \centering\small
-\begin{tabular}{llccc}\toprule & & $\Vc1$ & $\Vc2$ & $\Vc3$\\\midrule
-\multirow{2}{*}{$K_{cu}$ ($\omega_{180}$ [rad/s])} & completa & $\infty$ & $\infty$ & 39,0 (0,091)\\ & reduzida & $\infty$ & 20,8 (0,176) & 13,7 (0,068)\\\midrule
-\multirow{2}{*}{$PM$, $K_c=3$} & completa & $118{,}7^\circ$ & $116{,}4^\circ$ & $134{,}9^\circ$\\ & reduzida & $112{,}6^\circ$ & $113{,}4^\circ$ & $136{,}5^\circ$\\\midrule
-\multirow{2}{*}{$PM$, $K_c=5$} & completa & $107{,}0^\circ$ & $93{,}7^\circ$ & $90{,}7^\circ$\\ & reduzida & $103{,}3^\circ$ & $88{,}5^\circ$ & $88{,}6^\circ$\\\midrule
-\multirow{2}{*}{$PM$, $K_c=10$} & completa & $98{,}4^\circ$ & $68{,}5^\circ$ & $52{,}1^\circ$\\ & reduzida & $96{,}6^\circ$ & $54{,}8^\circ$ & $32{,}7^\circ$\\\bottomrule
+\begin{tabular}{lcccccc}\toprule & \multicolumn{2}{c}{$\Vc1$} & \multicolumn{2}{c}{$\Vc2$} & \multicolumn{2}{c}{$\Vc3$}\\
+ & C & R & C & R & C & R\\\midrule
+$K_{cu}$ & $\infty$ & $\infty$ & $\infty$ & 20,8 & 39,0 & 13,7\\
+$PM$, $K_c=5$ & $107^\circ$ & $103^\circ$ & $93{,}7^\circ$ & $88{,}5^\circ$ & $90{,}7^\circ$ & $88{,}6^\circ$\\
+$PM$, $K_c=10$ & $98{,}4^\circ$ & $96{,}6^\circ$ & $68{,}5^\circ$ & $54{,}8^\circ$ & $52{,}1^\circ$ & $32{,}7^\circ$\\\bottomrule
 \end{tabular}
 \legend{elaborado pela autora (\texttt{p0\_bode\_margens.m})}
 \end{table}
 
 \subsection{Há prejuízo nas margens?}
-\textbf{Margem de fase:} praticamente não. Para $K_c=3$ e $5$ a diferença é de no máximo $6^\circ$, porque o cruzamento de ganho acontece em baixa frequência ($<0{,}05$ rad/s), onde a reduzida reproduz bem a completa. Só com $K_c=10$ a diferença aparece ($\Vc3$: $52^\circ$ contra $33^\circ$).
+\textbf{Margem de fase:} quase não há. Para $K_c=5$ a diferença é de no máximo $5^\circ$, porque o cruzamento de ganho ocorre abaixo de $0{,}05$ rad/s, onde a reduzida reproduz a completa. Só com $K_c=10$ a diferença aparece ($\Vc3$: $52^\circ$ contra $33^\circ$).
 
-\textbf{Margem de ganho:} sim, há prejuízo, e é para o lado conservador. O atraso da reduzida faz a fase cair sem limite, enquanto a da completa satura em $-180^\circ$ ou $-270^\circ$. Assim a reduzida cruza $-180^\circ$ em frequência menor e prevê $K_{cu}=13{,}7$ contra $39{,}0$ ($\Vc3$): subestima a margem de ganho em cerca de 65\,\% (em $\Vc1$ e $\Vc2$, a completa nem tem limite de ganho, enquanto a reduzida de $\Vc2$ tem 20,8).
+\textbf{Margem de ganho:} há prejuízo, para o lado conservador. O atraso faz a fase da reduzida cair sem limite, e a reduzida cruza $-180^\circ$ em frequência menor. Ela prevê $K_{cu}=13{,}7$ contra $39{,}0$ da completa ($\Vc3$), ou seja, subestima a margem de ganho em 65\,\%.
 
-\textbf{Consequências para este trabalho:}
+Consequências para este trabalho:
 \begin{itemize}
-\item Sintonizar com a função reduzida (Dahlin, IAE, 2GL) é seguro, pois o modelo reduzido é mais pessimista que a planta real.
-\item Já o método de Ziegler--Nichols (item 4.1) usa o ganho crítico, que \emph{precisa} ser o da planta completa ($K_{cu}=39{,}0$ e $T_u=68{,}85$ s); com a reduzida ($K_{cu}=13{,}7$) o resultado seria errado e instável na planta real.
+\item Sintonizar com a função reduzida (Dahlin, IAE, 2GL) é seguro, porque o modelo reduzido é mais pessimista que a planta.
+\item No método de Ziegler--Nichols (item 4.1) o ganho crítico deve ser o da planta completa ($K_{cu}=39{,}0$ e $T_u=68{,}8$ s). Com a reduzida ($K_{cu}=13{,}7$) o ganho ficaria errado.
 \end{itemize}

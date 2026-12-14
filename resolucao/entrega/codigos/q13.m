@@ -3,13 +3,13 @@
 % Q13a = sem anti-windup (STOP_INTGR desativado)   Q13b = com anti-windup (STOP_INTGR ativo)
 clear; clc;
 kp = 3.523;  ki = 0.03872;  kd = 39.16;                 % sintonia de Dahlin do item 1.1
-ini = [820 15];                                         % amostra em que a malha foi fechada em cada experimento (SO manual ate aqui)
+ini = [820 15];                                         % malha fechada em t = 820 s (Q13a) e t = 15 s (Q13b) no ScadaBR (SO manual ate aqui)
 arq = {'Q13a', 'Q13b'};  aw = [false true];  rot = {'sem anti-windup', 'com anti-windup'};
 for n = 1:2
   d = carrega_csv(['../dados/' arq{n} '.csv']);
   SO = d.SO(ini(n):end);  SP = d.SP(ini(n):end);  VP = d.VP(ini(n):end);
   % simulacao ideal, com ou sem anti-windup (aw)
-  [~, vp, sc] = simula_ideal('completa', SP, struct('kp', kp, 'ki', ki, 'kd', kd, 'so0', d.SO(max(ini(n)-1, 1)), 'vp0', VP(1), 'umin', 10, 'aw', aw(n)));
+  [~, vp, sc] = simula_ideal(SP, struct('kp', kp, 'ki', ki, 'kd', kd, 'so0', d.SO(max(ini(n)-1, 1)), 'vp0', VP(1), 'umin', 10, 'aw', aw(n)));
   ix = (1:20:20*numel(SP))';  vp = vp(ix);  sc = sc(ix);  t = (0:numel(SP)-1)';
   up = find(diff(SP) > 20, 1) + 1;  dn = find(-diff(SP) > 20, 1) + 1;       % SP sobe a 55 / SP volta a 20
   printf('\n=== %s (%s): SP -> 55 %% em t = %d s, SP -> 20 %% em t = %d s ===\n', arq{n}, rot{n}, up-1, dn-1);

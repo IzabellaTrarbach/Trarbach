@@ -2,6 +2,7 @@
 % Alfa do TCC: filtro de SP Cf = ((1-alfa) Ti s + 1)/(Ti s + 1).  No programa do PLC: alfa_PLC = 1 - alfa_TCC.
 clear; clc;
 R = load('reduzidas.txt');  K = R(1, 3);  tau = R(2, 3);  t0 = R(3, 3);   % FOPDT de Vc3 (p0_reducao_degrau.m)
+fop = [K tau t0];
 % ---------- 1) SINTONIAS REGULATORIA (tc = 20 s) e SERVO (tc = tau) - mesma conta do item 1.1 ----------
 for m = 1:2
   if m == 1, tc = 20; rot = 'regulatoria'; else, tc = tau; rot = 'servo      '; end
@@ -12,19 +13,19 @@ for m = 1:2
 end
 % ---------- 2) ESCOLHA DO ALFA: o 2GL (regulatorio + filtro de SP) deve imitar a resposta do servo ----------
 SP = [20 * ones(50, 1); 30 * ones(500, 1)];             % degrau de 10 % em t = 50 s
-[t, vp_servo, sc_servo] = simula_ideal('fopdt', SP, struct('kp', S(2).kp, 'ki', S(2).ki, 'kd', S(2).kd));
+[t, vp_servo, sc_servo] = simula_fopdt(fop, SP, struct('kp', S(2).kp, 'ki', S(2).ki, 'kd', S(2).kd));
 alfas = 0:0.01:0.99;  erro = zeros(size(alfas));
 for i = 1:numel(alfas)
   c = struct('kp', S(1).kp, 'ki', S(1).ki, 'kd', S(1).kd, 'b', 1 - alfas(i));      % peso do SP no P: b = 1 - alfa
-  [~, vp] = simula_ideal('fopdt', SP, c);
+  [~, vp] = simula_fopdt(fop, SP, c);
   erro(i) = 100 / 10 * sqrt(mean((vp - vp_servo).^2));                            % % do degrau
 end
 [emin, imin] = min(erro);  alfa = alfas(imin);
 printf('\nMelhor alfa (TCC) = %.2f  com erro RMS %.2f %% do degrau\n', alfa, emin);
 printf('alfa = 0,40: %.2f %%   alfa = 0,70: %.2f %%   alfa = 0,99: %.2f %%\n', erro(41), erro(71), erro(100));
 alfa_plc = 1 - alfa;  printf('No programa do PLC: alfa = 1 - %.2f = %.2f\n', alfa, alfa_plc);
-[~, vp_reg, sc_reg] = simula_ideal('fopdt', SP, struct('kp', S(1).kp, 'ki', S(1).ki, 'kd', S(1).kd));
-[~, vp_2gl, sc_2gl] = simula_ideal('fopdt', SP, struct('kp', S(1).kp, 'ki', S(1).ki, 'kd', S(1).kd, 'b', alfa_plc));
+[~, vp_reg, sc_reg] = simula_fopdt(fop, SP, struct('kp', S(1).kp, 'ki', S(1).ki, 'kd', S(1).kd));
+[~, vp_2gl, sc_2gl] = simula_fopdt(fop, SP, struct('kp', S(1).kp, 'ki', S(1).ki, 'kd', S(1).kd, 'b', alfa_plc));
 figure('visible', 'off', 'Position', [50 50 1000 720]);
 subplot(2, 1, 1); plot(t, vp_servo, 'g', t, vp_reg, 'r:', t, vp_2gl, 'k'); grid on; xlabel('t [s]'); ylabel('VP [%]');
 title('Item 2.1 - VP simulada (FOPDT)'); legend('servo', 'regulatorio', '2GL alfa = 0,64', 'Location', 'southeast');
@@ -39,11 +40,11 @@ end
 % ---------- 3) EXPERIMENTO (Q21.csv): a VP lida foi Vc1 (no = 1; reta VP = 0,868 SO - 0,30) ----------
 kp = 5.057;  ki = 0.0558;  kd = 56.21;  alfa_plc = 0.36;                % alfa do PLC (peso do SP no P)
 d = carrega_csv('../dados/Q21.csv');
-i0 = 1101;                                              % amostra em que a malha foi fechada no ScadaBR (SO manual ate aqui)
+i0 = 1101;                                              % malha fechada em t = 1101 s no ScadaBR (SO manual ate aqui)
 SO = d.SO(i0:end);  SPe = d.SP(i0:end);  VP = d.VP(i0:end);
 ix = (1:20:20*numel(SPe))';  t = (0:numel(SPe)-1)';
 for a = [alfa_plc 1]
-  [~, vp, sc] = simula_ideal('completa', SPe, struct('kp', kp, 'ki', ki, 'kd', kd, 'b', a, 'so0', d.SO(i0-1), 'vp0', VP(1), 'no', 1, 'umin', 10));
+  [~, vp, sc] = simula_ideal(SPe, struct('kp', kp, 'ki', ki, 'kd', kd, 'b', a, 'so0', d.SO(i0-1), 'vp0', VP(1), 'no', 1, 'umin', 10));
   vp = vp(ix);  sc = sc(ix);
   k = find(abs(diff(SPe)) > 0.5, 1) + 1;
   [ov, t63, ts] = metricas_degrau(vp, SPe(1), SPe(end), k);
