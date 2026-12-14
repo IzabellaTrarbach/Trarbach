@@ -18,7 +18,8 @@ end
 printf('Salto de SC previsto no PI_D = Kp*dSP = %.3f*2 = %.1f pontos ; no I_PD = 0\n', kp, kp*2);
 % ---------- 2) EXPERIMENTO (Q42.csv, com DERIV_FILT): degrau 7,7 -> 9,8 % ----------
 d = carrega_csv('../dados/Q42.csv');
-i0 = 277;  SO = d.SO(i0:end);  SPe = d.SP(i0:end);  VP = d.VP(i0:end);
+i0 = 277;                                               % amostra em que a malha foi fechada no ScadaBR (SO manual ate aqui)
+SO = d.SO(i0:end);  SPe = d.SP(i0:end);  VP = d.VP(i0:end);
 SPe(1:5) = SPe(1);
 [~, vp, sc] = simula_ideal('completa', SPe, struct('kp', kp, 'ki', ki, 'kd', kd, 'b', 0, 'so0', d.SO(i0-1), 'vp0', d.VP(i0-1), 'umin', 10));   % I_PD: b = 0
 ix = (1:20:20*numel(SPe))';  vp = vp(ix);  sc = sc(ix);  t = (0:numel(SPe)-1)';

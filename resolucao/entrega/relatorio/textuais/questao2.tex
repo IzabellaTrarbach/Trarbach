@@ -17,7 +17,7 @@ Um único PID não otimiza ao mesmo tempo o seguimento do SP (servo) e a rejeiç
 \end{align*}
 Nos dois casos $T_i=90{,}99$ s e $T_d=11{,}11$ s. Regulatório: $K_i=5{,}057/90{,}99=0{,}05558$ e $K_d=5{,}057\cdot11{,}11=56{,}21$. Servo: $K_i=0{,}02455$ e $K_d=24{,}83$.
 
-\textbf{Passos 3 e 4.} Simulei o 2GL (sintonia regulatória com filtro de SP) para $\alpha$ de 0 a 0,99 em passos de 0,01, com a planta reduzida e degrau de 20 para 30\,\%, e medi o erro RMS entre a VP do 2GL e a VP servo (referência), em \% do degrau:
+\textbf{Passos 3 e 4.} Simulou-se o 2GL (sintonia regulatória com filtro de SP) para $\alpha$ de 0 a 0,99 em passos de 0,01, com a planta reduzida e degrau de 20 para 30\,\%, e mediu-se o erro RMS entre a VP do 2GL e a VP servo (referência), em \% do degrau:
 \[
 \varepsilon(\alpha)=\frac{100}{\Delta SP}\sqrt{\frac1N\sum_k\big(VP_{2GL}(t_k;\alpha)-VP_{servo}(t_k)\big)^2},\qquad\Delta SP=10\,\%.
 \]
@@ -69,7 +69,7 @@ O pico de SC simulado é maior que o medido porque o ScadaBR amostra o SO a cada
 A sintonia 2GL funcionou: o degrau de SP foi seguido sem sobressinal e sem saturar o SC, com $t_{63}=75$ s, contra 17 s e saturação que teria o PI\_D comum ($\mathtt{alfa}=1$). A simulação ideal reproduziu a VP com erro RMS de 0,05\,\% e o SC com 0,23\,\%.
 
 \subsection{Cálculo para $\Vc1$ (a variável lida no experimento)}
-Como a VP lida foi $\Vc1$, refiz as contas com o FOPDT de $\Vc1$ do teste ao degrau: curva tipo C, $K=0{,}8672$, $\tau=23{,}31$ s e $t_0=0$ (o script é o \texttt{q\_vc1.m}). Com $t_0=0$ a Tabela 7-4.1 fica $K_c=\tau/(K\tau_c)$, $T_i=\tau$ e $T_d=t_0/2=0$, ou seja, um PI.
+Como a VP lida foi $\Vc1$, refizeram-se as contas com o FOPDT de $\Vc1$ do teste ao degrau: curva tipo C, $K=0{,}8672$, $\tau=23{,}31$ s e $t_0=0$ (o script é o \texttt{q\_vc1.m}). Com $t_0=0$ a Tabela 7-4.1 fica $K_c=\tau/(K\tau_c)$, $T_i=\tau$ e $T_d=t_0/2=0$, ou seja, um PI.
 \begin{align*}
 \text{regulatório }(\tau_c=6\text{ s}\approx\tau/4)&:\ K_p=\frac{23{,}31}{0{,}8672\cdot6}=\frac{23{,}31}{5{,}203}=4{,}480,\quad K_i=\frac{4{,}480}{23{,}31}=0{,}1922,\quad K_d=0,\\
 \text{servo }(\tau_c=\tau)&:\ K_p=\frac{23{,}31}{0{,}8672\cdot23{,}31}=1{,}153,\quad K_i=\frac{1{,}153}{23{,}31}=0{,}0495.

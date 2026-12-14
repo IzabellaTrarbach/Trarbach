@@ -10,7 +10,7 @@ A seção 7-2.3 traz correlações que minimizam o índice $\mathrm{IAE}=\int_0^
 \[
 K_c=\frac{1{,}086}{K}\,r^{-0{,}869},\qquad \tau_I=\frac{\tau}{0{,}740-0{,}130\,r},\qquad \tau_D=0{,}348\,\tau\,r^{0{,}914}.
 \]
-Como o experimento é um degrau de SP, uso esta tabela. A Tabela 7-2.2 (distúrbio, López) é calculada só para comparar. As tabelas já dão o PID na forma ideal, portanto não há conversão série$\to$ideal: $K_p=K_c$, $K_i=K_c/\tau_I$ e $K_d=K_c\tau_D$.
+Como o experimento é um degrau de SP, usa-se esta tabela. A Tabela 7-2.2 (distúrbio, López) é calculada só para comparar. As tabelas já dão o PID na forma ideal, portanto não há conversão série$\to$ideal: $K_p=K_c$, $K_i=K_c/\tau_I$ e $K_d=K_c\tau_D$.
 
 \textbf{Contas} (FOPDT de $\Vc3$: $K=0{,}3918$, $\tau=78{,}03$ s, $t_0=25{,}92$ s):
 \begin{align*}
@@ -24,7 +24,7 @@ K_i&=\frac{7{,}222}{111{,}98}=0{,}06449,\qquad K_d=7{,}222\cdot9{,}917=71{,}63 .
 Para comparar, a Tabela 7-2.2 (distúrbio) daria $K_p=10{,}11$, $T_i=38{,}93$ s e $T_d=10{,}74$ s. Programado no PLC: \texttt{kp = 7.222; ki = 0.06449; kd = 71.63; alfa = 1}.
 
 \subsection{Simulação}
-Degrau de SP de 20 para 25\,\% em $t=50$ s (menor que nos outros itens porque o ganho alto desta sintonia saturaria o SC com 10 pontos). Comparo com a sintonia de Dahlin do item 1.1.
+Degrau de SP de 20 para 25\,\% em $t=50$ s (menor que nos outros itens porque o ganho alto desta sintonia saturaria o SC com 10 pontos). Compara-se com a sintonia de Dahlin do item 1.1.
 \begin{figure}[H]
 \caption{Item 3.1, simulação: IAE com a planta reduzida (vermelho tracejado) e com a completa (preto), e Dahlin do item 1.1 (verde pontilhado).}
 \label{fig:q31_sim}
