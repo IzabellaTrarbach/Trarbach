@@ -75,7 +75,7 @@ Saturando a SO, a integral continua crescendo (windup) e a SO demora a sair da s
 
 \section{Questão 2}
 \subsection*{2.1 PID2GL}
-O 2GL (dois graus de liberdade) separa rejeição de perturbação de rastreamento de SP: o parâmetro $\alpha$ pondera o SP no proporcional. $\alpha_{TCC}$ foi obtido do TCC da Juliana Dalmaso varrendo $\alpha$ e minimizando o erro contra a malha desejada (mínimo em 0,64, RMS 0,31\%). Com $\alpha_{PLC}=0{,}36$: experimento $\times$ sim ideal RMS 0,05\%; sem $\alpha$ ($=1$) a SO saturaria.
+O 2GL (dois graus de liberdade) separa rejeição de perturbação de rastreamento de SP: o parâmetro $\alpha$ pondera o SP no proporcional. $\alpha_{TCC}$ foi obtido do TCC da Juliana Dalmaso varrendo $\alpha$ e minimizando o erro contra a malha desejada (mínimo em 0,64, RMS 0,31\%). Com $\alpha_{PLC}=0{,}36$ (experimento em $V_{c3}$, degrau $19{,}7\to25{,}7\%$): $t_{63}$ de 103 s contra 100 s na simulação, RMS da VP 0,05\%, salto do SO $+12{,}2$ contra $+11{,}3$ previsto. Sem $\alpha$ ($=1$) a simulação dá sobressinal de 2,6\% e pico de SC de 81\%.
 \subsection*{2.2 Perturbação $R_p$}
 $R_p$ em paralelo com $R_4$ funciona como uma válvula de escoamento a mais: $G_p=1/R_p=26{,}67\ \mu$S contra $G_4=14{,}97\ \mu$S. O $R_p$ medido foi 37,5 k$\Omega$ e foi ligado em $t=257$ s. A variação na VP foi pequena (queda 0,20 contra 0,16 simulado), mas o professor aceitou. A SO subiu de 30,0 para 31,4. Em 2.1/2.2 e 3.1 a VP medida foi $V_{c1}$ (lida pela entrada A0).
 \Q{Por que o efeito é pequeno?} Porque $R_p$ em paralelo a $R_4$, que já é o maior resistor e está no final, afeta pouco o ganho; seria maior com $R_p$ menor.
@@ -95,7 +95,7 @@ Mesmos ganhos, mas $\alpha=0$: P e D atuam só na VP, a integral sobre o erro. O
 \begin{itemize}
 \item \textbf{Por que experimento e simulação diferem?} A simulação é ideal (sem ruído, sem AD de 10 bits, componentes nominais, sem o PWM). Os erros RMS da VP ficaram entre 0,04 e 0,74\% (1,84\% em Q13b).
 \item \textbf{O que é o SC (sinal de controle)?} A SO em \%; no gráfico é mostrada como mediana de 15 s para limpar o ruído.
-\item \textbf{Por que a VP é $V_{c1}$ nos itens 2.1 e 2.2?} Foi um engano na bancada: o experimento leu $V_{c1}$ e os cálculos são de $V_{c3}$. A simulação usa o nó 1 do circuito para ser comparável. O enunciado deixa escolher qualquer $V_{cj}$, então a escolha de $V_{c3}$ para os cálculos é válida.
+\item \textbf{Por que a VP é $V_{c1}$ no item 2.2?} Foi um engano na bancada: o experimento leu $V_{c1}$ e os cálculos são de $V_{c3}$. O item 2.1 foi refeito com $V_{c3}$. A simulação usa o nó 1 do circuito para ser comparável. O enunciado deixa escolher qualquer $V_{cj}$, então a escolha de $V_{c3}$ para os cálculos é válida.
 \item \textbf{Há prejuízo na redução?} Na fase pouco ($\le6^\circ$); no ganho, é conservadora. Não prejudica Dahlin/IAE; para Z--N usar o completo.
 \item \textbf{Como foi tratado o ruído?} Filtro $s/(T_fs+1)^2$, $T_f=1$ s na derivada.
 \item \textbf{Como rodar tudo?} \texttt{cd codigos; octave executa\_tudo.m} (gera \texttt{resultados.txt} e as figuras).
@@ -104,6 +104,6 @@ Mesmos ganhos, mas $\alpha=0$: P e D atuam só na VP, a integral sobre o erro. O
 \section{Limitações a declarar (honestidade)}
 \begin{itemize}[nosep]
 \item O CSV bruto do degrau (1440 amostras) não estava disponível: \texttt{p0\_reducao\_degrau.m} usa os tempos tabelados do teste.
-\item Os experimentos dos itens 2.1 e 2.2 leram $V_{c1}$ sem intenção (os cálculos são para $V_{c3}$); o efeito de $R_p$ na VP foi pequeno.
+\item O experimento do item 2.2 leu $V_{c1}$ sem intenção (os cálculos são para $V_{c3}$); o efeito de $R_p$ na VP foi pequeno.
 \end{itemize}
 \end{document}

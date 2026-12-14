@@ -52,13 +52,13 @@ for m = 1:3
   printf('%s: sobressinal %.1f %% | t63 %d s | pico do SC %.1f %% | SC final %.1f %%\n', r, ov, t63, max(u), u(end));
 end
 
-% ---------- 3) EXPERIMENTO (Q21.csv): a VP lida foi Vc1 (no = 1; reta VP = 0,868 SO - 0,30) ----------
+% ---------- 3) EXPERIMENTO (Q21.csv): a VP lida foi Vc3 (no = 3), degrau de SP de 19,7 para 25,7 % ----------
 kp = 5.057;
 ki = 0.0558;
 kd = 56.21;
 alfa_plc = 0.36;   % alfa do PLC (peso do SP no P)
 d = carrega_csv('../dados/Q21.csv');
-i0 = 1101;   % malha fechada em t = 1101 s no ScadaBR (SO manual ate aqui)
+i0 = 970;   % malha fechada em t = 970 s no ScadaBR (SO manual de 50 % ate aqui)
 SO = d.SO(i0:end);
 SP = d.SP(i0:end);
 VP = d.VP(i0:end);
@@ -70,7 +70,6 @@ for a = [alfa_plc 1]
   c.b = a;
   c.so0 = d.SO(i0-1);
   c.vp0 = VP(1);
-  c.no = 1;
   c.umin = 10;
   [~, vp, sc] = simula_ideal(SP, c);
   vp = vp(1:20:end);   % 1 valor por segundo

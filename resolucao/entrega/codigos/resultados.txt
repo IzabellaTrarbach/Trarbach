@@ -98,21 +98,18 @@ Erro da VP (simulacao x experimento): RMS 1.84 %  maximo 3.49 %
 ################ q21 ################
 regulatoria (tc = 20.00): Kc' = 4.337  Kp = 5.057  Ti = 90.99  Td = 11.11  Ki = 0.05558  Kd = 56.21
 servo       (tc = 78.03): Kc' = 1.916  Kp = 2.234  Ti = 90.99  Td = 11.11  Ki = 0.02455  Kd = 24.83
-
 Melhor alfa (TCC) = 0.64  com erro RMS 0.31 % do degrau
 alfa = 0,40: 6.32 %   alfa = 0,70: 1.59 %   alfa = 0,99: 9.18 %
 No programa do PLC: alfa = 1 - 0.64 = 0.36
-
 servo      : sobressinal 0.0 % | t63 104 s | pico do SC 79.7 % | SC final 76.6 %
 regulatorio: sobressinal 0.0 % | t63 61 s | pico do SC 100.0 % | SC final 76.6 %
 2GL        : sobressinal 0.0 % | t63 105 s | pico do SC 83.6 % | SC final 76.6 %
+Simulacao ideal com alfa = 0.36: sobressinal 0.0 % | t63 100 s | acomodacao 343 s | pico SC 64.8 % | SC final 64.7 %
+Experimento (alfa = 0.36): sobressinal 0.0 % | t63 103 s | acomodacao 357 s | pico SO 66.5 % | SO final 65.3 %
+Erro da VP: RMS 0.05 %  maximo 0.20 % | erro do SC (medianas): RMS 0.80 %
+Salto previsto do SC = Kp*alfa*dSP = 5.057*0.36*6.2 = 11.3 pontos
+Simulacao ideal com alfa = 1.00: sobressinal 2.6 % | t63 54 s | acomodacao 171 s | pico SC 81.4 % | SC final 64.7 %
 
-Simulacao ideal com alfa = 0.36: sobressinal 0.0 % | t63 75 s | acomodacao 343 s | pico SC 69.0 % | SC final 62.2 %
-Experimento (alfa = 0.36): sobressinal 0.0 % | t63 75 s | acomodacao 355 s | pico SO 63.3 % | SO final 62.3 %
-Erro da VP: RMS 0.05 %  maximo 0.26 % | erro do SC (medianas): RMS 0.23 %
-Salto previsto do SC = Kp*alfa*dSP = 5.057*0.36*10.0 = 18.2 pontos
-
-Simulacao ideal com alfa = 1.00: sobressinal 0.0 % | t63 17 s | acomodacao 120 s | pico SC 100.0 % | SC final 62.3 %
 ################ q22 ################
 Atraso de entrada do Rp: 6 s (erro RMS de VP1 0.23 %; sem atraso 0.24 %)
 Erro RMS experimento x simulacao: VP (Vc1) 0.04 % | VP1 (Vc2) 0.21 % | SO (medianas 15 s) 0.34 %
