@@ -2,7 +2,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[brazil]{babel}
-\usepackage{amsmath,amssymb,booktabs,enumitem,geometry}
+\usepackage{amsmath,amssymb,booktabs,enumitem,geometry,array}
 \geometry{left=2.5cm,right=2.5cm,top=2.3cm,bottom=2.3cm}
 \setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
 \newcommand{\Q}[1]{\paragraph{Pergunta provável.} #1}
@@ -105,4 +105,32 @@ Mesmos ganhos, mas $\alpha=0$: P e D atuam só na VP, a integral sobre o erro. O
 \item O CSV bruto do degrau (1440 amostras) não estava disponível: \texttt{p0\_reducao\_degrau.m} usa os tempos tabelados do teste.
 \item O experimento do item 3.1 usou a derivada sem filtro e não foi repetido.
 \end{itemize}
+
+\newpage
+\newgeometry{left=1.3cm,right=1.3cm,top=1.2cm,bottom=1.1cm}
+\pagestyle{empty}
+\small
+\begin{center}\textbf{\large Folha da bancada (simulação ao vivo) -- VP = $V_{c3}$ (entrada A0)}\end{center}
+\vspace{-2mm}
+\textbf{ScadaBR:} SO e SP são inteiros de 16 bits; \textbf{contagens $=\%\times655{,}35$}. \textbf{MF = 0}: manual (SO digitado e SP = VP, VP-tracking). \textbf{MF = 1}: automático. Passos: (1) MF = 0 e digitar o SO; (2) esperar a VP estabilizar; (3) conferir SP = VP; (4) MF = 1; (5) esperar assentar; (6) mudar o SP. Ganhos e \texttt{Tf\_D} são variáveis do programa. \texttt{Tf\_D} $=1{,}0$ no projeto com \texttt{DERIV\_FILT}.
+
+\vspace{1mm}
+\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}p{1.6cm}p{4.3cm}p{3.2cm}p{5.6cm}p{1.7cm}@{}}\toprule
+Item & OpenPLC & SO manual (\% $\to$ contagens) & SP no ScadaBR & Script\\\midrule
+\textbf{1.1} Dahlin & kp 3,523; ki 0,03872; kd 39,16; alfa 1 & 50 \% $\to$ 32\,768 & fechar com SP = VP ($\approx$ 19,5). Depois de $\approx$ 50 s: \textbf{30 \%} $\to$ 19\,661 & \texttt{q11.m}\\
+\textbf{1.2} sem VP-tracking & mesmos ganhos; programa \textbf{sem} a linha \texttt{SP := SEL(MF, VP, SP)} & 20 \% $\to$ 13\,107 (VP $\approx$ 7,7 \%) & em manual, digitar \textbf{SP = 16 \%} $\to$ 10\,486 e passar para automático & \texttt{q12.m}\\
+\textbf{1.3a} sem anti-windup & mesmos ganhos; \texttt{STOP\_INTGR} forçado em 0 & 20 \% $\to$ 13\,107 & \textbf{55 \%} $\to$ 36\,044 por $\approx$ 450 s; depois \textbf{20 \%} $\to$ 13\,107 & \texttt{q13.m} (Q13a)\\
+\textbf{1.3b} com anti-windup & mesmos ganhos; \texttt{STOP\_INTGR} normal & 20 \% $\to$ 13\,107 & \textbf{55 \%} por $\approx$ 500 s; depois \textbf{20 \%} & \texttt{q13.m} (Q13b)\\
+\textbf{2.1} 2GL & kp 5,057; ki 0,0558; kd 56,21; \textbf{alfa 0,36}; Tf\_D 1 & 50 \% $\to$ 32\,768 (VP em 19,6 \%) & fechar com SP = VP; depois de $\approx$ 160 s: \textbf{25,7 \%} $\to$ 16\,843 & \texttt{q21.m}\\
+\textbf{2.2} Rp & mesmos ganhos de 2.1; alfa 0,36 & $\approx$ 27 \% $\to$ 17\,695 (VP $\approx$ 10,6 \%) & \textbf{SP constante 10,7 \%} $\to$ 7\,012. Ligar \textbf{Rp = 37,5 k$\Omega$} em paralelo com $R_4$ (nó 3 ao terra) & \texttt{q22.m}\\
+\textbf{3.1} IAE & kp 7,222; ki 0,06449; kd 71,63; alfa 1 (usar Tf\_D 1) & 20 \% $\to$ 13\,107 (VP $\approx$ 7,7 \%) & \textbf{25 \%} $\to$ 16\,384 & \texttt{q31.m}\\
+\textbf{4.1} Z--N & kp 28,654; ki 0,6659; kd 197,3; alfa 1; Tf\_D 1 & 10,4 \% $\to$ 6\,816 (VP $\approx$ 3,9 \%) & \textbf{10 \%} $\to$ 6\,554; depois \textbf{11 \%} $\to$ 7\,209 & \texttt{q41.m}\\
+\textbf{4.2} I\_PD & mesmos ganhos de 4.1; \textbf{alfa 0}; Tf\_D 1 & 20 \% $\to$ 13\,107 (VP $\approx$ 7,7 \%) & \textbf{9,8 \%} $\to$ 6\,422 & \texttt{q42.m}\\\bottomrule
+\end{tabular}
+
+\vspace{2mm}
+\textbf{Antes de qualquer item:} rodar \texttt{p0\_reducao\_degrau} (gera \texttt{reduzidas.txt}, lido por \texttt{q11}, \texttt{q21}, \texttt{q31}, \texttt{q41}). \textbf{Comparar os dados ao vivo:} exportar o CSV do ScadaBR para \texttt{dados/}; no script, trocar o nome em \texttt{carrega\_csv('../dados/...')} e ajustar o \texttt{i0} (segundo em que passou para automático); rodar o script. \textbf{Atenção:} em 1.3a o jeito de desativar o \texttt{STOP\_INTGR} na bancada deve ser conferido; em 3.1 o experimento original foi sem filtro e saturou o SO (o uso do \texttt{DERIV\_FILT} é sugestão, não foi testado); os tempos de espera vêm dos registros, e ao vivo deve-se esperar o SO e a VP assentarem.
+\restoregeometry
+
 \end{document}
