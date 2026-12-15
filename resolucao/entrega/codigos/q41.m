@@ -33,10 +33,16 @@ pk = picos_acima(vpB - 12);
 pk = pk(pk > 0);
 printf('Razao de decaimento = %.3f / %.3f = %.2f (projeto: 1/4)\n', pk(2), pk(1), pk(2) / pk(1));
 printf('FOPDT com o mesmo PID: VP %s (Kcu da FOPDT = 13,8 < Kp = %.1f)\n', 'diverge (malha instavel)', kp);
-figure('visible', 'off', 'Position', [50 50 1000 720]);
-subplot(2, 1, 1); plot(t, vpB, 'k', t, min(vpA, 40), 'r--'); grid on; xlabel('t [s]'); ylabel('VP [%]'); title('Item 4.1 - VP simulada'); legend('completa', 'FOPDT (instavel)', 'Location', 'northeast');
-subplot(2, 1, 2); plot(t, scB, 'k'); grid on; xlabel('t [s]'); ylabel('SC [%]'); title('SC simulado (planta completa)');
-print('../figuras/q41_sim.png', '-dpng', '-r110'); close;
+if ~exist('../figuras', 'dir'), mkdir('../figuras'); end
+figure('Position', [50 50 900 450]);
+plot(t, vpB, 'k', t, min(vpA, 40), 'r--', 'linewidth', 1.2); grid on;
+xlabel('t (s)'); ylabel('VP (%)'); title('Item 4.1 - VP simulada');
+legend('planta completa', 'FOPDT (instavel)', 'location', 'northeast');
+print('../figuras/q41_sim_vp.png', '-dpng', '-r110');
+figure('Position', [50 50 900 450]);
+plot(t, scB, 'k', 'linewidth', 1.2); grid on;
+xlabel('t (s)'); ylabel('SC (%)'); title('Item 4.1 - SC simulado (planta completa)');
+print('../figuras/q41_sim_sc.png', '-dpng', '-r110');
 % ---------- 4) EXPERIMENTO (Q41.csv, com DERIV_FILT): dois degraus, 3,9 -> 10 % (t = 60 s) e 10 -> 11 % (t = 403 s) ----------
 d = carrega_csv('../dados/Q41.csv');
 i0 = 21;   % malha fechada em t = 21 s no ScadaBR (SO manual ate aqui)

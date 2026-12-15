@@ -36,24 +36,29 @@ printf('alfa = 0,40: %.2f %%   alfa = 0,70: %.2f %%   alfa = 0,99: %.2f %%\n', e
 alfa_plc = 1 - alfa;  printf('No programa do PLC: alfa = 1 - %.2f = %.2f\n', alfa, alfa_plc);
 [~, vp_reg, sc_reg] = simula_fopdt(fop, SP, struct('kp', S(1).kp, 'ki', S(1).ki, 'kd', S(1).kd));
 [~, vp_2gl, sc_2gl] = simula_fopdt(fop, SP, struct('kp', S(1).kp, 'ki', S(1).ki, 'kd', S(1).kd, 'b', alfa_plc));
-figure('visible', 'off', 'Position', [50 50 1000 720]);
-subplot(2, 1, 1); plot(t, vp_servo, 'g', t, vp_reg, 'r:', t, vp_2gl, 'k'); grid on; xlabel('t [s]'); ylabel('VP [%]');
-title('Item 2.1 - VP simulada (FOPDT)'); legend('servo', 'regulatorio', '2GL alfa = 0,64', 'Location', 'southeast');
-subplot(2, 1, 2); plot(alfas, erro, 'k'); grid on; xlabel('alfa (TCC)'); ylabel('erro RMS contra o servo [%]'); title('Escolha do alfa');
-print('../figuras/q21_sim.png', '-dpng', '-r110'); close;
+if ~exist('../figuras', 'dir'), mkdir('../figuras'); end
+figure('Position', [50 50 900 450]);
+plot(t, vp_servo, 'g', t, vp_reg, 'r:', t, vp_2gl, 'k', 'linewidth', 1.2); grid on;
+xlabel('t (s)'); ylabel('VP (%)'); title('Item 2.1 - VP simulada (FOPDT)');
+legend('servo', 'regulatorio', '2GL alfa = 0,64', 'location', 'southeast');
+print('../figuras/q21_sim_vp.png', '-dpng', '-r110');
+figure('Position', [50 50 900 450]);
+plot(alfas, erro, 'k', 'linewidth', 1.2); grid on;
+xlabel('alfa (TCC)'); ylabel('erro RMS contra o servo (%)'); title('Item 2.1 - escolha do alfa');
+print('../figuras/q21_sim_erro.png', '-dpng', '-r110');
 for m = 1:3
   if m == 1, y = vp_servo; u = sc_servo; r = 'servo      '; elseif m == 2, y = vp_reg; u = sc_reg; r = 'regulatorio'; else, y = vp_2gl; u = sc_2gl; r = '2GL        '; end
   [ov, t63] = metricas_degrau(y(1:20:end), 20, 30, 51);
   printf('%s: sobressinal %.1f %% | t63 %d s | pico do SC %.1f %% | SC final %.1f %%\n', r, ov, t63, max(u), u(end));
 end
 
-% ---------- 3) EXPERIMENTO (Q21.csv): a VP lida foi Vc1 (no = 1; reta VP = 0,868 SO - 0,30) ----------
+% ---------- 3) EXPERIMENTO (Q21.csv): a VP lida foi Vc3 (no = 3), degrau de SP de 19,7 para 25,7 % ----------
 kp = 5.057;
 ki = 0.0558;
 kd = 56.21;
 alfa_plc = 0.36;   % alfa do PLC (peso do SP no P)
 d = carrega_csv('../dados/Q21.csv');
-i0 = 1101;   % malha fechada em t = 1101 s no ScadaBR (SO manual ate aqui)
+i0 = 970;   % malha fechada em t = 970 s no ScadaBR (SO manual de 50 % ate aqui)
 SO = d.SO(i0:end);
 SP = d.SP(i0:end);
 VP = d.VP(i0:end);
@@ -65,7 +70,6 @@ for a = [alfa_plc 1]
   c.b = a;
   c.so0 = d.SO(i0-1);
   c.vp0 = VP(1);
-  c.no = 1;
   c.umin = 10;
   [~, vp, sc] = simula_ideal(SP, c);
   vp = vp(1:20:end);   % 1 valor por segundo

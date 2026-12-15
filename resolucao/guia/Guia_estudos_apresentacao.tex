@@ -75,10 +75,10 @@ Saturando a SO, a integral continua crescendo (windup) e a SO demora a sair da s
 
 \section{Questão 2}
 \subsection*{2.1 PID2GL}
-O 2GL (dois graus de liberdade) separa rejeição de perturbação de rastreamento de SP: o parâmetro $\alpha$ pondera o SP no proporcional. $\alpha_{TCC}$ foi obtido do TCC da Juliana Dalmaso varrendo $\alpha$ e minimizando o erro contra a malha desejada (mínimo em 0,64, RMS 0,31\%). Com $\alpha_{PLC}=0{,}36$: experimento $\times$ sim ideal RMS 0,05\%; sem $\alpha$ ($=1$) a SO saturaria.
+O 2GL (dois graus de liberdade) separa rejeição de perturbação de rastreamento de SP: o parâmetro $\alpha$ pondera o SP no proporcional. $\alpha_{TCC}$ foi obtido do TCC da Juliana Dalmaso varrendo $\alpha$ e minimizando o erro contra a malha desejada (mínimo em 0,64, RMS 0,31\%). Com $\alpha_{PLC}=0{,}36$ (experimento em $V_{c3}$, degrau $19{,}7\to25{,}7\%$): $t_{63}$ de 103 s contra 100 s na simulação, RMS da VP 0,05\%, salto do SO $+12{,}2$ contra $+11{,}3$ previsto. Sem $\alpha$ ($=1$) a simulação dá sobressinal de 2,6\% e pico de SC de 81\%.
 \subsection*{2.2 Perturbação $R_p$}
-$R_p$ em paralelo com $R_4$ funciona como uma válvula de escoamento a mais: $G_p=1/R_p=26{,}67\ \mu$S contra $G_4=14{,}97\ \mu$S. O $R_p$ medido foi 37,5 k$\Omega$ e foi ligado em $t=257$ s. A variação na VP foi pequena (queda 0,20 contra 0,16 simulado), mas o professor aceitou. A SO subiu de 30,0 para 31,4. Em 2.1/2.2 e 3.1 a VP medida foi $V_{c1}$ (lida pela entrada A0).
-\Q{Por que o efeito é pequeno?} Porque $R_p$ em paralelo a $R_4$, que já é o maior resistor e está no final, afeta pouco o ganho; seria maior com $R_p$ menor.
+$R_p$ em paralelo com $R_4$ funciona como uma válvula de escoamento a mais: $G_p=1/R_p=26{,}7\ \mu$S contra $G_4=15{,}0\ \mu$S. O ganho de $V_{c3}$ cai de 0,397 para 0,192 ($-51{,}8\%$), a abertura de $\approx50\%$ pedida. O $R_p$ medido foi 37,5 k$\Omega$, ligado em $t\approx135$ s, com $SP=10{,}7\%$ constante. Experimento em $V_{c3}$: a VP caiu 3,12 pontos (simulação: 3,10) e voltou a 1 ponto do SP em 185 s (simulação: 186 s). O SO foi de 27,3 para 55,6\%, e a conta dá $10{,}6/0{,}192=55$. O atraso de entrada do $R_p$ que minimiza o erro foi 0 s.
+\Q{Por que o SO dobra?} Porque o ganho da $V_{c3}$ cai pela metade com o $R_p$; para manter a VP, o integrador precisa dobrar o SO.
 
 \section{Questão 3 -- IAE}
 Sintonia que minimiza $\int|e|\,dt$ para o FOPDT (seção 7-2.3, ponto fixo): $k_p=7{,}222$, $k_i=0{,}06449$, $k_d=71{,}63$ ($T_i=111{,}98$ s, $T_d=9{,}92$ s), com $\alpha=1$. Mais agressivo que Dahlin; no modelo completo o sobressinal é 2,8\% contra 8,7\% no FOPDT, pois a planta real tem mais atraso/filtragem. Experimento (Q31, $V_{c3}$, degrau $7{,}7\to25\%$, derivada sem filtro): o SO oscilou entre 10 e 100\% e a VP parou em 22,4\% (simulação: 25\%); $t_{63}$ 91 s contra 63 s. É o ruído na derivada, o problema que o filtro resolve.
@@ -95,7 +95,6 @@ Mesmos ganhos, mas $\alpha=0$: P e D atuam só na VP, a integral sobre o erro. O
 \begin{itemize}
 \item \textbf{Por que experimento e simulação diferem?} A simulação é ideal (sem ruído, sem AD de 10 bits, componentes nominais, sem o PWM). Os erros RMS da VP ficaram entre 0,04 e 0,74\% (1,84\% em Q13b).
 \item \textbf{O que é o SC (sinal de controle)?} A SO em \%; no gráfico é mostrada como mediana de 15 s para limpar o ruído.
-\item \textbf{Por que a VP é $V_{c1}$ nos itens 2.1 e 2.2?} Foi um engano na bancada: o experimento leu $V_{c1}$ e os cálculos são de $V_{c3}$. A simulação usa o nó 1 do circuito para ser comparável. O enunciado deixa escolher qualquer $V_{cj}$, então a escolha de $V_{c3}$ para os cálculos é válida.
 \item \textbf{Há prejuízo na redução?} Na fase pouco ($\le6^\circ$); no ganho, é conservadora. Não prejudica Dahlin/IAE; para Z--N usar o completo.
 \item \textbf{Como foi tratado o ruído?} Filtro $s/(T_fs+1)^2$, $T_f=1$ s na derivada.
 \item \textbf{Como rodar tudo?} \texttt{cd codigos; octave executa\_tudo.m} (gera \texttt{resultados.txt} e as figuras).
@@ -104,6 +103,6 @@ Mesmos ganhos, mas $\alpha=0$: P e D atuam só na VP, a integral sobre o erro. O
 \section{Limitações a declarar (honestidade)}
 \begin{itemize}[nosep]
 \item O CSV bruto do degrau (1440 amostras) não estava disponível: \texttt{p0\_reducao\_degrau.m} usa os tempos tabelados do teste.
-\item Os experimentos dos itens 2.1 e 2.2 leram $V_{c1}$ sem intenção (os cálculos são para $V_{c3}$); o efeito de $R_p$ na VP foi pequeno.
+\item O experimento do item 3.1 usou a derivada sem filtro e não foi repetido.
 \end{itemize}
 \end{document}

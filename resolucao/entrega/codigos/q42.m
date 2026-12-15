@@ -16,10 +16,17 @@ c.ki = ki;
 c.kd = kd;
 c.b = 0;
 [~, vpI, scI] = simula_ideal(SP, c);
-figure('visible', 'off', 'Position', [50 50 1000 720]);
-subplot(2, 1, 1); plot(t, vpP, 'k', t, vpI, 'r'); grid on; xlabel('t [s]'); ylabel('VP [%]'); title('Item 4.2 - VP simulada'); legend('PI\_D', 'I\_PD', 'Location', 'southeast');
-subplot(2, 1, 2); plot(t, scP, 'k', t, scI, 'r'); grid on; xlabel('t [s]'); ylabel('SC [%]'); title('Sinal de controle simulado');
-print('../figuras/q42_sim.png', '-dpng', '-r110'); close;
+if ~exist('../figuras', 'dir'), mkdir('../figuras'); end
+figure('Position', [50 50 900 450]);
+plot(t, vpP, 'k', t, vpI, 'r', 'linewidth', 1.2); grid on;
+xlabel('t (s)'); ylabel('VP (%)'); title('Item 4.2 - VP simulada');
+legend('PI\_D', 'I\_PD', 'location', 'southeast');
+print('../figuras/q42_sim_vp.png', '-dpng', '-r110');
+figure('Position', [50 50 900 450]);
+plot(t, scP, 'k', t, scI, 'r', 'linewidth', 1.2); grid on;
+xlabel('t (s)'); ylabel('SC (%)'); title('Item 4.2 - sinal de controle simulado');
+legend('PI\_D', 'I\_PD', 'location', 'northeast');
+print('../figuras/q42_sim_sc.png', '-dpng', '-r110');
 for m = 1:2
   if m == 1, y = vpP; u = scP; rot = 'PI_D'; else, y = vpI; u = scI; rot = 'I_PD'; end
   [ov, t63, ts] = metricas_degrau(y(1:20:end), 10, 12, 51);
