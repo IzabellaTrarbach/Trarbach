@@ -111,10 +111,11 @@ Salto previsto do SC = Kp*alfa*dSP = 5.057*0.36*6.2 = 11.3 pontos
 Simulacao ideal com alfa = 1.00: sobressinal 2.6 % | t63 54 s | acomodacao 171 s | pico SC 81.4 % | SC final 64.7 %
 
 ################ q22 ################
-Atraso de entrada do Rp: 6 s (erro RMS de VP1 0.23 %; sem atraso 0.24 %)
-Erro RMS experimento x simulacao: VP (Vc1) 0.04 % | VP1 (Vc2) 0.21 % | SO (medianas 15 s) 0.34 %
-VP1 antes -> depois do Rp: experimento 17.37 -> 14.05 | simulacao 17.46 -> 14.05
-SO antes -> depois do Rp: experimento 30.0 -> 31.4 | simulacao 29.5 -> 31.1
+Atraso de entrada do Rp: 0 s (erro RMS da VP 0.06 %; sem atraso 0.06 %)
+Erro RMS experimento x simulacao: VP (Vc3) 0.06 % | Vc2 0.07 % | SO (medianas 15 s) 0.41 %
+VP (Vc3): queda maxima experimento 3.12 | simulacao 3.10 pontos
+VP (Vc3): volta a 1 ponto do SP apos o Rp em experimento 185 s | simulacao 186 s
+SO antes -> depois do Rp: experimento 27.3 -> 55.6 | simulacao 27.3 -> 55.5
 
 ################ q31 ################
 r = t0/tau = 0.3322 ; ln r = -1.1021

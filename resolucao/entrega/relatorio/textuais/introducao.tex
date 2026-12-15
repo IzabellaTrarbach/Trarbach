@@ -1,6 +1,6 @@
 \chapter{Introdução}
 \label{chap:introducao}
 
-Este relatório resolve a Segunda Avaliação de Controle de Processos (Prof.\ Saul da S.\ Munareto, IFES Serra). A planta é o circuito RC de terceira ordem do grupo G (Capítulo~\ref{chap:planta}), e a variável controlada é a tensão $\Vc3$. Nos experimentos dos itens 2.1 e 2.2 a variável lida foi a $\Vc1$, sem intenção. 
+Este relatório resolve a Segunda Avaliação de Controle de Processos (Prof.\ Saul da S.\ Munareto, IFES Serra). A planta é o circuito RC de terceira ordem do grupo G (Capítulo~\ref{chap:planta}), e a variável controlada e lida em todos os experimentos é a tensão $\Vc3$.
 
 \textbf{Ruído no sinal de controle:} No primeiro programa a derivada era calculada pelo bloco \texttt{DERIVATIVE} (diferença de 4 pontos, sem filtro). O AD quantiza a VP em passos de 1 LSB, a derivada amplificava esses passos e o SO ficava ruidoso. Para resolver, acrescentou-se o bloco \texttt{DERIV\_FILT}, um filtro de derivada $s/(T_fs+1)^2$ com $T_f=1$ s. Os experimentos da Questão 1 e do item 3.1 foram feitos sem o filtro. Os das Questões 2 e 4 usaram o filtro.
