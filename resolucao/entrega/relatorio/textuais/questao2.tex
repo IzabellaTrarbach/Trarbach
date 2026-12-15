@@ -1,7 +1,7 @@
 \chapter{Questão 2: PID 2GL e distúrbio de carga}
 \label{chap:q2}
 
-Os cálculos desta questão são para a $\Vc3$ (Capítulo~\ref{chap:planta}). O experimento do item 2.1 leu a $\Vc3$. O do item 2.2 leu a $\Vc1$ (ganho estático 0,868), sem intenção, e por isso a simulação desse item usa o nó 1 do circuito completo.
+Os cálculos e os experimentos desta questão são para a $\Vc3$ (Capítulo~\ref{chap:planta}).
 
 %==============================================================
 \section{Item 2.1: PID 2GL e degrau no SP}\label{it21}
@@ -86,7 +86,7 @@ G_p=\frac1{R_p}=\frac1{37\,500}=26{,}7\ \mu\text{S},\qquad G_4=\frac1{66\,800}=1
 A condutância $G_p$ soma-se ao termo $a_{33}=-(G_3+G_4+G_p)/C_3$ do circuito. No regime, o ganho estático da $\Vc3$ cai de 0,397 para 0,192, ou seja, $-51{,}8\,\%$. É a abertura de $\approx50\,\%$ pedida. Para manter a saída, o controlador precisa aumentar o SO. A sintonia testada é a do 2GL do item 2.1. Como o SP é constante, $\alpha$ não atua, e mede-se a rejeição do distúrbio.
 
 \subsection{Experimento (Q22)}
-Com a malha fechada em $VP=SP=25{,}7\,\%$ ($\Vc1$) e $SO=30{,}0\,\%$, ligou-se o $R_p=37{,}5$ k$\Omega$ em paralelo com $R_4$ em $t\approx257$ s, quando a VP1 ($\Vc2$) começa a cair.
+A VP lida foi a $\Vc3$. Com a malha fechada, $SP=10{,}7\,\%$ e $SO=27{,}3\,\%$, ligou-se o $R_p=37{,}5$ k$\Omega$ em paralelo com $R_4$ em $t\approx135$ s. O SP ficou constante. Mediu-se o quanto a VP caiu e como o PID a recuperou.
 \begin{figure}[H]
 \caption{Experimento Q22, registro do ScadaBR.}
 \label{fig:scada_q22}
@@ -96,30 +96,30 @@ Com a malha fechada em $VP=SP=25{,}7\,\%$ ($\Vc1$) e $SO=30{,}0\,\%$, ligou-se o
 \end{figure}
 
 \subsection{Simulação e comparação em Octave}
-O $R_p$ foi ligado à mão, então o instante exato não é conhecido. O script \texttt{q22.m} simula o circuito completo com o mesmo PID 2GL e liga o $R_p$ em $t=257+\text{atraso}$, com um \emph{atraso na entrada} do $R_p$ de 0 a 30 s. Escolhe-se o atraso de menor erro RMS entre a $\Vc2$ medida e a simulada (VP1). Resultou \textbf{6 s}.
+O $R_p$ foi ligado à mão, então o instante exato não é conhecido. O script \texttt{q22.m} simula o circuito completo com o mesmo PID 2GL e liga o $R_p$ em $t=135+\text{atraso}$, com um \emph{atraso na entrada} do $R_p$ de 0 a 30 s. Escolhe-se o atraso de menor erro RMS da VP. Resultou \textbf{0 s}, ou seja, o instante anotado já coincide com o experimento.
 \begin{figure}[H]
-\caption{Q22: VP ($\Vc1$), experimento (azul) e simulação (vermelho tracejado).}
+\caption{Q22: VP ($\Vc3$), experimento (azul) e simulação (vermelho tracejado).}
 \label{fig:q22_vp}
 \centering
 \includegraphics[width=\textwidth]{q22_vp.png}
 \legend{elaborado pela autora (\texttt{q22.m})}
 \end{figure}
 \begin{figure}[H]
-\caption{Q22: VP1 ($\Vc2$), onde o $R_p$ aparece, experimento (azul) e simulação (vermelho tracejado), com atraso na entrada do $R_p$ de 6 s.}
-\label{fig:q22_vp1}
+\caption{Q22: $\Vc2$, experimento (azul) e simulação (vermelho tracejado).}
+\label{fig:q22_vc2}
 \centering
-\includegraphics[width=\textwidth]{q22_vp1.png}
+\includegraphics[width=\textwidth]{q22_vc2.png}
 \legend{elaborado pela autora (\texttt{q22.m})}
 \end{figure}
 \begin{figure}[H]
-\caption{Q22: sinal de controle (SO), mediana de 15 s, experimento (azul) e simulação (vermelho tracejado).}
+\caption{Q22: sinal de controle (SO), experimento (azul) e simulação (vermelho tracejado).}
 \label{fig:q22_so}
 \centering
 \includegraphics[width=\textwidth]{q22_so.png}
 \legend{elaborado pela autora (\texttt{q22.m})}
 \end{figure}
 \begin{figure}[H]
-\caption{Q22: erro RMS da VP1 em função do atraso na entrada do $R_p$.}
+\caption{Q22: erro RMS da VP em função do atraso na entrada do $R_p$.}
 \label{fig:q22_atraso}
 \centering
 \includegraphics[width=\textwidth]{q22_atraso.png}
@@ -129,8 +129,9 @@ O $R_p$ foi ligado à mão, então o instante exato não é conhecido. O script 
 \subsection{Comparação e conclusão}
 \begin{center}\small
 \begin{tabular}{lcc}\toprule & Experimento & Simulação\\\midrule
-VP1 ($\Vc2$) antes $\to$ depois do $R_p$ & $17{,}4\to14{,}1\,\%$ & $17{,}5\to14{,}1\,\%$\\
-SO antes $\to$ depois do $R_p$ & $30{,}0\to31{,}4\,\%$ & $29{,}5\to31{,}1\,\%$\\
-Erro RMS da VP; VP1; SO & \multicolumn{2}{c}{0,04\,\%; 0,21\,\%; 0,34\,\%}\\\bottomrule
+Queda máxima da VP ($\Vc3$) & 3,12 pontos & 3,10 pontos\\
+VP de volta a 1 ponto do SP, depois do $R_p$ & 185 s & 186 s\\
+SO antes $\to$ depois do $R_p$ & $27{,}3\to55{,}6\,\%$ & $27{,}3\to55{,}5\,\%$\\
+Erro RMS da VP; $\Vc2$; SO & \multicolumn{2}{c}{0,06\,\%; 0,07\,\%; 0,41\,\%}\\\bottomrule
 \end{tabular}\end{center}
-A VP lida ($\Vc1$) quase não sente o distúrbio, porque o $R_p$ está no nó 3, dois nós adiante. O PID elevou o SO de 30,0 para 31,4\,\%, e a VP caiu só 0,2 ponto e voltou ao SP. O efeito aparece no nó 2 (VP1), que caiu 3,3 pontos, e a simulação reproduz essa queda. O integrador rejeitou o distúrbio, e a simulação reproduziu a VP (RMS de 0,04\,\%), a VP1 (0,21\,\%) e o SO final. O atraso melhorou pouco o ajuste: o erro da VP1 foi de 0,24\,\% para 0,21\,\%.
+Ao ligar o $R_p$, o ganho da $\Vc3$ caiu pela metade e a VP caiu 3,1 pontos, de 10,6 para 7,5\,\%. O PID aumentou o SO de 27,3 para 55,6\,\%, mais que o dobro, e a VP voltou ao SP. O SO final concorda com a conta: $10{,}6/0{,}192=55$. O integrador rejeitou o distúrbio. A simulação reproduziu a queda (3,10 contra 3,12 pontos), o tempo de recuperação (186 contra 185 s), a $\Vc2$ e o SO final. A sintonia funcionou.
